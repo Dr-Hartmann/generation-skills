@@ -192,6 +192,41 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("if (isInteractiveTarget(event.target)) return;", runtime)
         self.assertIn("function isInteractiveTarget(target)", runtime)
 
+    def test_accepts_isolated_dom_scene_without_canvas_draw(self) -> None:
+        source = """
+window.AppScene = {
+  mount(root, api) { root.innerHTML = "<main>Scene</main>"; },
+  render(frame) {},
+};
+"""
+        validate_scene_script(source, Path("dom-scene.js"))
+        data = deepcopy(self.scene_data)
+        document = build_html(data, source, self.spec)
+        self.assertIn('id="sceneHost"', document)
+        self.assertIn("scene.mount(sceneRoot, sceneApi)", document)
+        self.assertIn("scene.render(createFrame", document)
+
+    def test_theme_and_layout_profile_are_applied(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["theme"] = {"accent": "#B45CFF", "background": "#10182B"}
+        data["layout_profile"] = "immersive"
+        document = build_html(data, self.scene_script, self.spec)
+        self.assertIn('"accent":"#B45CFF"', document)
+        self.assertIn('"layoutProfile":"immersive"', document)
+        self.assertIn('content="#10182B"', document)
+
+    def test_rejects_unsafe_theme_color(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["theme"] = {"accent": "red); background:url(https://invalid)"}
+        with self.assertRaisesRegex(ValueError, "simple CSS color"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_rejects_unknown_layout_profile(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["layout_profile"] = "unbounded"
+        with self.assertRaisesRegex(ValueError, "layout_profile"):
+            build_html(data, self.scene_script, self.spec)
+
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
         self.assertEqual(parsed["version"], 1)

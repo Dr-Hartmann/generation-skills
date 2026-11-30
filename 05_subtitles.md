@@ -45,9 +45,9 @@ Keep headings concise. Do not use one heading to carry several unrelated ideas. 
 
 ## Availability of Additional Text
 
-The `additional_text` field is included in the input contract now so that slide content has a stable place for supplementary text. The shared runtime passes it through as `frame.step.additional_text`, but does not render it in the standard interface yet. Do not create a second text panel, DOM element, or independent subtitle mechanism to imitate this future feature.
+The shared runtime displays `additional_text` below the synchronized subtitle in the desktop details panel. On mobile, a **Подробнее** control opens a focused details dialog. Text is inserted as text content, not interpreted as HTML.
 
-The Canvas scene should use `frame.step.heading` as the current slide heading. Do not copy slide headings or additional text into a second JavaScript array.
+The scene receives the complete slide object as `frame.step`. Use the supplied heading and additional text rather than maintaining duplicate arrays. Canvas/DOM scene text may be used when it is genuinely part of the illustration, but it should not duplicate the standard subtitle.
 
 ## Subtitle Content
 

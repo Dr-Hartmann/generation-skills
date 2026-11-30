@@ -11,6 +11,14 @@
     stage: get("stage"),
     visualFrame: get("visualFrame"),
     canvas: get("sceneCanvas"),
+    sceneHost: get("sceneHost"),
+    mobileDetailsButton: get("mobileDetailsButton"),
+    desktopAdditionalText: get("desktopAdditionalText"),
+    detailsBackdrop: get("detailsBackdrop"),
+    detailsDialog: get("detailsDialog"),
+    detailsTitle: get("detailsTitle"),
+    detailsText: get("detailsText"),
+    closeDetailsButton: get("closeDetailsButton"),
     mobileSubtitle: get("mobileSubtitle"),
     desktopSubtitle: get("desktopSubtitle"),
     modalStep: get("modalStepIndicator"),
@@ -38,12 +46,63 @@
     console.error("[app-generator]", message);
   }
 
-  if (!scene || typeof scene.draw !== "function") {
+  const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
+  const hasDomScene = Boolean(
+    scene &&
+      typeof scene.mount === "function" &&
+      typeof scene.render === "function",
+  );
+
+  if (!hasCanvasScene && !hasDomScene) {
     showFatalError(
-      "Сцена не подключена. Проверьте файл scene.js и функцию AppScene.draw().",
+      "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
     );
     return;
   }
+
+  const paletteCssVariables = {
+    background: "--app-bg",
+    panel: "--app-panel",
+    accent: "--app-accent",
+    accent_dark: "--app-accent-dark",
+    text: "--app-text",
+    muted_text: "--app-muted",
+    subtitle_background: "--app-subtitle-bg",
+    modal_scrim: "--app-modal-scrim",
+    border: "--app-border",
+    control_background: "--app-control-bg",
+    danger: "--app-danger",
+    accent_soft: "--app-accent-soft",
+    accent_glow: "--app-accent-glow",
+    control_hover: "--app-control-hover",
+    dialog_shadow: "--app-dialog-shadow",
+    keyboard_background: "--app-keyboard-bg",
+  };
+
+  for (const [key, variable] of Object.entries(paletteCssVariables)) {
+    const value = APP_CONFIG.palette[key];
+    if (typeof value === "string") {
+      document.documentElement.style.setProperty(variable, value);
+    }
+  }
+
+  const layoutProfile =
+    APP_CONFIG.layoutProfiles[APP_CONFIG.layoutProfile] ||
+    APP_CONFIG.layoutProfiles.shorts;
+  document.documentElement.style.setProperty(
+    "--right-reserved",
+    layoutProfile.right_reserved_px + "px",
+  );
+  document.documentElement.style.setProperty(
+    "--bottom-reserved",
+    layoutProfile.bottom_reserved_vh + "vh",
+  );
+
+  elements.canvas.hidden = !hasCanvasScene;
+  elements.sceneHost.hidden = !hasDomScene;
+  const sceneRoot = hasDomScene
+    ? elements.sceneHost.attachShadow({ mode: "open" })
+    : null;
 
   if (
     !Array.isArray(steps) ||
@@ -56,13 +115,13 @@
     return;
   }
 
-  const ctx = elements.canvas.getContext("2d");
-  const previousCanvas = document.createElement("canvas");
-  const currentCanvas = document.createElement("canvas");
-  const previousCtx = previousCanvas.getContext("2d");
-  const currentCtx = currentCanvas.getContext("2d");
+  const ctx = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousCtx = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const currentCtx = hasCanvasScene ? currentCanvas.getContext("2d") : null;
 
-  if (!ctx || !previousCtx || !currentCtx) {
+  if (hasCanvasScene && (!ctx || !previousCtx || !currentCtx)) {
     showFatalError("Браузер не смог создать Canvas 2D-контекст.");
     return;
   }
@@ -86,10 +145,12 @@
   let lastTimestamp = 0;
   let animationFrameId = 0;
   let returnFocusTo = null;
+  let detailsReturnFocusTo = null;
   let subtitleRevision = 0;
   let sceneInitialized = false;
 
   function setCanvasSize(canvas) {
+    if (!canvas) return;
     canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
     canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
   }
@@ -102,9 +163,11 @@
 
     if (cssWidth <= 0 || cssHeight <= 0) return;
 
-    setCanvasSize(elements.canvas);
-    setCanvasSize(previousCanvas);
-    setCanvasSize(currentCanvas);
+    if (hasCanvasScene) {
+      setCanvasSize(elements.canvas);
+      setCanvasSize(previousCanvas);
+      setCanvasSize(currentCanvas);
+    }
 
     if (!sceneInitialized) return;
 
@@ -115,25 +178,37 @@
     drawFrame();
   }
 
-  function drawTo(targetContext, stepIndex, transitionProgress) {
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    return {
+      stepIndex,
+      step: steps[stepIndex],
+      fromStepIndex,
+      fromStep: steps[fromStepIndex],
+      toStepIndex: stepIndex,
+      toStep: steps[stepIndex],
+      width: cssWidth,
+      height: cssHeight,
+      elapsedMs: state.elapsedMs,
+      deltaMs: state.deltaMs,
+      transitionProgress,
+      speed: state.speed,
+      videoMode: state.videoMode,
+      palette: APP_CONFIG.palette,
+      fit: APP_CONFIG.visualizationFit,
+    };
+  }
+
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    if (!targetContext) return;
     targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     targetContext.clearRect(0, 0, cssWidth, cssHeight);
     targetContext.save();
 
     try {
-      scene.draw(targetContext, {
-        stepIndex,
-        step: steps[stepIndex],
-        width: cssWidth,
-        height: cssHeight,
-        elapsedMs: state.elapsedMs,
-        deltaMs: state.deltaMs,
-        transitionProgress,
-        speed: state.speed,
-        videoMode: state.videoMode,
-        palette: APP_CONFIG.palette,
-        fit: APP_CONFIG.visualizationFit,
-      });
+      scene.draw(
+        targetContext,
+        createFrame(stepIndex, transitionProgress, fromStepIndex),
+      );
     } finally {
       targetContext.restore();
     }
@@ -142,13 +217,29 @@
   function drawFrame() {
     if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
 
+    const progress = state.transition
+      ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+      : 1;
+    const fromStepIndex = state.transition
+      ? state.transition.from
+      : state.currentStep;
+    const toStepIndex = state.transition
+      ? state.transition.to
+      : state.currentStep;
+
+    if (hasDomScene) {
+      scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+    }
+
+    if (!hasCanvasScene) return;
+
     if (state.transition) {
       const progress = Math.min(
         1,
         state.transition.elapsedMs / timing.transitionMs,
       );
-      drawTo(previousCtx, state.transition.from, progress);
-      drawTo(currentCtx, state.transition.to, progress);
+      drawTo(previousCtx, state.transition.from, progress, state.transition.from);
+      drawTo(currentCtx, state.transition.to, progress, state.transition.from);
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
@@ -168,7 +259,15 @@
     const label = "Шаг " + stepNumber + " / " + steps.length;
     elements.modalStep.textContent = label;
 
-    const subtitle = steps[state.currentStep].subtitle;
+    const currentStep = steps[state.currentStep];
+    const subtitle = currentStep.subtitle;
+    const additionalText = currentStep.additional_text || "";
+    const hasAdditionalText = Boolean(additionalText.trim());
+    elements.desktopAdditionalText.textContent = additionalText;
+    elements.desktopAdditionalText.hidden = !hasAdditionalText;
+    elements.mobileDetailsButton.hidden = !hasAdditionalText;
+    elements.detailsTitle.textContent = currentStep.heading;
+    elements.detailsText.textContent = additionalText;
     const targets = [elements.mobileSubtitle, elements.desktopSubtitle];
     const revision = ++subtitleRevision;
 
@@ -298,6 +397,7 @@
   }
 
   function openSettings() {
+    if (!elements.detailsBackdrop.hidden) closeDetails();
     returnFocusTo = document.activeElement;
     elements.backdrop.classList.add("open");
     elements.backdrop.setAttribute("aria-hidden", "false");
@@ -320,6 +420,28 @@
   function toggleSettings() {
     if (elements.backdrop.classList.contains("open")) closeSettings();
     else openSettings();
+  }
+
+  function openDetails() {
+    if (!elements.backdrop.classList.contains("open")) {
+      detailsReturnFocusTo = document.activeElement;
+      elements.detailsBackdrop.hidden = false;
+      elements.detailsBackdrop.setAttribute("aria-hidden", "false");
+      elements.appRoot.inert = true;
+      elements.detailsDialog.focus();
+    }
+  }
+
+  function closeDetails() {
+    elements.detailsBackdrop.hidden = true;
+    elements.detailsBackdrop.setAttribute("aria-hidden", "true");
+    elements.appRoot.inert = false;
+    if (
+      detailsReturnFocusTo &&
+      typeof detailsReturnFocusTo.focus === "function"
+    ) {
+      detailsReturnFocusTo.focus();
+    }
   }
 
   function update(dt) {
@@ -378,11 +500,21 @@
     if (event.isComposing) return;
 
     const modalIsOpen = elements.backdrop.classList.contains("open");
+    const detailsIsOpen = !elements.detailsBackdrop.hidden;
 
     if (event.key === "Escape") {
-      if (modalIsOpen) {
+      if (modalIsOpen || detailsIsOpen) {
         event.preventDefault();
-        closeSettings();
+        if (modalIsOpen) closeSettings();
+        else closeDetails();
+      }
+      return;
+    }
+
+    if (detailsIsOpen) {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        elements.closeDetailsButton.focus();
       }
       return;
     }
@@ -467,6 +599,11 @@
   });
   elements.settingsButton.addEventListener("click", toggleSettings);
   elements.closeSettings.addEventListener("click", closeSettings);
+  elements.mobileDetailsButton.addEventListener("click", openDetails);
+  elements.closeDetailsButton.addEventListener("click", closeDetails);
+  elements.detailsBackdrop.addEventListener("click", (event) => {
+    if (event.target === elements.detailsBackdrop) closeDetails();
+  });
   elements.backdrop.addEventListener("click", (event) => {
     if (event.target === elements.backdrop) closeSettings();
   });
@@ -495,19 +632,33 @@
   updateIndicators(false);
   resizeCanvas();
 
+  const sceneApi = Object.freeze({
+    get width() { return cssWidth; },
+    get height() { return cssHeight; },
+    steps,
+    getState() {
+      return Object.freeze({
+        mode: state.mode,
+        isPlaying: state.isPlaying,
+        stepIndex: state.currentStep,
+        speed: state.speed,
+        videoMode: state.videoMode,
+      });
+    },
+    setMode,
+    setPlaying,
+    setSpeed,
+    setVideoMode,
+    nextStep,
+    reset,
+  });
+
   try {
     if (typeof scene.init === "function") {
-      scene.init({
-        width: cssWidth,
-        height: cssHeight,
-        steps,
-        setMode,
-        setPlaying,
-        setSpeed,
-        setVideoMode,
-        nextStep,
-        reset,
-      });
+      scene.init(sceneApi);
+    }
+    if (hasDomScene) {
+      scene.mount(sceneRoot, sceneApi);
     }
     sceneInitialized = true;
     resizeCanvas();
@@ -528,6 +679,7 @@
     "pagehide",
     () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (typeof scene.destroy === "function") scene.destroy();
     },
     { once: true },
   );

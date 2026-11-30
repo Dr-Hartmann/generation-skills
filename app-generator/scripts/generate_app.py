@@ -19,6 +19,14 @@ REQUIRED_IDS = {
     "stage",
     "visualFrame",
     "sceneCanvas",
+    "sceneHost",
+    "mobileDetailsButton",
+    "desktopAdditionalText",
+    "detailsBackdrop",
+    "detailsDialog",
+    "detailsTitle",
+    "detailsText",
+    "closeDetailsButton",
     "mobileSubtitle",
     "desktopSubtitle",
     "modalStepIndicator",
@@ -93,6 +101,34 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     if len(description) > 300:
         raise ValueError("topic data: 'description' must not exceed 300 characters.")
 
+    theme = data.get("theme", {})
+    if not isinstance(theme, dict):
+        raise TypeError("topic data: 'theme' must be an object when provided.")
+    unknown_theme_keys = sorted(set(theme) - set(spec["palette"]))
+    if unknown_theme_keys:
+        raise ValueError(
+            "topic data: unsupported theme keys: " + ", ".join(unknown_theme_keys)
+        )
+    safe_color = re.compile(
+        r"^(?:#[0-9a-fA-F]{3,8}|"
+        r"rgba?\(\s*[0-9.]+%?(?:\s*,\s*[0-9.]+%?){2,3}\s*\)|"
+        r"hsla?\(\s*[0-9.]+(?:deg)?(?:\s*,\s*[0-9.]+%?){2,3}\s*\)|"
+        r"[a-zA-Z]{1,20})$"
+    )
+    for key, value in theme.items():
+        if not isinstance(value, str) or not safe_color.fullmatch(value.strip()):
+            raise ValueError(
+                f"topic data: theme value for {key!r} must be a simple CSS color."
+            )
+
+    layout = spec["layout"]
+    layout_profile = data.get("layout_profile", layout["default_profile"])
+    if layout_profile not in layout["profiles"]:
+        raise ValueError(
+            "topic data: 'layout_profile' must be one of: "
+            + ", ".join(sorted(layout["profiles"]))
+        )
+
     steps = data.get("steps")
     subtitle_spec = spec["subtitles"]
     if not isinstance(steps, list):
@@ -148,8 +184,16 @@ def validate_scene_script(source: str, path: Path) -> None:
         raise ValueError(f"{path} must be a classic inline script, not an ES module.")
     if not re.search(r"window\s*\.\s*AppScene\s*=", source):
         raise ValueError(f"{path} must assign the scene API to window.AppScene.")
-    if not re.search(r"\bdraw\s*[:(]", source):
-        raise ValueError(f"{path} must provide AppScene.draw(ctx, frame).")
+    has_canvas_renderer = bool(re.search(r"\bdraw\s*[:(]", source))
+    has_dom_renderer = bool(
+        re.search(r"\bmount\s*[:(]", source)
+        and re.search(r"\brender\s*[:(]", source)
+    )
+    if not has_canvas_renderer and not has_dom_renderer:
+        raise ValueError(
+            f"{path} must provide draw(ctx, frame) or both mount(root, api) "
+            "and render(frame)."
+        )
 
 
 def css_variables(spec: dict[str, Any]) -> dict[str, str]:
@@ -337,9 +381,16 @@ def build_html(
     runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
 
     timing = spec["animation"]
+    palette = dict(spec["palette"])
+    palette.update(data.get("theme", {}))
+    layout_profile_name = data.get(
+        "layout_profile", spec["layout"]["default_profile"]
+    )
     runtime_config = {
         "steps": data["steps"],
-        "palette": spec["palette"],
+        "palette": palette,
+        "layoutProfile": layout_profile_name,
+        "layoutProfiles": spec["layout"]["profiles"],
         "breakpointPx": spec["layout"]["breakpoint_px"],
         "visualizationFit": spec["layout"]["visualization_fit"],
         "timing": {
@@ -363,7 +414,7 @@ def build_html(
             + html.escape(spec["meta"]["viewport"], quote=True)
             + '">'
         ),
-        "THEME_COLOR": html.escape(spec["palette"]["background"], quote=True),
+        "THEME_COLOR": html.escape(palette["background"], quote=True),
         "DESCRIPTION": html.escape(data.get("description", ""), quote=True),
         "TITLE": html.escape(data["title"], quote=True),
         "CSS": render_css(spec),

@@ -2,77 +2,90 @@
 
 ## Separation of Responsibilities
 
-The app-generator owns the shared runtime, DOM, controls, step state, timers, transitions, settings, Canvas dimensions, keyboard shortcuts, and rendering loop.
+The app-generator owns the shared runtime, outer DOM, application controls, step state, playback timers, transitions, settings, visualization dimensions, keyboard shortcuts, and the animation loop.
 
-For a specific topic, the agent prepares only two logical inputs **in memory**:
+For a specific topic, the agent prepares two logical inputs in memory:
+- Topic data: title, description, optional theme, optional layout_profile, ordered slides, supplementary text, subtitles, and optional topic-specific fields.
+- Scene renderer: a window.AppScene object using Canvas, an isolated DOM scene, or both.
 
-- Topic data: the mini-video title, description, ordered slides with unique `heading`, `additional_text`, and synchronized `subtitle` fields, plus optional topic-specific slide data.
-- Canvas renderer source: the `window.AppScene` object with topic-specific drawing behavior.
+Do not create per-task scene.json or scene.js files. Pass both inputs through the generator's --inline mode. Do not create a second runtime or rewrite the generator's standard features.
 
-Do not create per-task `scene.json` or `scene.js` files. Pass both inputs through the generator's `--inline` mode. Do not create a second runtime or rewrite the generator's standard features.
+## Supported Scene APIs
 
-## Required Scene API
-
-The in-memory Canvas renderer source must define the following API:
+Canvas-only:
 
 ```js
 window.AppScene = {
   draw(ctx, frame) {
-    // Draw the current frame synchronously.
+    // Draw the supplied frame synchronously.
   },
 };
 ```
 
-The draw function receives the Canvas 2D context and a frame object. The exact frame properties are documented in **app-generator/README.md** and **AGENT.md**.
+Isolated DOM or hybrid:
 
-The runtime passes each slide as `frame.step`. Its content fields are:
+```js
+window.AppScene = {
+  mount(root, api) {
+    // root is the ShadowRoot owned by this scene.
+  },
+  render(frame) {
+    // Update the scene from the current runtime frame.
+  },
+};
+```
 
-- `frame.step.heading` — the current slide's unique, concise heading. Render it as the main heading in the Canvas scene.
-- `frame.step.additional_text` — supplementary slide text. It is preserved in the input and passed through by the runtime; the shared interface does not render it yet.
-- `frame.step.subtitle` — the synchronized subtitle displayed by the shared interface.
+At least one path is required: draw(ctx, frame), or both mount(root, api) and render(frame). mount runs once after initialization. render runs on each runtime animation tick. A scene may implement draw and mount/render together when useful.
 
-The function must:
+## Frame Contract
 
-- Render only the state supplied through frame.
-- Avoid mutating frame or shared runtime state.
-- Avoid controlling the current step or subtitles.
-- Avoid registering DOM event handlers.
-- Avoid starting timers or requestAnimationFrame.
-- Avoid changing Canvas dimensions or styles.
-- Avoid loading required local assets through fetch, XHR, or dynamic import.
+The runtime supplies:
+- stepIndex, step — the destination/current slide.
+- fromStepIndex, fromStep — the origin slide during a transition.
+- toStepIndex, toStep — the destination slide during a transition.
+- width, height — available visualization dimensions in CSS pixels.
+- elapsedMs, deltaMs — runtime animation time and frame delta.
+- transitionProgress — transition progress from 0 to 1.
+- speed, videoMode — current playback and display settings.
+- palette — resolved canonical and topic-specific palette tokens.
+- fit — configured visualization fitting rule.
 
-The generator embeds the supplied renderer source as a classic inline script. Do not use ES module import/export statements or include a closing script tag in the source.
+Outside a transition, fromStep, toStep, and step refer to the current slide. During a transition, step/toStep identify the destination and fromStep identifies the origin. Use transitionProgress to animate between them.
 
-## Optional Scene Methods
+## Scene Data
 
-The AppScene object may also define:
+The runtime passes the complete slide object as frame.step, frame.fromStep, and frame.toStep. Do not maintain duplicate arrays for headings, supplementary text, or subtitles.
 
-- **init(api)** — one-time initialization after the DOM and Canvas have been prepared and measured. The API includes width, height, steps, setMode, setPlaying, setSpeed, setVideoMode, nextStep, and reset.
-- **resize(viewport)** — notification when the visualization dimensions change. The viewport object contains width, height, and pixelRatio.
-- **reset()** — reset topic-specific internal state when the application Reset action is invoked.
+The shared interface displays additional_text below the subtitle in the desktop details panel and through a mobile details dialog. The Canvas or DOM scene may include text that is part of its illustration, but should not duplicate the standard subtitle.
 
-These methods must not create competing controls, playback loops, or step models. Use the shared API only when scene-specific initialization requires it.
+## Isolated DOM Ownership
 
-## Topic-Specific Visual Elements and Animation
+The runtime creates one ShadowRoot inside the scene host and passes it to mount(root, api). The scene may create HTML, SVG, style elements, local controls, and event handlers inside this root. Shadow DOM isolates topic styles and markup from the outer application.
 
-The agent may and should add topic-specific visual elements that improve explanation and visual continuity: diagrams, cards, labels, icons, charts, connecting lines, markers, highlights, and transition effects. These elements are drawn inside the supplied Canvas by the scene renderer.
+The agent must not:
+- Modify document-level html, head, body, metadata, shared shell, or template-owned elements.
+- Create replacement Play/Pause, settings, AUTO/STEP, Reset, subtitle, or step-indicator controls.
+- Register global keyboard handlers for application controls.
+- Create a competing requestAnimationFrame loop, playback timer, step counter, or playback state machine.
+- Change Canvas dimensions or shared application geometry.
+- Load required local resources through fetch, XHR, or dynamic import.
 
-Use `frame.elapsedMs`, `frame.deltaMs`, `frame.transitionProgress`, and `frame.stepIndex` to drive scene animation. Use the existing `draw(ctx, frame)` lifecycle; do not create another `requestAnimationFrame` loop, timer, or playback state machine.
+The init/mount API exposes the measured width and height, steps, read-only getState(), and documented shared actions. Use shared actions only when a scene interaction genuinely needs to request a step or change application playback.
 
-Do not alter the shared application shell or any template-owned elements. Topic-specific visuals must not replace, restyle, move, or cover the standard title, subtitles, controls, settings dialog, or reserved safe areas. Do not add custom DOM controls or standalone HTML/CSS.
+## Lifecycle
+
+- init(api) — optional one-time initialization after the application is measured.
+- mount(root, api) — optional one-time initialization of the isolated DOM scene.
+- resize(viewport) — optional notification when visualization dimensions change.
+- reset() — optional reset of scene-local state when the shared Reset action is invoked.
+- destroy() — optional cleanup when the document is unloaded.
+
+The runtime calls init and mount before the first scene render. resize receives width, height, and pixelRatio. Do not create an independent resize observer.
 
 ## Canvas and Coordinates
 
-The generator controls Canvas CSS dimensions, backing-buffer dimensions, devicePixelRatio, and ResizeObserver. The scene receives current width and height in every frame.
-
-Place graphics using coordinates relative to frame.width and frame.height. Preserve proportions and respect frame.fit. Do not calculate the browser window or device dimensions independently.
-
-Use the Canvas context supplied to draw. Avoid retaining the context between frames. Scope temporary context changes with save() and restore() so that rendering state does not leak between drawing operations.
+The generator controls Canvas CSS dimensions, backing-buffer dimensions, devicePixelRatio, and ResizeObserver. Use the Canvas context supplied to draw. Avoid retaining the context between frames. Scope temporary context changes with save() and restore(). For DOM scenes, size content relative to the ShadowRoot host and adapt it to the measured viewport.
 
 ## Reliability and Determinism
 
-The scene should be deterministic for a given frame: identical frame values should produce identical visual output.
-
-Validate the presence of topic-specific data before using it, and guard calculations that could produce invalid coordinates. Do not access undocumented runtime fields.
-
-Fix scene-specific errors in the Canvas renderer source. Do not conceal them by replacing or duplicating shared runtime behavior.
+Canvas draw must be synchronous and deterministic for the supplied frame. DOM render should update the mounted scene from the supplied frame and avoid maintaining a second playback state. Guard calculations that could produce invalid dimensions or coordinates. Fix scene-specific errors in the renderer rather than replacing or duplicating shared runtime behavior.

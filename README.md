@@ -11,7 +11,7 @@ This repository defines the requirements and tools for interactive HTML mini-app
 3. Read the relevant brief in **Tasks/** when one exists. Treat it as subject-matter input, not as an implementation specification.
 4. Use **app-generator/config/app-spec.json** as the only source of canonical parameter values.
 5. Consult **00_parameter-registry.md** and the relevant specifications **01–08**.
-6. Prepare the topic data (title, ordered slide headings, additional_text, and synchronized subtitles) and Canvas renderer **in memory**. Do not create per-task **scene.json** or **scene.js** files.
+6. Prepare the topic data (title, ordered slide headings, additional_text, and synchronized subtitles) and scene renderer **in memory**. Do not create per-task **scene.json** or **scene.js** files.
 7. Generate the application with the generator's **--inline** mode, passing the JSON data and JavaScript renderer through standard input. The generator saves only the final HTML file as **dist/<original-topic-title>.html**.
 8. Run the generated-file validator and the available unit tests.
 9. Verify the result in a browser when possible, then deliver the generated HTML file.
@@ -59,7 +59,7 @@ The templates in **app-generator/templates/** implement the shared document, sty
 
 Practical consequences:
 
-- The mobile right and bottom reserved areas must remain free of application content.
+- The default `shorts` profile keeps mobile right and bottom reserved areas free of application content. The optional `immersive` profile uses the full available viewport.
 - Portrait mode does not remove the reserved-area requirements.
 - Subtitles and controls must remain inside the application's available area.
 - Decorative effects never take priority over layout, readability, or safety requirements.
@@ -74,14 +74,19 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and commands.
 
 - **Main screen** — the application screen when the settings dialog is closed.
 - **Canvas** — the topic visualization area.
-- **Slide** — one logical visualization state with a unique heading, an additional_text field, and one corresponding subtitle.
+- **Slide** — one logical visualization state with a unique heading, supplementary additional_text, and one corresponding subtitle.
+- **Scene root** — a topic-owned ShadowRoot where the agent may create scoped DOM, SVG, CSS, and interactions.
+- **Layout profile** — `shorts` or `immersive`; selected per mini-app while the shared runtime retains layout ownership.
 - **AUTO** — continuous automatic playback through the steps.
 - **STEP** — user-controlled progression through the steps.
 - **Reserved safe areas** — areas intentionally left free for social-platform overlays.
 - **Portrait-frame mode** — visualization mode using the aspect ratio configured in app-spec.json.
 
-## Avoid Divergent Implementations
+## Creative Autonomy
 
-Do not copy shared markup or styles from **Done (don't touch)/**, or standalone archived HTML files. Use **app-generator/** for every new application.
+The generator standardizes application infrastructure, not the artistic direction of individual scenes. Do not prescribe a fixed diagram type or visual grammar for every topic. Each slide should use the representation that best communicates its idea; a coherent mini-app may combine very different scene compositions and interactions.
+
+The shared shell remains generator-owned. Topic-specific content and interaction belong inside the isolated scene root or Canvas renderer.
+
 
 When a canonical parameter changes, update app-spec.json and the relevant templates. When implementation behavior changes, update the relevant tests and root documentation. Regenerate and validate the example output after generator changes.
