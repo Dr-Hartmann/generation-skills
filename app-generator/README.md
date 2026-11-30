@@ -44,7 +44,7 @@ python app-generator/scripts/generate_app.py --inline <<'APP'
 APP
 ```
 
-In inline mode, the generator validates both inputs in memory and writes the final document to `dist/<original-topic-title>.html`. The original title is used as the filename stem; characters forbidden by the file system are replaced with hyphens. The generator creates the output directory as needed and refuses to overwrite an existing file unless `--force` is supplied.
+In inline mode, the generator validates both inputs in memory and writes the final document to `dist/<original-topic-title>.html`. Use the original mini-video title verbatim as the filename stem; do not substitute a slug, generic name, model name, or date. Characters forbidden by the file system are replaced with hyphens. The generator creates the output directory as needed and refuses to overwrite an existing file unless `--force` is supplied.
 
 Validate the generated output:
 
