@@ -10,7 +10,7 @@ Every slide object must contain:
 - `additional_text` — a string for supplementary text on the slide. It may be empty; use `""` when no additional text is needed.
 - `subtitle` — one non-empty subtitle string synchronized with the slide.
 
-Example:
+Abbreviated schema example (a complete mini-video must contain the configured 6–10 slides):
 
 ```json
 {
