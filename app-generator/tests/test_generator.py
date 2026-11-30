@@ -154,6 +154,7 @@ class GeneratorTests(unittest.TestCase):
             validate_html(duplicate_body, self.spec["meta"]["viewport"])
 
     def test_scene_initialization_precedes_first_draw(self) -> None:
+        """Ensure scene setup completes before the runtime's first render."""
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("let sceneInitialized = false;", runtime)
         self.assertIn(
