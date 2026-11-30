@@ -17,7 +17,8 @@ The agent supplies only two topic-specific files:
 
 A minimal input example is in **examples/**.
 
-The content structure is:
+The following is a shortened schema illustration; the complete input must contain 6–10 slides:
+
 
 ```json
 {
