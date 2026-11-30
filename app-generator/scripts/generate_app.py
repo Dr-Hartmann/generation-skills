@@ -375,7 +375,7 @@ def build_html(
     spec: dict[str, Any],
 ) -> str:
     validate_scene_data(data, spec)
-    validate_scene_script(scene_source, Path("Canvas renderer"))
+    validate_scene_script(scene_source, Path("scene renderer"))
 
     document = (TEMPLATE_DIR / "document.html").read_text(encoding="utf-8")
     runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
@@ -383,9 +383,7 @@ def build_html(
     timing = spec["animation"]
     palette = dict(spec["palette"])
     palette.update(data.get("theme", {}))
-    layout_profile_name = data.get(
-        "layout_profile", spec["layout"]["default_profile"]
-    )
+    layout_profile_name = data.get("layout_profile", spec["layout"]["default_profile"])
     runtime_config = {
         "steps": data["steps"],
         "palette": palette,
