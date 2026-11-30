@@ -186,8 +186,7 @@ def validate_scene_script(source: str, path: Path) -> None:
         raise ValueError(f"{path} must assign the scene API to window.AppScene.")
     has_canvas_renderer = bool(re.search(r"\bdraw\s*[:(]", source))
     has_dom_renderer = bool(
-        re.search(r"\bmount\s*[:(]", source)
-        and re.search(r"\brender\s*[:(]", source)
+        re.search(r"\bmount\s*[:(]", source) and re.search(r"\brender\s*[:(]", source)
     )
     if not has_canvas_renderer and not has_dom_renderer:
         raise ValueError(
