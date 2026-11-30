@@ -8,17 +8,13 @@ A deterministic generator for standalone HTML mini-apps. It provides the shared 
 - No third-party Python packages.
 - A browser with Canvas 2D and requestAnimationFrame support. ResizeObserver is used when available, with window resize handling as a fallback.
 
-## Input Files
+## Topic Input
 
-The agent supplies only two topic-specific files:
+For each mini-video, the agent prepares two logical inputs **in memory**: topic data (a JSON object) and a JavaScript source string defining `window.AppScene`. Do not create per-task `scene.json` or `scene.js` files. The files in `examples/` are reference inputs for maintainers and automated tests only.
 
-- **scene.json** — the mini-video topic (title), description, and an ordered array of slides. Each slide contains a unique heading, an additional_text string (which may be empty), and a synchronized subtitle.
-- **scene.js** — the window.AppScene object with a synchronous draw(ctx, frame) method.
+The topic data contains the mini-video title, description, and ordered slides. Each slide contains a unique heading, an additional_text string (which may be empty), and a synchronized subtitle.
 
-A minimal input example is in **examples/**.
-
-The following is a shortened schema illustration; the complete input must contain 6–10 slides:
-
+The following is a shortened schema illustration; the complete input must contain the configured number of slides:
 
 ```json
 {
@@ -34,28 +30,29 @@ The following is a shortened schema illustration; the complete input must contai
 }
 ```
 
-The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. `additional_text` must be a string; use an empty string when no supplementary text is needed. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the Canvas scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
-
-The generator embeds scene.js as a classic inline script. Do not use ES module import/export statements or a closing </script> tag in the scene source. Do not create html, head, body, meta, style, or script elements, shared controls, or keyboard handlers in the scene.
+The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the Canvas scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
 
 ## Generation
 
-Run from the repository root:
+For an agent-created mini-video, run from the repository root and pass the JSON object and renderer source through standard input. A line containing `---APP-SCENE-JS---` separates the JSON from the JavaScript:
 
 ```bash
-python app-generator/scripts/generate_app.py \
-  --config app-generator/examples/scene.json \
-  --scene app-generator/examples/scene.js \
-  --output dist/example.html
+python app-generator/scripts/generate_app.py --inline <<'APP'
+<valid topic JSON object>
+---APP-SCENE-JS---
+<window.AppScene JavaScript source>
+APP
 ```
 
-The generator creates the output directory as needed. It refuses to overwrite an existing file unless **--force** is supplied.
+In inline mode, the generator validates both inputs in memory and writes the final document to `dist/<original-topic-title>.html`. Use the original mini-video title verbatim as the filename stem; do not substitute a slug, generic name, model name, or date. Characters forbidden by the file system are replaced with hyphens. The generator creates the output directory as needed and refuses to overwrite an existing file unless `--force` is supplied.
 
 Validate the generated output:
 
 ```bash
-python app-generator/scripts/validate_app.py dist/example.html
+python app-generator/scripts/validate_app.py "dist/<original-topic-title>.html"
 ```
+
+The repository examples remain available for maintainer checks and CI. Their file-based invocation is not the workflow for creating a new mini-video.
 
 The result is one HTML file with embedded CSS and JavaScript. It opens directly in a browser; no local server, bundler, or additional local assets are required.
 
@@ -96,4 +93,4 @@ The only canonical parameter source is **config/app-spec.json**. The document te
 
 Input validation checks the topic title and description, configured slide count, non-empty and unique slide headings, the additional_text string field, subtitle length, and scene API shape. Output validation checks the document structure, required elements, unique IDs, metadata, embedded CSS/JavaScript, external assets, and viewport meta element.
 
-Do not edit generated HTML manually. Change scene inputs or canonical templates and generate the file again.
+Do not edit generated HTML manually. Change the in-memory topic data or Canvas renderer and generate the file again. Do not modify shared templates to add topic-specific visuals; add those visuals inside the Canvas renderer.

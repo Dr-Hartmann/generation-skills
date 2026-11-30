@@ -11,8 +11,8 @@ This repository defines the requirements and tools for interactive HTML mini-app
 3. Read the relevant brief in **Tasks/** when one exists. Treat it as subject-matter input, not as an implementation specification.
 4. Use **app-generator/config/app-spec.json** as the only source of canonical parameter values.
 5. Consult **00_parameter-registry.md** and the relevant specifications **01–08**.
-6. Create only the topic inputs: **scene.json** (topic, ordered slide headings, additional_text, and synchronized subtitles) and **scene.js**.
-7. Generate the application using the command in **app-generator/README.md**.
+6. Prepare the topic data (title, ordered slide headings, additional_text, and synchronized subtitles) and Canvas renderer **in memory**. Do not create per-task **scene.json** or **scene.js** files.
+7. Generate the application with the generator's **--inline** mode, passing the JSON data and JavaScript renderer through standard input. The generator saves only the final HTML file as **dist/<original-topic-title>.html**.
 8. Run the generated-file validator and the available unit tests.
 9. Verify the result in a browser when possible, then deliver the generated HTML file.
 
@@ -66,9 +66,9 @@ Practical consequences:
 
 ## Code Quality
 
-The repository uses **pre-commit** for local checks and GitHub Actions enforcement. Ruff checks Python sources; general hooks validate whitespace, YAML/JSON syntax, merge-conflict markers, large files, and accidental private-key commits. When configured, SonarQube analyzes the maintained generator sources and enforces the configured Quality Gate in CI.
+The repository uses **pre-commit** for local checks and GitHub Actions for static checks and generator tests. Ruff checks Python sources; general hooks validate whitespace, YAML/JSON syntax, merge-conflict markers, large files, and accidental private-key commits. SonarQube is used only as a locally running analysis server; it is not configured as a cloud service or GitHub Actions job.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, commands, and SonarQube configuration.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and commands.
 
 ## Terminology
 

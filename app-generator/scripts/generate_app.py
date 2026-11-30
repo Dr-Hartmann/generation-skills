@@ -48,26 +48,58 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def read_inline_input(source: str) -> tuple[dict[str, Any], str]:
+    separator = chr(10) + "---APP-SCENE-JS---" + chr(10)
+    if source.count(separator) != 1:
+        raise ValueError(
+            "Inline input must contain one ---APP-SCENE-JS--- separator line."
+        )
+
+    data_source, scene_source = source.split(separator, maxsplit=1)
+    try:
+        data = json.loads(data_source)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Inline topic data is not valid JSON: {error}") from error
+
+    if not isinstance(data, dict):
+        raise TypeError("Inline topic data must be a JSON object.")
+    if not scene_source.strip():
+        raise ValueError("Inline Canvas renderer source must not be empty.")
+
+    return data, scene_source.strip()
+
+
+def output_filename(title: str) -> str:
+    illegal = set('<>:"/|?*')
+    illegal.add(chr(92))
+    safe_title = "".join(
+        "-" if char in illegal or ord(char) < 32 else char for char in title
+    ).strip(" .")
+    if not safe_title:
+        raise ValueError("The topic title cannot be used as an HTML filename.")
+    return safe_title + ".html"
+
+
 def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     title = data.get("title")
     description = data.get("description", "")
 
     if not isinstance(title, str) or not title.strip():
-        raise ValueError("scene.json: 'title' must be a non-empty string.")
+        raise ValueError("topic data: 'title' must be a non-empty string.")
     if len(title) > 120:
-        raise ValueError("scene.json: 'title' must not exceed 120 characters.")
+        raise ValueError("topic data: 'title' must not exceed 120 characters.")
     if not isinstance(description, str):
-        raise TypeError("scene.json: 'description' must be a string.")
+        raise TypeError("topic data: 'description' must be a string.")
     if len(description) > 300:
-        raise ValueError("scene.json: 'description' must not exceed 300 characters.")
+        raise ValueError("topic data: 'description' must not exceed 300 characters.")
 
     steps = data.get("steps")
     subtitle_spec = spec["subtitles"]
     if not isinstance(steps, list):
-        raise TypeError("scene.json: 'steps' must be an array.")
+        raise TypeError("topic data: 'steps' must be an array.")
     if not subtitle_spec["min_steps"] <= len(steps) <= subtitle_spec["max_steps"]:
         raise ValueError(
-            "scene.json: expected "
+            "topic data: expected "
             f"{subtitle_spec['min_steps']}–{subtitle_spec['max_steps']} steps; "
             f"received {len(steps)}."
         )
@@ -75,32 +107,32 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     seen_headings: set[str] = set()
     for index, step in enumerate(steps, start=1):
         if not isinstance(step, dict):
-            raise TypeError(f"scene.json: step {index} must be an object.")
+            raise TypeError(f"topic data: step {index} must be an object.")
 
         heading = step.get("heading")
         if not isinstance(heading, str) or not heading.strip():
-            raise ValueError(f"scene.json: step {index} needs a non-empty 'heading'.")
+            raise ValueError(f"topic data: step {index} needs a non-empty 'heading'.")
         normalized_heading = re.sub(r"\s+", " ", heading).strip().casefold()
         if normalized_heading in seen_headings:
             raise ValueError(
-                f"scene.json: step {index} has a duplicate slide heading: {heading!r}."
+                f"topic data: step {index} has a duplicate slide heading: {heading!r}."
             )
         seen_headings.add(normalized_heading)
 
         additional_text = step.get("additional_text")
         if not isinstance(additional_text, str):
             raise TypeError(
-                f"scene.json: step {index} needs an 'additional_text' string; "
+                f"topic data: step {index} needs an 'additional_text' string; "
                 "use an empty string when no additional text is needed."
             )
 
         subtitle = step.get("subtitle")
         if not isinstance(subtitle, str) or not subtitle.strip():
-            raise ValueError(f"scene.json: step {index} needs a non-empty 'subtitle'.")
+            raise ValueError(f"topic data: step {index} needs a non-empty 'subtitle'.")
         word_count = len(subtitle.split())
         if word_count > subtitle_spec["max_words"]:
             raise ValueError(
-                f"scene.json: subtitle {index} has {word_count} words; "
+                f"topic data: subtitle {index} has {word_count} words; "
                 f"maximum is {subtitle_spec['max_words']}."
             )
 
@@ -299,7 +331,7 @@ def build_html(
     spec: dict[str, Any],
 ) -> str:
     validate_scene_data(data, spec)
-    validate_scene_script(scene_source, Path("scene.js"))
+    validate_scene_script(scene_source, Path("Canvas renderer"))
 
     document = (TEMPLATE_DIR / "document.html").read_text(encoding="utf-8")
     runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
@@ -350,22 +382,33 @@ def build_html(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate one standalone HTML app from scene data and a drawing function."
+        description="Generate one deterministic, self-contained HTML mini-app."
+    )
+    parser.add_argument(
+        "--inline",
+        action="store_true",
+        help="Read topic JSON and Canvas renderer source from standard input.",
     )
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path("scene.json"),
-        help="Scene metadata and subtitles JSON.",
+        default=None,
+        help="Scene metadata and subtitles JSON file (file-based mode).",
     )
     parser.add_argument(
         "--scene",
         type=Path,
-        default=Path("scene.js"),
-        help="JavaScript file defining window.AppScene.draw().",
+        default=None,
+        help="JavaScript file defining window.AppScene.draw() (file-based mode).",
     )
     parser.add_argument(
-        "--output", type=Path, default=Path("dist/app.html"), help="Output HTML file."
+        "--output",
+        type=Path,
+        default=None,
+        help=(
+            "Output HTML file for file-based mode. "
+            "Inline mode derives the name from the topic title."
+        ),
     )
     parser.add_argument(
         "--force",
@@ -374,22 +417,35 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    output = args.output.resolve()
-    if output.exists() and not args.force:
-        print(
-            f"Refusing to overwrite {output}. Pass --force to replace it.",
-            file=sys.stderr,
-        )
-        return 2
+    if args.inline and any((args.config, args.scene, args.output)):
+        parser.error("--inline cannot be combined with --config, --scene, or --output.")
 
     try:
         spec = read_json(SPEC_PATH)
-        data = read_json(args.config)
-        scene_source = args.scene.read_text(encoding="utf-8")
+        if args.inline:
+            data, scene_source = read_inline_input(sys.stdin.read())
+        else:
+            config_path = args.config or Path("scene.json")
+            scene_path = args.scene or Path("scene.js")
+            data = read_json(config_path)
+            scene_source = scene_path.read_text(encoding="utf-8")
+
         document = build_html(data, scene_source, spec)
+        output = (
+            Path("dist") / output_filename(data["title"])
+            if args.inline
+            else (args.output or Path("dist/app.html"))
+        ).resolve()
+
+        if output.exists() and not args.force:
+            print(
+                f"Refusing to overwrite {output}. Pass --force to replace it.",
+                file=sys.stderr,
+            )
+            return 2
 
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(document, encoding="utf-8", newline="\n")
+        output.write_text(document, encoding="utf-8", newline=chr(10))
     except (OSError, KeyError, TypeError, ValueError) as error:
         print(f"Generation failed: {error}", file=sys.stderr)
         return 1

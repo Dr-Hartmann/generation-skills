@@ -11,6 +11,8 @@ from generate_app import (
     SPEC_PATH,
     TEMPLATE_DIR,
     build_html,
+    output_filename,
+    read_inline_input,
     read_json,
     validate_html,
     validate_scene_script,
@@ -29,6 +31,32 @@ class GeneratorTests(unittest.TestCase):
 
     def build_example(self) -> str:
         return build_html(deepcopy(self.scene_data), self.scene_script, self.spec)
+
+    def test_inline_input_generates_valid_standalone_document(self) -> None:
+        payload = (
+            json.dumps(self.scene_data, ensure_ascii=False)
+            + chr(10)
+            + "---APP-SCENE-JS---"
+            + chr(10)
+            + self.scene_script
+        )
+        data, scene_script = read_inline_input(payload)
+        document = build_html(data, scene_script, self.spec)
+
+        validate_html(document, self.spec["meta"]["viewport"])
+        self.assertIn("window.AppScene", document)
+        self.assertIn('"heading":"Исходное состояние"', document)
+
+    def test_inline_input_requires_one_separator(self) -> None:
+        with self.assertRaisesRegex(ValueError, "one ---APP-SCENE-JS--- separator"):
+            read_inline_input(json.dumps(self.scene_data, ensure_ascii=False))
+
+    def test_output_filename_uses_original_topic_title(self) -> None:
+        self.assertEqual(
+            output_filename("Карьера и старт в IT"),
+            "Карьера и старт в IT.html",
+        )
+        self.assertEqual(output_filename("AI / ML"), "AI - ML.html")
 
     def test_example_generates_valid_standalone_document(self) -> None:
         document = self.build_example()

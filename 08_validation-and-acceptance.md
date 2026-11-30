@@ -2,24 +2,25 @@
 
 ## Mandatory Generation and Validation
 
-Every application must be built through app-generator. Do not submit or validate manually assembled HTML.
+Every application must be built through app-generator. Do not submit manually assembled HTML.
 
-Run the generator from the repository root:
-
-```bash
-python app-generator/scripts/generate_app.py \
-  --config <path-to-scene.json> \
-  --scene <path-to-scene.js> \
-  --output <path-to-application.html>
-```
-
-Validate the generated file:
+For a new mini-video, pass the topic JSON object and Canvas renderer source through standard input. Separate them with the exact line `---APP-SCENE-JS---`:
 
 ```bash
-python app-generator/scripts/validate_app.py <path-to-application.html>
+python app-generator/scripts/generate_app.py --inline <<'APP'
+<valid topic JSON object>
+---APP-SCENE-JS---
+<window.AppScene JavaScript source>
+APP
 ```
 
-If generation or validation fails, fix the input data or canonical template first. Do not disable the validator or manually edit the generated HTML.
+The generator writes the final file as `dist/<original-topic-title>.html`; do not create separate `scene.json` or `scene.js` files. Validate the generated file:
+
+```bash
+python app-generator/scripts/validate_app.py "dist/<original-topic-title>.html"
+```
+
+If generation or validation fails, fix the in-memory topic data or the canonical template first. Do not disable the validator or edit generated HTML manually.
 
 Run the generator unit tests when the environment supports Python:
 
@@ -96,6 +97,7 @@ Verify that Reset returns to the first step and the configured default playback 
 Before accepting generated content, verify that:
 
 - The topic title identifies the mini-video as a whole.
+- The final HTML filename uses the original topic title as its filename stem.
 - The configured 6–10 slide range is satisfied.
 - Every slide has a non-empty heading.
 - No two slide headings repeat, including differences limited to case or surrounding whitespace.
