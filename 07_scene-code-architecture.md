@@ -13,7 +13,7 @@ Do not create per-task `scene.json` or `scene.js` files. Pass both inputs throug
 
 ## Required Scene API
 
-Define the following API in scene.js:
+The in-memory Canvas renderer source must define the following API:
 
 ```js
 window.AppScene = {
@@ -41,7 +41,7 @@ The function must:
 - Avoid changing Canvas dimensions or styles.
 - Avoid loading required local assets through fetch, XHR, or dynamic import.
 
-The generator embeds scene.js as a classic inline script. Do not use ES module import/export statements or include a closing script tag in the source.
+The generator embeds the supplied renderer source as a classic inline script. Do not use ES module import/export statements or include a closing script tag in the source.
 
 ## Optional Scene Methods
 
@@ -75,4 +75,4 @@ The scene should be deterministic for a given frame: identical frame values shou
 
 Validate the presence of topic-specific data before using it, and guard calculations that could produce invalid coordinates. Do not access undocumented runtime fields.
 
-Fix scene-specific errors in scene.js. Do not conceal them by replacing or duplicating shared runtime behavior.
+Fix scene-specific errors in the Canvas renderer source. Do not conceal them by replacing or duplicating shared runtime behavior.
