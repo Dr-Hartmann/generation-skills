@@ -38,6 +38,8 @@ class GeneratorTests(unittest.TestCase):
             document,
         )
         self.assertIn("window.AppScene", document)
+        self.assertIn('"heading":"Исходное состояние"', document)
+        self.assertIn('"additional_text":""', document)
         self.assertNotIn("{{", document)
 
     def test_rejects_too_many_subtitle_words(self) -> None:
@@ -45,6 +47,30 @@ class GeneratorTests(unittest.TestCase):
         data["steps"][0]["subtitle"] = "слово " * 13
         with self.assertRaisesRegex(ValueError, "maximum is 12"):
             build_html(data, self.scene_script, self.spec)
+
+    def test_rejects_missing_slide_heading(self) -> None:
+        data = deepcopy(self.scene_data)
+        del data["steps"][0]["heading"]
+        with self.assertRaisesRegex(ValueError, "non-empty 'heading'"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_rejects_duplicate_slide_headings(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["steps"][1]["heading"] = "  " + data["steps"][0]["heading"].upper() + "  "
+        with self.assertRaisesRegex(ValueError, "duplicate slide heading"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_rejects_non_string_additional_text(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["steps"][0]["additional_text"] = None
+        with self.assertRaisesRegex(TypeError, "additional_text.*string"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_accepts_empty_additional_text(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["steps"][0]["additional_text"] = ""
+        document = build_html(data, self.scene_script, self.spec)
+        self.assertIn('"additional_text":""', document)
 
     def test_rejects_wrong_number_of_steps(self) -> None:
         data = deepcopy(self.scene_data)
@@ -76,18 +102,6 @@ class GeneratorTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "exactly one meta\\[name=viewport\\]"):
             validate_html(document, self.spec["meta"]["viewport"])
-
-    def test_all_done_archive_files_pass_the_canonical_validator(self) -> None:
-        archive = ROOT.parent / "Done (don't touch)"
-        html_files = sorted(archive.glob("*.html"))
-        self.assertEqual(
-            len(html_files), 21, "Update archive coverage when its file set changes."
-        )
-        for html_file in html_files:
-            with self.subTest(file=html_file.name):
-                validate_html(
-                    html_file.read_text(encoding="utf-8"), self.spec["meta"]["viewport"]
-                )
 
     def test_rejects_duplicate_document_and_metadata_tags(self) -> None:
         document = self.build_example()

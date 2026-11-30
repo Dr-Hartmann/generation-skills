@@ -6,7 +6,7 @@ The app-generator owns the shared runtime, DOM, controls, step state, timers, tr
 
 For a specific topic, the agent supplies only:
 
-- **scene.json** — title, description, ordered steps, subtitles, and optional topic-specific step data.
+- **scene.json** — the mini-video topic in `title`, description, ordered slides with unique `heading`, `additional_text`, and synchronized `subtitle` fields, plus optional topic-specific slide data.
 - **scene.js** — topic-specific drawing through window.AppScene.
 
 Do not create a second runtime or rewrite the generator's standard features.
@@ -24,6 +24,12 @@ window.AppScene = {
 ```
 
 The draw function receives the Canvas 2D context and a frame object. The exact frame properties are documented in **app-generator/README.md** and **AGENT.md**.
+
+The runtime passes each slide as `frame.step`. Its content fields are:
+
+- `frame.step.heading` — the current slide's unique, concise heading. Render it as the main heading in the Canvas scene.
+- `frame.step.additional_text` — supplementary slide text. It is preserved in the input and passed through by the runtime; the shared interface does not render it yet.
+- `frame.step.subtitle` — the synchronized subtitle displayed by the shared interface.
 
 The function must:
 

@@ -91,6 +91,20 @@ Verify Space, Right Arrow, R, S, V, and Escape on desktop. Confirm that Space hi
 
 Verify that Reset returns to the first step and the configured default playback mode while preserving the selected speed and portrait-frame setting.
 
+## Slide Content Checks
+
+Before accepting generated content, verify that:
+
+- The topic title identifies the mini-video as a whole.
+- The configured 6–10 slide range is satisfied.
+- Every slide has a non-empty heading.
+- No two slide headings repeat, including differences limited to case or surrounding whitespace.
+- Every slide has an `additional_text` string; an empty string is valid.
+- Each slide has one non-empty synchronized subtitle within the configured word limit.
+- Each slide communicates one complete thought, and the heading sequence develops the topic from general to specific.
+
+The additional_text field is currently stored and passed through to the Canvas scene but is not displayed by the shared interface yet.
+
 ## Acceptance Criteria
 
 An application is ready when:
@@ -102,7 +116,8 @@ An application is ready when:
 - Responsive layout passes the configured viewport checks.
 - Mobile right and bottom reserved areas remain empty.
 - AUTO and STEP have distinct and correct behavior.
-- Subtitles remain synchronized with logical step changes.
+- Slide headings are available to the Canvas scene and subtitles remain synchronized with logical step changes.
+- Additional slide text is preserved in the slide data, including empty values.
 - Play/Pause, Reset, speed selection, portrait-frame mode, and supported shortcuts work.
 - The settings dialog supports the documented closing and focus behavior.
 - The browser console contains no errors that prevent correct operation.

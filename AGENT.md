@@ -16,7 +16,7 @@ The primary engineering goal is to separate topic-specific content from shared a
 
 1. **One canonical parameter source.** Document, layout, color, typography, timing, and validation parameters are defined in **app-generator/config/app-spec.json**.
 2. **One shared application shell.** The HTML document, CSS, controls, and standard JavaScript runtime are produced from **app-generator/templates/**. A topic scene must not reimplement them.
-3. **Separate content from behavior.** **scene.json** contains the title, description, ordered steps, and subtitles. **scene.js** draws the topic-specific Canvas scene. The generator runtime owns playback and application behavior.
+3. **Separate content from behavior.** **scene.json** contains the mini-video topic, description, and ordered slides. Each slide has a unique heading, an additional_text string, and a synchronized subtitle. **scene.js** draws the topic-specific Canvas scene. The generator runtime owns playback and application behavior.
 4. **One final artifact.** Generation produces one standalone HTML file with embedded CSS and JavaScript.
 5. **Validated output.** Input data is checked before generation; generated HTML is validated afterward; generator tests are maintained in the repository.
 6. **No competing legacy implementation.** Archived examples are references only. Deprecated fragment-based components must not be used for new applications.
@@ -36,7 +36,7 @@ The shared document structure, styles, and runtime are deterministic for a given
 | **02_layout-and-safe-areas.md**           | Layout responsibilities and constraints for the topic scene.                            |
 | **03_visual-system.md**                   | Use of the shared visual system in Canvas rendering.                                    |
 | **04_animation-and-playback.md**          | Runtime playback behavior and the scene animation contract.                             |
-| **05_subtitles.md**                       | Subtitle data model, language, length, and synchronization.                             |
+| **05_subtitles.md**                       | Slide content model, subtitle data, language, length, and synchronization.               |
 | **06_interface-controls-and-settings.md** | Shared controls, settings dialog, accessibility, and keyboard behavior.                 |
 | **07_scene-code-architecture.md**         | Technical contract and boundaries for scene.js.                                         |
 | **08_validation-and-acceptance.md**       | Generation, validation, browser checks, and acceptance criteria.                        |
@@ -85,7 +85,7 @@ Subject analysis and content outline
        |                               |
        v                               v
 scene.json                         scene.js
-(steps and subtitles)              (Canvas drawing)
+(topic, slide headings, additional text, and subtitles)              (Canvas drawing)
        |                               |
        +---------------+---------------+
                        |
@@ -116,16 +116,18 @@ Do not manually assemble the shared interface during generation. If two generate
 
 The input must contain:
 
-- **title** — a non-empty string of at most 120 characters.
+- **title** — the single topic name for the mini-video; it is a non-empty string of at most 120 characters.
 - **description** — a string of at most 300 characters; it may be empty or omitted.
-- **steps** — an ordered array containing the configured number of step objects.
-- **steps[].subtitle** — one non-empty subtitle string for each step.
+- **steps** — an ordered array of slide objects. The configured number of slides is controlled by app-spec.json.
+- **steps[].heading** — a short, non-empty heading for the slide. Headings must be unique within the mini-video.
+- **steps[].additional_text** — a string containing optional supplementary slide text. Use an empty string when no additional text is needed.
+- **steps[].subtitle** — one non-empty subtitle string synchronized with the current slide.
 
-The generator validates the step count and maximum subtitle word count using app-spec.json. The current configuration requires 6–10 steps and allows at most 12 whitespace-separated words per subtitle. These are current configuration values, not values to duplicate in other documents.
+The generator validates the slide count, non-empty headings, heading uniqueness, additional_text type, and maximum subtitle word count using app-spec.json. The current configuration requires 6–10 slides and allows at most 12 whitespace-separated words per subtitle. These are current configuration values, not values to duplicate in other documents.
 
-A step may also contain topic-specific data needed by scene.js. The runtime passes the complete current step object to the scene as frame.step. Keep subtitle text in scene.json; do not maintain a second subtitle array in JavaScript.
+A slide may also contain topic-specific data needed by scene.js. The runtime passes the complete current slide object to the scene as frame.step, including heading, additional_text, and subtitle. Use frame.step.heading as the slide's main heading in the Canvas scene. The additional_text field is stored and passed through for future slide-text support; the shared runtime does not render it yet. Do not create a second copy of these fields in JavaScript.
 
-Each subtitle should express one complete idea and match the visual state shown for that step.
+Each slide should communicate one complete thought. Headings should develop the topic from general to specific and must not repeat one another. Each subtitle should express one complete idea and match the visual state shown for that slide.
 
 ### scene.js
 
@@ -142,7 +144,7 @@ window.AppScene = {
 The runtime supplies frame with:
 
 - **stepIndex** — zero-based index of the logical step being drawn.
-- **step** — complete data object for that step, including its subtitle.
+- **step** — complete data object for the current slide, including its heading, additional_text, subtitle, and any topic-specific properties.
 - **width**, **height** — Canvas dimensions in CSS pixels.
 - **elapsedMs** — elapsed animation time, scaled by the selected playback speed.
 - **deltaMs** — time elapsed between runtime frames, before playback-speed scaling.

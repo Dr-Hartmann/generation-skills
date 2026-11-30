@@ -35,7 +35,7 @@ This file is an index of parameter identifiers. Canonical values are stored only
 | ANI-05  | AUTO step interval             | animation.auto_step_interval_ms                          |
 | ANI-06  | Step-transition duration       | animation.step_transition_ms                             |
 | ANI-07  | Subtitle transition duration   | animation.subtitle_transition_ms                         |
-| SUB-01  | Number of steps and subtitles  | subtitles.min_steps, subtitles.max_steps                 |
+| SUB-01  | Number of slides and subtitles | subtitles.min_steps, subtitles.max_steps                 |
 | SUB-02  | Maximum subtitle length        | subtitles.max_words                                      |
 | SUB-03  | Subtitle font size             | typography.subtitle_size                                 |
 | SUB-04  | Subtitle background            | palette.subtitle_background                              |

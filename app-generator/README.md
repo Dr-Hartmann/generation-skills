@@ -12,10 +12,29 @@ A deterministic generator for standalone HTML mini-apps. It provides the shared 
 
 The agent supplies only two topic-specific files:
 
-- **scene.json** — title, description, and an ordered array of steps with subtitles.
+- **scene.json** — the mini-video topic (title), description, and an ordered array of slides. Each slide contains a unique heading, an additional_text string (which may be empty), and a synchronized subtitle.
 - **scene.js** — the window.AppScene object with a synchronous draw(ctx, frame) method.
 
 A minimal input example is in **examples/**.
+
+The following is a shortened schema illustration; the complete input must contain 6–10 slides:
+
+
+```json
+{
+  "title": "Тема миниролика",
+  "description": "Краткое описание темы.",
+  "steps": [
+    {
+      "heading": "Заголовок слайда",
+      "additional_text": "",
+      "subtitle": "Краткий синхронизированный субтитр."
+    }
+  ]
+}
+```
+
+The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. `additional_text` must be a string; use an empty string when no supplementary text is needed. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the Canvas scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
 
 The generator embeds scene.js as a classic inline script. Do not use ES module import/export statements or a closing </script> tag in the scene source. Do not create html, head, body, meta, style, or script elements, shared controls, or keyboard handlers in the scene.
 
@@ -53,7 +72,7 @@ window.AppScene = {
 The frame object contains:
 
 - **stepIndex** — zero-based index of the step being drawn.
-- **step** — complete data object for the current step.
+- **step** — complete data object for the current slide, including `heading`, `additional_text`, and `subtitle`.
 - **width**, **height** — Canvas dimensions in CSS pixels.
 - **elapsedMs**, **deltaMs** — runtime animation time and frame delta.
 - **transitionProgress** — transition progress from 0 to 1.
@@ -75,6 +94,6 @@ The runtime calls init before the first scene draw. It then calls resize with th
 
 The only canonical parameter source is **config/app-spec.json**. The document template, CSS template, and runtime use this specification. The generator creates the complete viewport meta element, metadata, DOM structure, CSS, and standard JavaScript runtime.
 
-Input validation checks the title and description, configured number of steps, subtitle length, and scene API shape. Output validation checks the document structure, required elements, unique IDs, metadata, embedded CSS/JavaScript, external assets, and viewport meta element.
+Input validation checks the topic title and description, configured slide count, non-empty and unique slide headings, the additional_text string field, subtitle length, and scene API shape. Output validation checks the document structure, required elements, unique IDs, metadata, embedded CSS/JavaScript, external assets, and viewport meta element.
 
 Do not edit generated HTML manually. Change scene inputs or canonical templates and generate the file again.

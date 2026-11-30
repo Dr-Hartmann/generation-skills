@@ -15,10 +15,15 @@ The agent must not generate or modify the shared application shell independently
 
 Create only:
 
-1. **scene.json** — title, concise description, and the configured number of steps, each with one subtitle.
+1. **scene.json** — the mini-video topic in `title`, a concise description, and the configured number of ordered slides. Every slide must contain:
+   - `heading` — a short, non-empty heading that is unique within the mini-video.
+   - `additional_text` — a string for supplementary slide text; use `""` when no additional text is needed.
+   - `subtitle` — one concise subtitle synchronized with that slide.
 2. **scene.js** — window.AppScene with the synchronous draw(ctx, frame) function.
 
-The current app-spec.json configuration requires 6–10 steps and limits each subtitle to 12 whitespace-separated words. Always read the current configuration instead of assuming these values will remain fixed.
+The current app-spec.json configuration requires 6–10 slides and limits each subtitle to 12 whitespace-separated words. Always read the current configuration instead of assuming these values will remain fixed. Headings should form a coherent progression from general to specific; each slide should express one complete thought, and headings must not duplicate one another.
+
+The runtime passes the complete slide object through `frame.step`. Render `frame.step.heading` as the slide heading in the Canvas scene. The `additional_text` field is part of the data contract and is passed through unchanged, but the shared interface does not render it yet. Keep it empty when supplementary text is not required; do not substitute it for or duplicate the synchronized `subtitle`.
 
 Use frame.palette for shared design tokens. Do not create separate output CSS or JavaScript files.
 

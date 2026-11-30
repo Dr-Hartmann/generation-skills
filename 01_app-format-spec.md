@@ -6,7 +6,7 @@ Create one standalone HTML file through app-generator. Do not assemble the share
 
 The generator creates the document structure, metadata, styles, controls, settings dialog, keyboard handling, Canvas setup, and playback runtime. The agent supplies only:
 
-- **scene.json** — title, description, ordered steps, subtitles, and any topic-specific step data.
+- **scene.json** — the mini-video topic in `title`, description, ordered slides with `heading`, `additional_text`, and `subtitle`, plus any topic-specific slide data.
 - **scene.js** — the topic-specific Canvas drawing API.
 
 ## Document Metadata
@@ -29,6 +29,12 @@ The generated application must open directly from a local HTML file.
 - Do not add third-party runtime dependencies.
 
 The current generator intentionally produces a self-contained document. If a task appears to require an external dependency, first determine whether a native browser API can meet the requirement. Do not bypass the generator by manually adding external files.
+
+## Slide Content Contract
+
+The `title` field is the topic of the mini-video. Each object in `steps` represents one slide and must contain a unique, non-empty `heading`, an `additional_text` string (empty when no supplementary text is needed), and one synchronized `subtitle`. The configured slide count is 6–10 in the current app-spec.json.
+
+The additional_text field is preserved in the slide data for future standard-interface support. It is available to the Canvas scene as `frame.step.additional_text`, but it is not rendered by the shared interface yet.
 
 ## Scene Contract
 
