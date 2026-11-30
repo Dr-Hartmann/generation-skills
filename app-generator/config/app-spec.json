@@ -16,7 +16,18 @@
     "desktop_sidebar_width": "clamp(320px, 30vw, 380px)",
     "portrait_aspect_ratio": "9 / 16",
     "subtitle_to_controls_gap_px": 24,
-    "visualization_fit": "contain"
+    "visualization_fit": "contain",
+    "default_profile": "shorts",
+    "profiles": {
+      "shorts": {
+        "right_reserved_px": 80,
+        "bottom_reserved_vh": 25
+      },
+      "immersive": {
+        "right_reserved_px": 0,
+        "bottom_reserved_vh": 0
+      }
+    }
   },
   "controls": {
     "min_touch_target_px": 48,

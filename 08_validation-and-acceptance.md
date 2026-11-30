@@ -4,7 +4,7 @@
 
 Every application must be built through app-generator. Do not submit manually assembled HTML.
 
-For a new mini-video, pass the topic JSON object and Canvas renderer source through standard input. Separate them with the exact line `---APP-SCENE-JS---`:
+For a new mini-video, pass the topic JSON object and scene renderer source through standard input. Separate them with the exact line `---APP-SCENE-JS---`:
 
 ```bash
 python app-generator/scripts/generate_app.py --inline <<'APP'
@@ -46,13 +46,13 @@ At each viewport, check:
 On the mobile layout, verify:
 
 - The vertical order is title, Canvas, subtitles, then controls.
-- The right reserved area defined by LAY-02 contains no application content.
-- The bottom reserved area defined by LAY-05 remains empty.
+- For the shorts profile, the right reserved area defined by LAY-02 contains no application content.
+- For the shorts profile, the bottom reserved area defined by LAY-05 remains empty.
 - Device safe-area insets are respected.
 - The subtitle-to-controls spacing follows LAY-08.
 - No sidebar, decorative element, or modal backdrop intrudes into a reserved area.
 
-In portrait-frame mode, verify that the frame, subtitles, and controls fit within the available area while reserved safe areas remain empty.
+In portrait-frame mode, verify that the frame, subtitles, and controls fit within the available area. Reserved areas remain empty for shorts and may be fully used by the immersive profile.
 
 ## Desktop Layout
 
@@ -105,7 +105,7 @@ Before accepting generated content, verify that:
 - Each slide has one non-empty synchronized subtitle within the configured word limit.
 - Each slide communicates one complete thought, and the heading sequence develops the topic from general to specific.
 
-The additional_text field is currently stored and passed through to the Canvas scene but is not displayed by the shared interface yet.
+The additional_text field is currently stored and passed through to the topic scene but is not displayed by the shared interface yet.
 
 ## Acceptance Criteria
 

@@ -30,11 +30,11 @@ The scene must:
 
 The generator manages devicePixelRatio, the Canvas backing buffer, and resize observation. When the viewport or device orientation changes, the scene receives updated dimensions through its resize(viewport) method and subsequent frame values.
 
-## Reserved Safe Areas
+## Reserved Safe Areas and Layout Profiles
 
-On mobile layouts, the right and bottom reserved areas must remain free of application content. This applies to the entire application, including the settings-dialog backdrop and template decorative effects.
+The default `shorts` profile keeps mobile right and bottom areas free for social-platform overlays. The optional `immersive` profile sets both reserved dimensions to zero and uses the full available viewport. Select the profile in topic data with `layout_profile`; do not hardcode offsets inside the scene.
 
-Do not draw Canvas content or place visual elements in these areas. Do not compensate for reserved space by adding ad hoc positioning offsets inside the topic scene.
+The shared runtime applies the selected profile to the application shell, settings and details dialogs, and visualization sizing. Both profiles continue to respect device safe-area insets.
 
 ## Desktop and Portrait-Frame Modes
 

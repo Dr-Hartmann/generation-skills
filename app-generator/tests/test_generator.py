@@ -154,13 +154,19 @@ class GeneratorTests(unittest.TestCase):
             validate_html(duplicate_body, self.spec["meta"]["viewport"])
 
     def test_scene_initialization_precedes_first_draw(self) -> None:
+        """Ensure scene setup completes before the runtime's first render."""
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("let sceneInitialized = false;", runtime)
         self.assertIn(
             "if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;", runtime
         )
         self.assertLess(
-            runtime.index("scene.init({"), runtime.index("sceneInitialized = true;")
+            runtime.index("scene.init(sceneApi)"),
+            runtime.index("sceneInitialized = true;"),
+        )
+        self.assertLess(
+            runtime.index("scene.mount(sceneRoot, sceneApi)"),
+            runtime.index("sceneInitialized = true;"),
         )
         self.assertLess(
             runtime.index("sceneInitialized = true;"),
@@ -178,19 +184,62 @@ class GeneratorTests(unittest.TestCase):
             css,
         )
         self.assertIn("@media (min-width: {{BREAKPOINT_PX}}px)", css)
-        self.assertIn("  .modal-backdrop {\n    right: 0;\n    bottom: 0;", css)
+        self.assertIn(
+            "  .modal-backdrop,\n  .details-backdrop {\n    right: 0;\n    bottom: 0;",
+            css,
+        )
 
     def test_keyboard_shortcuts_do_not_leak_from_modal(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("if (modalIsOpen) {", runtime)
         self.assertIn("elements.appRoot.inert = true;", runtime)
         self.assertIn("elements.appRoot.inert = false;", runtime)
-        self.assertIn("target.closest(", runtime)
+        self.assertIn("target.matches(", runtime)
         self.assertIn("[role='button']", runtime)
         self.assertIn("[role='slider']", runtime)
         self.assertIn("[role='switch']", runtime)
-        self.assertIn("if (isInteractiveTarget(event.target)) return;", runtime)
-        self.assertIn("function isInteractiveTarget(target)", runtime)
+        self.assertIn("if (isInteractiveTarget(event)) return;", runtime)
+        self.assertIn("function isInteractiveTarget(event)", runtime)
+
+    def test_accepts_isolated_dom_scene_without_canvas_draw(self) -> None:
+        source = """
+window.AppScene = {
+  mount(root, api) { root.innerHTML = "<main>Scene</main>"; },
+  render(frame) {},
+};
+"""
+        validate_scene_script(source, Path("dom-scene.js"))
+        data = deepcopy(self.scene_data)
+        document = build_html(data, source, self.spec)
+        self.assertIn('id="sceneHost"', document)
+        self.assertIn("scene.mount(sceneRoot, sceneApi)", document)
+        self.assertIn("scene.render(createFrame", document)
+
+    def test_theme_and_layout_profile_are_applied(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["theme"] = {"accent": "#B45CFF", "background": "#10182B"}
+        data["layout_profile"] = "immersive"
+        document = build_html(data, self.scene_script, self.spec)
+        self.assertIn('"accent":"#B45CFF"', document)
+        self.assertIn('"layoutProfile":"immersive"', document)
+        self.assertIn('content="#10182B"', document)
+
+    def test_rejects_unsafe_theme_color(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["theme"] = {"accent": "red); background:url(https://invalid)"}
+        with self.assertRaisesRegex(ValueError, "simple CSS color"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_rejects_unknown_layout_profile(self) -> None:
+        data = deepcopy(self.scene_data)
+        data["layout_profile"] = "unbounded"
+        with self.assertRaisesRegex(ValueError, "layout_profile"):
+            build_html(data, self.scene_script, self.spec)
+
+    def test_global_hotkeys_respect_shadow_dom_controls(self) -> None:
+        runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
+        self.assertIn("event.composedPath()", runtime)
+        self.assertIn("isInteractiveTarget(event)", runtime)
 
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))

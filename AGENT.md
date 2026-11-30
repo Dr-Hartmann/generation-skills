@@ -16,7 +16,7 @@ The primary engineering goal is to separate topic-specific content from shared a
 
 1. **One canonical parameter source.** Document, layout, color, typography, timing, and validation parameters are defined in **app-generator/config/app-spec.json**.
 2. **One shared application shell.** The HTML document, CSS, controls, and standard JavaScript runtime are produced from **app-generator/templates/**. A topic scene must not reimplement them.
-3. **Separate content from behavior.** Topic data (title, description, ordered slides, additional_text, and synchronized subtitles) and the topic-specific Canvas renderer are passed to the generator **in memory**. The agent must not create per-task **scene.json** or **scene.js** files. The generator runtime owns the shared document, playback, and application behavior.
+3. **Separate content from behavior.** Topic data (title, description, ordered slides, additional_text, and synchronized subtitles) and the topic-specific scene renderer are passed to the generator **in memory**. The agent must not create per-task **scene.json** or **scene.js** files. The generator runtime owns the shared document, playback, and application behavior.
 4. **One final artifact.** Generation produces one standalone HTML file with embedded CSS and JavaScript.
 5. **Validated output.** Input data is checked before generation; generated HTML is validated afterward; generator tests are maintained in the repository.
 6. **No competing legacy implementation.** Archived examples are references only. Deprecated fragment-based components must not be used for new applications.
@@ -38,7 +38,7 @@ The shared document structure, styles, and runtime are deterministic for a given
 | **04_animation-and-playback.md**          | Runtime playback behavior and the scene animation contract.                             |
 | **05_subtitles.md**                       | Slide content model, subtitle data, language, length, and synchronization.              |
 | **06_interface-controls-and-settings.md** | Shared controls, settings dialog, accessibility, and keyboard behavior.                 |
-| **07_scene-code-architecture.md**         | Technical contract and boundaries for the topic-specific Canvas renderer.                                         |
+| **07_scene-code-architecture.md**         | Technical contract and boundaries for the topic-specific scene renderer.                                         |
 | **08_validation-and-acceptance.md**       | Generation, validation, browser checks, and acceptance criteria.                        |
 
 ### Subject briefs — Tasks/
@@ -82,7 +82,7 @@ Tasks/<topic>.md
 Subject analysis and content outline
        |
        v
-In-memory topic data              In-memory Canvas renderer
+In-memory topic data              In-memory scene renderer
 (title, headings, text, subtitles) (window.AppScene)
        |                               |
        +---------------+---------------+
@@ -117,6 +117,8 @@ The input object must contain:
 
 - **title** — the single topic name for the mini-video; it is a non-empty string of at most 120 characters.
 - **description** — a string of at most 300 characters; it may be empty or omitted.
+- **theme** — optional partial overrides for the canonical palette. Values must be simple CSS colors; unspecified tokens retain defaults.
+- **layout_profile** — optional "shorts" or "immersive" profile. "shorts" reserves mobile social-platform overlay areas; "immersive" uses the full available viewport. The default is configured in app-spec.json.
 - **steps** — an ordered array of slide objects. The configured number of slides is controlled by app-spec.json.
 - **steps[].heading** — a short, non-empty heading for the slide. Headings must be unique within the mini-video.
 - **steps[].additional_text** — a string containing optional supplementary slide text. Use an empty string when no additional text is needed.
@@ -124,29 +126,42 @@ The input object must contain:
 
 The generator validates the slide count, non-empty headings, heading uniqueness, additional_text type, and maximum subtitle word count using app-spec.json. The current configuration requires 6–10 slides and allows at most 12 whitespace-separated words per subtitle. These are current configuration values, not values to duplicate in other documents.
 
-A slide may also contain topic-specific data needed by the in-memory Canvas renderer. The runtime passes the complete current slide object to the scene as frame.step, including heading, additional_text, and subtitle. Use frame.step.heading as the slide's main heading in the Canvas scene. The additional_text field is stored and passed through for future slide-text support; the shared runtime does not render it yet. Do not create a second copy of these fields in JavaScript.
-
-Each slide should communicate one complete thought. Headings should develop the topic from general to specific and must not repeat one another. Each subtitle should express one complete idea and match the visual state shown for that slide.
+A slide may contain topic-specific data needed by the in-memory scene renderer. The runtime passes the complete slide object through frame.step, including heading, additional_text, subtitle, and any topic-specific fields. The shared interface displays additional_text in the desktop details panel and the mobile details dialog; do not create a duplicate explanation panel or subtitle mechanism.
 
 ### Scene renderer (in-memory JavaScript source)
 
 Pass the renderer source directly to the generator; do not write a per-task `scene.js` file.
 
-The required public API is:
+The public scene API supports Canvas, isolated DOM, or a hybrid:
 
 ```js
+// Canvas-only
 window.AppScene = {
   draw(ctx, frame) {
     // Draw the supplied frame synchronously.
   },
 };
+
+// DOM-only or hybrid
+window.AppScene = {
+  mount(root, api) {
+    // Build scene-specific markup and styles inside this ShadowRoot.
+  },
+  render(frame) {
+    // Update the scene from the supplied runtime frame.
+  },
+};
 ```
+
+At least one path is required: draw(ctx, frame), or both mount(root, api) and render(frame). The runtime creates an isolated ShadowRoot for the scene.
 
 The runtime supplies frame with:
 
-- **stepIndex** — zero-based index of the logical step being drawn.
-- **step** — complete data object for the current slide, including its heading, additional_text, subtitle, and any topic-specific properties.
-- **width**, **height** — Canvas dimensions in CSS pixels.
+- **stepIndex** — zero-based index of the destination step while transitioning, otherwise the current step.
+- **step**, **toStep** — destination slide data during a transition.
+- **fromStep** — origin slide data during a transition.
+- **fromStepIndex**, **toStepIndex** — transition endpoints.
+- **width**, **height** — visualization dimensions in CSS pixels.
 - **elapsedMs** — elapsed animation time, scaled by the selected playback speed.
 - **deltaMs** — time elapsed between runtime frames, before playback-speed scaling.
 - **transitionProgress** — transition progress from 0 to 1.
@@ -167,21 +182,20 @@ The init API exposes the initial width and height, the steps array, and the shar
 
 ### Scene responsibilities and restrictions
 
-The topic scene is responsible for topic-specific Canvas rendering and optional topic-specific visual state. The agent may and should add visual elements and animations that make the explanation clearer: diagrams, cards, labels, icons, connecting lines, charts, highlights, transitions, and other topic-specific Canvas graphics. Drive animation from the supplied frame values (especially elapsedMs, deltaMs, and transitionProgress); do not start a separate animation loop.
+The topic scene owns its visual presentation and local interaction inside the isolated scene root. Canvas, SVG, HTML, CSS, charts, timelines, maps, visual metaphors, simulations, and interactive experiments are valid. A mini-video may use a different composition on every slide; choose the representation that best explains the subject rather than forcing a single diagram grammar.
 
-These additions belong only to the topic Canvas scene. They must not replace, restyle, move, or modify the shared template elements, application shell, controls, subtitles, settings dialog, or reserved safe areas.
+The scene root is a ShadowRoot created by the shared runtime. Its HTML, styles, and event handlers are isolated from the outer document. The agent may build any scene-specific DOM inside this root, but must not reach into or restyle the shared application shell. The generator retains ownership of document metadata, responsive outer layout, controls, subtitles, settings, safe areas, playback timing, and step state.
 
 The topic scene must not:
 
-- Create or modify html, head, body, document metadata, or shared DOM.
-- Create its own Play/Pause, settings, AUTO/STEP, Reset, subtitles, or step indicators.
+- Modify document-level html, head, body, metadata, shared shell, or template-owned controls.
+- Create replacement Play/Pause, settings, AUTO/STEP, Reset, subtitle, or step-indicator controls.
 - Register global keyboard handlers for application controls.
-- Create its own requestAnimationFrame loop, playback timer, step counter, or playback state machine.
-- Change Canvas dimensions, CSS geometry, or application safe areas.
+- Create a competing requestAnimationFrame loop, playback timer, step counter, or playback state machine.
+- Change Canvas dimensions or shared application geometry.
 - Load required local resources through fetch, XHR, or dynamic import.
-- Inject topic data into the DOM through innerHTML.
 
-draw(ctx, frame) must be synchronous. It should be deterministic for the same frame values and should not mutate frame or shared runtime state. Canvas context state should be scoped with save/restore where appropriate.
+draw(ctx, frame) must be synchronous and deterministic for the supplied frame. mount(root, api) may create and manage scene-specific elements inside its supplied ShadowRoot; render(frame) must derive visual state from the supplied runtime frame. Use the shared API only to invoke documented application actions that are semantically necessary. Canvas context state should be scoped with save/restore where appropriate.
 
 ## 6. Source of Truth and Conflict Resolution
 
@@ -256,7 +270,7 @@ Before changing the repository:
 4. Locate the canonical source before editing; do not infer current behavior from a random archived HTML file.
 5. Inspect related templates, runtime code, tests, and documentation.
 
-For every mini-video creation task, prepare the topic data and Canvas renderer in memory and use **generate_app.py --inline**. The generator derives the output filename from the original topic title and writes `dist/<title>.html`. Do not create per-task `scene.json` or `scene.js` files. Add topic-specific visuals and animations inside the Canvas renderer; do not modify template-owned elements.
+For every mini-video creation task, prepare the topic data and scene renderer in memory and use **generate_app.py --inline**. The generator derives the output filename from the original topic title and writes `dist/<title>.html`. Do not create per-task `scene.json` or `scene.js` files. Add topic-specific visuals and animations inside the scene renderer; do not modify template-owned elements.
 
 When making changes:
 

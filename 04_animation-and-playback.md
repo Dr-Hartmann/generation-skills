@@ -21,8 +21,8 @@ Canonical timing parameters are defined in **app-generator/config/app-spec.json*
 The runtime calls AppScene.draw(ctx, frame) on each animation frame. The frame object contains:
 
 - **stepIndex** — zero-based index of the logical step being drawn.
-- **step** — current step data from scene.json.
-- **width**, **height** — available Canvas dimensions in CSS pixels.
+- **step** — current step data from the in-memory topic data.
+- **width**, **height** — available visualization dimensions in CSS pixels.
 - **elapsedMs** — playback time accumulated using the selected speed.
 - **deltaMs** — elapsed time between runtime frames, before speed scaling.
 - **transitionProgress** — transition progress from 0 to 1.
@@ -53,7 +53,7 @@ Changing speed changes the rate at which animation time advances. It does not ch
 
 Reset returns the sequence to the first step, restores the configured default playback mode, starts playback, clears transition timing, and invokes scene.reset() when that optional method exists. Reset preserves the selected playback speed and portrait-frame setting.
 
-The runtime synchronizes the step indicator and HTML subtitle with the current logical step. Do not update either one from scene.js.
+The runtime synchronizes the step indicator and HTML subtitle with the current logical step. Do not update either one from the scene renderer.
 
 ## Scene Animation Requirements
 

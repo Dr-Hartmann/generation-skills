@@ -8,9 +8,13 @@ The shared interface is implemented by:
 - **app-generator/templates/app.css** — layout, visual states, and responsive styling.
 - **app-generator/templates/runtime.js** — control behavior, state synchronization, and keyboard handling.
 
-The generator owns the application title, Canvas area, HTML subtitles, control bar, Play/Pause button, settings button, settings dialog, AUTO/STEP selector, next-step button, playback-speed selector, portrait-frame toggle, Reset button, and current-step indicator.
+The generator owns the application title, visualization area, HTML subtitles, details presentation, control bar, Play/Pause button, settings button, settings dialog, AUTO/STEP selector, next-step button, playback-speed selector, portrait-frame toggle, Reset button, and current-step indicator.
 
-Do not create, duplicate, or override any of these elements in scene.js. Do not add custom global CSS, DOM controls, modal dialogs, or keyboard handlers for shared application behavior.
+Do not create, duplicate, or override any of these shared elements in the topic scene. Scene-specific HTML, SVG, CSS, local controls, and event handlers are allowed only inside the supplied ShadowRoot. Do not add global CSS, replacement playback controls, application-level dialogs, or keyboard handlers for shared application behavior.
+
+
+
+The shared details presentation displays additional_text in the desktop sidebar and through a mobile details dialog. A topic scene may provide its own explanatory interaction inside its ShadowRoot, but must not remove or replace this standard content access.
 
 ## Settings Dialog and Accessibility
 

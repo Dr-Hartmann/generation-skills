@@ -30,7 +30,7 @@ The following is a shortened schema illustration; the complete input must contai
 }
 ```
 
-The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the Canvas scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
+The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the topic scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
 
 ## Generation
 
@@ -77,13 +77,47 @@ The frame object contains:
 - **palette** — canonical colors from app-spec.json.
 - **fit** — configured visualization fitting rule.
 
-The draw function must be synchronous. It must not control the shared timer, steps, subtitles, Canvas dimensions, or DOM controls. Scale the visualization using width and height, preserve important proportions, and respect fit. Do not create a separate requestAnimationFrame loop.
+For Canvas scenes, draw(ctx, frame) is synchronous. For DOM scenes, mount(root, api) runs once with a scene-owned ShadowRoot and render(frame) receives the current frame on each animation tick. A scene may implement both paths.
+
+The ShadowRoot is the only DOM area owned by the topic scene. Its HTML, CSS, SVG, and local event handlers are allowed; they cannot restyle or replace the application shell. The shared runtime continues to own playback, step state, subtitles, settings, controls, and the animation loop. Do not create a second requestAnimationFrame loop.
+
+The frame includes step, fromStep, toStep, stepIndex, fromStepIndex, dimensions, elapsed time, transition progress, speed, video mode, palette, and fit. During a transition, step/toStep identify the destination while fromStep identifies the origin.
 
 Optional methods:
 
-- **init(api)** — called once after the DOM and Canvas have been measured. The API provides width, height, steps, setMode, setPlaying, setSpeed, setVideoMode, nextStep, and reset.
-- **resize(viewport)** — called after initialization when the visualization size changes. The object provides width, height, and pixelRatio.
-- **reset()** — called when the shared Reset action is invoked.
+- init(api) — called once after the application has been measured. The API provides live width/height getters, steps, read-only getState(), and the shared controls API.
+- resize(viewport) — called after initialization when the visualization size changes.
+- reset() — called when the shared Reset action is invoked.
+- destroy() — called when the document is unloaded.
+
+Topic data may also include theme (partial palette overrides) and layout_profile ("shorts" or "immersive"). Theme values are validated as simple CSS colors.
+
+Example DOM-only scene:
+
+```js
+window.AppScene = {
+  mount(root, api) {
+    root.innerHTML = `
+      <style>
+        :host { display: block; height: 100%; color: white; }
+        button { border-radius: 12px; padding: 12px; }
+      </style>
+      <main aria-label="Интерактивная сцена">
+        <button type="button" id="choice">Исследовать</button>
+        <p id="result">Выберите действие.</p>
+      </main>
+    `;
+    root.getElementById("choice").addEventListener("click", () => {
+      root.getElementById("result").textContent = "Выбор принят.";
+    });
+  },
+  render(frame) {
+    // Update the scene from frame.step and frame.elapsedMs.
+  },
+};
+```
+
+The generator still owns the top-level document, responsive shell, global controls, and playback state.
 
 The runtime calls init before the first scene draw. It then calls resize with the initial viewport. On later size changes, resize is called before the next draw.
 
@@ -93,4 +127,4 @@ The only canonical parameter source is **config/app-spec.json**. The document te
 
 Input validation checks the topic title and description, configured slide count, non-empty and unique slide headings, the additional_text string field, subtitle length, and scene API shape. Output validation checks the document structure, required elements, unique IDs, metadata, embedded CSS/JavaScript, external assets, and viewport meta element.
 
-Do not edit generated HTML manually. Change the in-memory topic data or Canvas renderer and generate the file again. Do not modify shared templates to add topic-specific visuals; add those visuals inside the Canvas renderer.
+Do not edit generated HTML manually. Change the in-memory topic data or scene renderer and generate the file again. Do not modify shared templates to add topic-specific visuals; add those visuals inside the scene renderer.

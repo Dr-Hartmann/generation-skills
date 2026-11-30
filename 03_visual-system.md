@@ -2,23 +2,15 @@
 
 ## Shared Application Interface
 
-The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states are defined by **app-generator/config/app-spec.json** and **app-generator/templates/app.css**.
+The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states have canonical defaults in **app-generator/config/app-spec.json** and **app-generator/templates/app.css**.
 
-Do not create an alternative palette, CSS theme, or custom styles for the shared application shell. Do not copy UI styling from **Done (don't touch)/** or deprecated components.
+A topic may provide a partial `theme` object to override palette tokens for that mini-app. The runtime applies these values consistently to the shared shell. Unspecified tokens retain canonical defaults. Theme values are validated as simple CSS colors; arbitrary CSS, selectors, and page-level styles are not accepted.
 
-## Canvas Graphics
+Do not create custom styles for the shared application shell. Do not copy UI styling from **Done (don't touch)/** or deprecated components.
 
-Use the palette passed through frame.palette for topic-specific visualization:
+## Topic Scene Graphics
 
-- **background** — main background color.
-- **panel** — surface color.
-- **accent** — primary accent.
-- **accent_dark** — secondary accent.
-- **text** — primary text.
-- **muted_text** — secondary text.
-- Other tokens — use only for their documented purpose in app-spec.json.
-
-Do not duplicate shared theme colors as unrelated literals in scene.js. For derived shades, prefer transparency or other transformations based on the canonical tokens.
+Use the palette passed through frame.palette for topic-specific visualization. A scene may be Canvas-only, isolated DOM/SVG, or a hybrid.
 
 ## Typography and Readability
 
