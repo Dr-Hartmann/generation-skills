@@ -11,7 +11,7 @@ This repository defines the requirements and tools for interactive HTML mini-app
 3. Read the relevant brief in **Tasks/** when one exists. Treat it as subject-matter input, not as an implementation specification.
 4. Use **app-generator/config/app-spec.json** as the only source of canonical parameter values.
 5. Consult **00_parameter-registry.md** and the relevant specifications **01–08**.
-6. Create only the topic inputs: **scene.json** and **scene.js**.
+6. Create only the topic inputs: **scene.json** (topic, ordered slide headings, additional_text, and synchronized subtitles) and **scene.js**.
 7. Generate the application using the command in **app-generator/README.md**.
 8. Run the generated-file validator and the available unit tests.
 9. Verify the result in a browser when possible, then deliver the generated HTML file.
@@ -42,7 +42,7 @@ Do not manually create the shared HTML structure, metadata, CSS, controls, setti
 - Minimum control target size and settings-dialog height.
 - Palette and typography.
 - Playback timing and speed options.
-- Step count and subtitle-length limits.
+- Slide count and subtitle-length limits.
 - Test viewport dimensions and default behavior.
 
 The templates in **app-generator/templates/** implement the shared document, styles, and runtime. **app-generator/scripts/generate_app.py** produces the standalone HTML file. **app-generator/scripts/validate_app.py** validates the generated output.
@@ -74,7 +74,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, commands, and SonarQube 
 
 - **Main screen** — the application screen when the settings dialog is closed.
 - **Canvas** — the topic visualization area.
-- **Step** — one logical visualization state with one corresponding subtitle.
+- **Slide** — one logical visualization state with a unique heading, an additional_text field, and one corresponding subtitle.
 - **AUTO** — continuous automatic playback through the steps.
 - **STEP** — user-controlled progression through the steps.
 - **Reserved safe areas** — areas intentionally left free for social-platform overlays.
