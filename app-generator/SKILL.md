@@ -42,7 +42,7 @@ python app-generator/scripts/generate_app.py --inline <<'APP'
 APP
 ```
 
-The generator validates both inputs in memory and writes only the final HTML file to `dist/<original-topic-title>.html`. The filename is derived from the original title; characters forbidden in file names are replaced with hyphens. Do not pass a generic output name and do not create separate input files.
+The generator validates both inputs in memory and writes only the final HTML file to `dist/<original-topic-title>.html`. Use the original mini-video title verbatim as the filename stem; do not substitute a slug, generic name, model name, or date. Characters that the file system forbids in a filename are replaced with hyphens. Do not pass a custom output name and do not create separate input files.
 
 Then validate the result:
 
