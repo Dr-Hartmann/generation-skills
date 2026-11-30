@@ -2,6 +2,8 @@
 
 ## Mandatory Generation and Validation
 
+Every application must be built through app-generator. Do not submit manually assembled HTML.
+
 For a new mini-video, pass the topic JSON object and Canvas renderer source through standard input. Separate them with the exact line `---APP-SCENE-JS---`:
 
 ```bash
@@ -17,6 +19,8 @@ The generator writes the final file as `dist/<original-topic-title>.html`; do no
 ```bash
 python app-generator/scripts/validate_app.py "dist/<original-topic-title>.html"
 ```
+
+If generation or validation fails, fix the in-memory topic data or the canonical template first. Do not disable the validator or edit generated HTML manually.
 
 Run the generator unit tests when the environment supports Python:
 
