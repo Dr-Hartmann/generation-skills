@@ -124,7 +124,7 @@ The input object must contain:
 
 The generator validates the slide count, non-empty headings, heading uniqueness, additional_text type, and maximum subtitle word count using app-spec.json. The current configuration requires 6–10 slides and allows at most 12 whitespace-separated words per subtitle. These are current configuration values, not values to duplicate in other documents.
 
-A slide may also contain topic-specific data needed by scene.js. The runtime passes the complete current slide object to the scene as frame.step, including heading, additional_text, and subtitle. Use frame.step.heading as the slide's main heading in the Canvas scene. The additional_text field is stored and passed through for future slide-text support; the shared runtime does not render it yet. Do not create a second copy of these fields in JavaScript.
+A slide may also contain topic-specific data needed by the in-memory Canvas renderer. The runtime passes the complete current slide object to the scene as frame.step, including heading, additional_text, and subtitle. Use frame.step.heading as the slide's main heading in the Canvas scene. The additional_text field is stored and passed through for future slide-text support; the shared runtime does not render it yet. Do not create a second copy of these fields in JavaScript.
 
 Each slide should communicate one complete thought. Headings should develop the topic from general to specific and must not repeat one another. Each subtitle should express one complete idea and match the visual state shown for that slide.
 
@@ -210,6 +210,8 @@ Never resolve a shared implementation conflict by hand-editing a generated HTML 
 ## 7. Build and Verification
 
 Run commands from the repository root.
+
+The following file-based command is only for maintainer verification of the repository's reference inputs. For a new mini-video, agents must use `--inline` as specified in the agent workflow.
 
 Generate the example application:
 
