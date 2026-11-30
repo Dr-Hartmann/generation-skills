@@ -70,7 +70,8 @@ def read_inline_input(source: str) -> tuple[dict[str, Any], str]:
 
 
 def output_filename(title: str) -> str:
-    illegal = '<>:"/\\\\|?*'
+    illegal = set('<>:"/|?*')
+    illegal.add(chr(92))
     safe_title = "".join(
         "-" if char in illegal or ord(char) < 32 else char for char in title
     ).strip(" .")
@@ -84,21 +85,21 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     description = data.get("description", "")
 
     if not isinstance(title, str) or not title.strip():
-        raise ValueError("scene.json: 'title' must be a non-empty string.")
+        raise ValueError("topic data: 'title' must be a non-empty string.")
     if len(title) > 120:
-        raise ValueError("scene.json: 'title' must not exceed 120 characters.")
+        raise ValueError("topic data: 'title' must not exceed 120 characters.")
     if not isinstance(description, str):
-        raise TypeError("scene.json: 'description' must be a string.")
+        raise TypeError("topic data: 'description' must be a string.")
     if len(description) > 300:
-        raise ValueError("scene.json: 'description' must not exceed 300 characters.")
+        raise ValueError("topic data: 'description' must not exceed 300 characters.")
 
     steps = data.get("steps")
     subtitle_spec = spec["subtitles"]
     if not isinstance(steps, list):
-        raise TypeError("scene.json: 'steps' must be an array.")
+        raise TypeError("topic data: 'steps' must be an array.")
     if not subtitle_spec["min_steps"] <= len(steps) <= subtitle_spec["max_steps"]:
         raise ValueError(
-            "scene.json: expected "
+            "topic data: expected "
             f"{subtitle_spec['min_steps']}–{subtitle_spec['max_steps']} steps; "
             f"received {len(steps)}."
         )
@@ -106,32 +107,32 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     seen_headings: set[str] = set()
     for index, step in enumerate(steps, start=1):
         if not isinstance(step, dict):
-            raise TypeError(f"scene.json: step {index} must be an object.")
+            raise TypeError(f"topic data: step {index} must be an object.")
 
         heading = step.get("heading")
         if not isinstance(heading, str) or not heading.strip():
-            raise ValueError(f"scene.json: step {index} needs a non-empty 'heading'.")
+            raise ValueError(f"topic data: step {index} needs a non-empty 'heading'.")
         normalized_heading = re.sub(r"\s+", " ", heading).strip().casefold()
         if normalized_heading in seen_headings:
             raise ValueError(
-                f"scene.json: step {index} has a duplicate slide heading: {heading!r}."
+                f"topic data: step {index} has a duplicate slide heading: {heading!r}."
             )
         seen_headings.add(normalized_heading)
 
         additional_text = step.get("additional_text")
         if not isinstance(additional_text, str):
             raise TypeError(
-                f"scene.json: step {index} needs an 'additional_text' string; "
+                f"topic data: step {index} needs an 'additional_text' string; "
                 "use an empty string when no additional text is needed."
             )
 
         subtitle = step.get("subtitle")
         if not isinstance(subtitle, str) or not subtitle.strip():
-            raise ValueError(f"scene.json: step {index} needs a non-empty 'subtitle'.")
+            raise ValueError(f"topic data: step {index} needs a non-empty 'subtitle'.")
         word_count = len(subtitle.split())
         if word_count > subtitle_spec["max_words"]:
             raise ValueError(
-                f"scene.json: subtitle {index} has {word_count} words; "
+                f"topic data: subtitle {index} has {word_count} words; "
                 f"maximum is {subtitle_spec['max_words']}."
             )
 
@@ -330,7 +331,7 @@ def build_html(
     spec: dict[str, Any],
 ) -> str:
     validate_scene_data(data, spec)
-    validate_scene_script(scene_source, Path("scene.js"))
+    validate_scene_script(scene_source, Path("Canvas renderer"))
 
     document = (TEMPLATE_DIR / "document.html").read_text(encoding="utf-8")
     runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
@@ -404,7 +405,10 @@ def main() -> int:
         "--output",
         type=Path,
         default=None,
-        help="Output HTML file (file-based mode; inline mode derives its name from the topic title).",
+        help=(
+            "Output HTML file for file-based mode. "
+            "Inline mode derives the name from the topic title."
+        ),
     )
     parser.add_argument(
         "--force",
