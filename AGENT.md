@@ -36,7 +36,7 @@ The shared document structure, styles, and runtime are deterministic for a given
 | **02_layout-and-safe-areas.md**           | Layout responsibilities and constraints for the topic scene.                            |
 | **03_visual-system.md**                   | Use of the shared visual system in Canvas rendering.                                    |
 | **04_animation-and-playback.md**          | Runtime playback behavior and the scene animation contract.                             |
-| **05_subtitles.md**                       | Slide content model, subtitle data, language, length, and synchronization.               |
+| **05_subtitles.md**                       | Slide content model, subtitle data, language, length, and synchronization.              |
 | **06_interface-controls-and-settings.md** | Shared controls, settings dialog, accessibility, and keyboard behavior.                 |
 | **07_scene-code-architecture.md**         | Technical contract and boundaries for scene.js.                                         |
 | **08_validation-and-acceptance.md**       | Generation, validation, browser checks, and acceptance criteria.                        |
