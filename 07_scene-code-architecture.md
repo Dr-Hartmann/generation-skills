@@ -4,12 +4,12 @@
 
 The app-generator owns the shared runtime, DOM, controls, step state, timers, transitions, settings, Canvas dimensions, keyboard shortcuts, and rendering loop.
 
-For a specific topic, the agent supplies only:
+For a specific topic, the agent prepares only two logical inputs **in memory**:
 
-- **scene.json** — the mini-video topic in `title`, description, ordered slides with unique `heading`, `additional_text`, and synchronized `subtitle` fields, plus optional topic-specific slide data.
-- **scene.js** — topic-specific drawing through window.AppScene.
+- Topic data: the mini-video title, description, ordered slides with unique `heading`, `additional_text`, and synchronized `subtitle` fields, plus optional topic-specific slide data.
+- Canvas renderer source: the `window.AppScene` object with topic-specific drawing behavior.
 
-Do not create a second runtime or rewrite the generator's standard features.
+Do not create per-task `scene.json` or `scene.js` files. Pass both inputs through the generator's `--inline` mode. Do not create a second runtime or rewrite the generator's standard features.
 
 ## Required Scene API
 
@@ -52,6 +52,14 @@ The AppScene object may also define:
 - **reset()** — reset topic-specific internal state when the application Reset action is invoked.
 
 These methods must not create competing controls, playback loops, or step models. Use the shared API only when scene-specific initialization requires it.
+
+## Topic-Specific Visual Elements and Animation
+
+The agent may and should add topic-specific visual elements that improve explanation and visual continuity: diagrams, cards, labels, icons, charts, connecting lines, markers, highlights, and transition effects. These elements are drawn inside the supplied Canvas by the scene renderer.
+
+Use `frame.elapsedMs`, `frame.deltaMs`, `frame.transitionProgress`, and `frame.stepIndex` to drive scene animation. Use the existing `draw(ctx, frame)` lifecycle; do not create another `requestAnimationFrame` loop, timer, or playback state machine.
+
+Do not alter the shared application shell or any template-owned elements. Topic-specific visuals must not replace, restyle, move, or cover the standard title, subtitles, controls, settings dialog, or reserved safe areas. Do not add custom DOM controls or standalone HTML/CSS.
 
 ## Canvas and Coordinates
 
