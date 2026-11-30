@@ -160,7 +160,12 @@ class GeneratorTests(unittest.TestCase):
             "if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;", runtime
         )
         self.assertLess(
-            runtime.index("scene.init({"), runtime.index("sceneInitialized = true;")
+            runtime.index("scene.init(sceneApi)"),
+            runtime.index("sceneInitialized = true;"),
+        )
+        self.assertLess(
+            runtime.index("scene.mount(sceneRoot, sceneApi)"),
+            runtime.index("sceneInitialized = true;"),
         )
         self.assertLess(
             runtime.index("sceneInitialized = true;"),
@@ -178,19 +183,22 @@ class GeneratorTests(unittest.TestCase):
             css,
         )
         self.assertIn("@media (min-width: {{BREAKPOINT_PX}}px)", css)
-        self.assertIn("  .modal-backdrop {\n    right: 0;\n    bottom: 0;", css)
+        self.assertIn(
+            "  .modal-backdrop,\n  .details-backdrop {\n    right: 0;\n    bottom: 0;",
+            css,
+        )
 
     def test_keyboard_shortcuts_do_not_leak_from_modal(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("if (modalIsOpen) {", runtime)
         self.assertIn("elements.appRoot.inert = true;", runtime)
         self.assertIn("elements.appRoot.inert = false;", runtime)
-        self.assertIn("target.closest(", runtime)
+        self.assertIn("target.matches(", runtime)
         self.assertIn("[role='button']", runtime)
         self.assertIn("[role='slider']", runtime)
         self.assertIn("[role='switch']", runtime)
-        self.assertIn("if (isInteractiveTarget(event.target)) return;", runtime)
-        self.assertIn("function isInteractiveTarget(target)", runtime)
+        self.assertIn("if (isInteractiveTarget(event)) return;", runtime)
+        self.assertIn("function isInteractiveTarget(event)", runtime)
 
     def test_accepts_isolated_dom_scene_without_canvas_draw(self) -> None:
         source = """
