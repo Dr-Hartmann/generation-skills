@@ -1,10 +1,11 @@
 window.AppScene = {
   draw(ctx, frame) {
     const { width, height, stepIndex, palette } = frame;
+    const heading = frame.step.heading;
     const count = 6;
     const centerX = width / 2;
-    const centerY = height / 2;
-    const radius = Math.min(width, height) * 0.29;
+    const centerY = height * 0.56;
+    const radius = Math.min(width, height) * 0.25;
 
     ctx.lineWidth = Math.max(2, Math.min(width, height) * 0.006);
     ctx.strokeStyle = palette.muted_text;
@@ -45,6 +46,12 @@ window.AppScene = {
     }
 
     ctx.fillStyle = palette.text;
+    ctx.font =
+      "800 " + Math.max(16, Math.min(width, height) * 0.05) + "px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(heading, centerX, height * 0.12, width * 0.82);
+
     ctx.font =
       "700 " + Math.max(18, Math.min(width, height) * 0.055) + "px system-ui";
     ctx.textAlign = "center";
