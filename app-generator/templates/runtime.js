@@ -485,15 +485,21 @@
     animationFrameId = requestAnimationFrame(animationLoop);
   }
 
-  function isInteractiveTarget(target) {
-    if (!(target instanceof Element)) return false;
-    return (
-      (target instanceof HTMLElement && target.isContentEditable) ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-      target.closest(
-        "button, a, [role='button'], [role='slider'], [role='switch']",
-      ) !== null
-    );
+  function isInteractiveTarget(event) {
+    const path = typeof event.composedPath === "function"
+      ? event.composedPath()
+      : [event.target];
+
+    return path.some((target) => {
+      if (!(target instanceof Element)) return false;
+      return (
+        (target instanceof HTMLElement && target.isContentEditable) ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+        target.matches(
+          "button, a, [role='button'], [role='slider'], [role='switch']",
+        )
+      );
+    });
   }
 
   function handleKeyboard(event) {
@@ -551,7 +557,7 @@
       return;
     }
 
-    if (isInteractiveTarget(event.target)) return;
+    if (isInteractiveTarget(event)) return;
 
     if (
       !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")

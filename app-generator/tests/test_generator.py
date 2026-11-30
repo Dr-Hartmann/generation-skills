@@ -227,6 +227,11 @@ window.AppScene = {
         with self.assertRaisesRegex(ValueError, "layout_profile"):
             build_html(data, self.scene_script, self.spec)
 
+    def test_global_hotkeys_respect_shadow_dom_controls(self) -> None:
+        runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
+        self.assertIn("event.composedPath()", runtime)
+        self.assertIn("isInteractiveTarget(event)", runtime)
+
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
         self.assertEqual(parsed["version"], 1)

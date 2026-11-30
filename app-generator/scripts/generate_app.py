@@ -123,7 +123,7 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
 
     layout = spec["layout"]
     layout_profile = data.get("layout_profile", layout["default_profile"])
-    if layout_profile not in layout["profiles"]:
+    if not isinstance(layout_profile, str) or layout_profile not in layout["profiles"]:
         raise ValueError(
             "topic data: 'layout_profile' must be one of: "
             + ", ".join(sorted(layout["profiles"]))
