@@ -28,7 +28,7 @@ Do not manually create the shared HTML structure, metadata, CSS, controls, setti
 | [02_layout-and-safe-areas.md](02_layout-and-safe-areas.md)                     | Responsive layout and reserved areas                        |
 | [03_visual-system.md](03_visual-system.md)                                     | Shared palette and Canvas visual rules                      |
 | [04_animation-and-playback.md](04_animation-and-playback.md)                   | Playback modes and animation contract                       |
-| [05_subtitles.md](05_subtitles.md)                                             | Subtitle content and synchronization                        |
+| [05_subtitles.md](05_subtitles.md)                                             | Slide content, subtitles, and synchronization              |
 | [06_interface-controls-and-settings.md](06_interface-controls-and-settings.md) | Shared interface, controls, settings, and keyboard behavior |
 | [07_scene-code-architecture.md](07_scene-code-architecture.md)                 | Topic-specific JavaScript scene API                         |
 | [08_validation-and-acceptance.md](08_validation-and-acceptance.md)             | Validation and acceptance criteria                          |
