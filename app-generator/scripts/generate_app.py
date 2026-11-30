@@ -80,7 +80,7 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
         heading = step.get("heading")
         if not isinstance(heading, str) or not heading.strip():
             raise ValueError(f"scene.json: step {index} needs a non-empty 'heading'.")
-        normalized_heading = re.sub(r"\\s+", " ", heading).strip().casefold()
+        normalized_heading = re.sub(r"\s+", " ", heading).strip().casefold()
         if normalized_heading in seen_headings:
             raise ValueError(
                 f"scene.json: step {index} has a duplicate slide heading: {heading!r}."
