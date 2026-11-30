@@ -1,0 +1,47 @@
+name: Build v2 mini-apps
+
+on:
+  pull_request:
+    paths:
+      - "app-generator/scenes/v2/**"
+      - ".github/workflows/v2-mini-apps.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build and validate every v2 scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/v2
+          count=0
+          for scene_dir in app-generator/scenes/v2/*; do
+            [[ -d "$scene_dir" ]] || continue
+            slug="${scene_dir##*/}"
+            output="dist/v2/${slug}.html"
+            python app-generator/scripts/generate_app.py \
+              --config "${scene_dir}/scene.json" \
+              --scene "${scene_dir}/scene.js" \
+              --output "$output"
+            python app-generator/scripts/validate_app.py "$output"
+            count=$((count + 1))
+          done
+          test "$count" -eq 10
+          echo "Built and validated $count mini-apps."
+      - name: Upload generated HTML applications
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-mini-apps
+          path: dist/v2/*.html
+          if-no-files-found: error
+          retention-days: 14
