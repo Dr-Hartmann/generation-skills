@@ -2,485 +2,509 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#0F0F13" />
-    <meta name="description" content="Понять разницу между игрой и геймификацией, распознавать мотивирующие механики и оценивать их по реальному обучению, а не только по баллам." />
+    <meta
+      name="description"
+      content="Понять разницу между игрой и геймификацией, распознавать мотивирующие механики и оценивать их по реальному обучению, а не только по баллам."
+    />
     <meta name="color-scheme" content="dark" />
     <title>Геймификация: почему игра мотивирует лучше, чем обязанность?</title>
     <style>
       :root {
-  --app-bg: #0F0F13;
-  --app-panel: #1A1A20;
-  --app-accent: #2EAC65;
-  --app-accent-dark: #1E7A47;
-  --app-text: #FFFFFF;
-  --app-muted: #A0A0A0;
-  --app-subtitle-bg: #00000080;
-  --app-modal-scrim: rgba(0, 0, 0, .62);
-  --app-border: rgba(255, 255, 255, .12);
-  --app-control-bg: rgba(255, 255, 255, .07);
-  --app-danger: #E5484D;
-  --app-accent-soft: rgba(46, 172, 101, .15);
-  --app-accent-glow: rgba(46, 172, 101, .055);
-  --app-control-hover: rgba(255, 255, 255, .13);
-  --app-dialog-shadow: rgba(0, 0, 0, .4);
-  --app-keyboard-bg: rgba(255, 255, 255, .06);
-  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --subtitle-size: clamp(16px, 4.5vw, 22px);
-  --heading-weight: 800;
-  --body-weight: 400;
-  --subtitle-controls-gap: 24px;
-  --portrait-aspect-ratio: 9 / 16;
-  --right-reserved: 80px;
-  --left-padding: 16px;
-  --header-top-padding: 16px;
-  --bottom-reserved: 25vh;
-  --sidebar-width: clamp(320px, 30vw, 380px);
-  --touch-target: 48px;
-  --modal-max-height: 90dvh;
-  --subtitle-blur: 8px;
-  --settings-scale: 0.95;
-  --subtitle-duration: 300ms;
-}
+        --app-bg: #0f0f13;
+        --app-panel: #1a1a20;
+        --app-accent: #2eac65;
+        --app-accent-dark: #1e7a47;
+        --app-text: #ffffff;
+        --app-muted: #a0a0a0;
+        --app-subtitle-bg: #00000080;
+        --app-modal-scrim: rgba(0, 0, 0, 0.62);
+        --app-border: rgba(255, 255, 255, 0.12);
+        --app-control-bg: rgba(255, 255, 255, 0.07);
+        --app-danger: #e5484d;
+        --app-accent-soft: rgba(46, 172, 101, 0.15);
+        --app-accent-glow: rgba(46, 172, 101, 0.055);
+        --app-control-hover: rgba(255, 255, 255, 0.13);
+        --app-dialog-shadow: rgba(0, 0, 0, 0.4);
+        --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+        --font-family:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --subtitle-size: clamp(16px, 4.5vw, 22px);
+        --heading-weight: 800;
+        --body-weight: 400;
+        --subtitle-controls-gap: 24px;
+        --portrait-aspect-ratio: 9 / 16;
+        --right-reserved: 80px;
+        --left-padding: 16px;
+        --header-top-padding: 16px;
+        --bottom-reserved: 25vh;
+        --sidebar-width: clamp(320px, 30vw, 380px);
+        --touch-target: 48px;
+        --modal-max-height: 90dvh;
+        --subtitle-blur: 8px;
+        --settings-scale: 0.95;
+        --subtitle-duration: 300ms;
+      }
 
-* {
-  box-sizing: border-box;
-}
+      * {
+        box-sizing: border-box;
+      }
 
-html,
-body {
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
-  margin: 0;
-  overflow: hidden;
-  background: var(--app-bg);
-}
+      html,
+      body {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--app-bg);
+      }
 
-body {
-  color: var(--app-text);
-  font-family: var(--font-family);
-  font-weight: var(--body-weight);
-  overscroll-behavior: none;
-  -webkit-font-smoothing: antialiased;
-}
+      body {
+        color: var(--app-text);
+        font-family: var(--font-family);
+        font-weight: var(--body-weight);
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+      }
 
-button,
-select,
-input {
-  font: inherit;
-}
+      button,
+      select,
+      input {
+        font: inherit;
+      }
 
-button {
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
+      button {
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
 
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--app-text);
-  outline-offset: 3px;
-}
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--app-text);
+        outline-offset: 3px;
+      }
 
-.app-root {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 12px;
-  padding:
-    calc(var(--header-top-padding) + env(safe-area-inset-top, 0px))
-    calc(var(--right-reserved) + env(safe-area-inset-right, 0px))
-    calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px))
-    calc(var(--left-padding) + env(safe-area-inset-left, 0px));
-  background: var(--app-bg);
-}
+      .app-root {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: calc(var(--header-top-padding) + env(safe-area-inset-top, 0px))
+          calc(var(--right-reserved) + env(safe-area-inset-right, 0px))
+          calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px))
+          calc(var(--left-padding) + env(safe-area-inset-left, 0px));
+        background: var(--app-bg);
+      }
 
-.app-header {
-  min-width: 0;
-}
+      .app-header {
+        min-width: 0;
+      }
 
-.app-header h1 {
-  max-width: 100%;
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: var(--heading-weight);
-  line-height: 1.2;
-}
+      .app-header h1 {
+        max-width: 100%;
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: clamp(18px, 2.2vw, 28px);
+        font-weight: var(--heading-weight);
+        line-height: 1.2;
+      }
 
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  min-height: 0;
-}
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+      }
 
-.stage {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-  place-items: stretch;
-}
+      .stage {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        place-items: stretch;
+      }
 
-.visual-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 50% 45%, var(--app-accent-glow), transparent 65%),
-    var(--app-bg);
-}
+      .visual-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            ellipse at 50% 45%,
+            var(--app-accent-glow),
+            transparent 65%
+          ),
+          var(--app-bg);
+      }
 
-#sceneCanvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+      #sceneCanvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
 
-.subtitle {
-  z-index: 2;
-  max-width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  color: var(--app-text);
-  background: var(--app-subtitle-bg);
-  -webkit-backdrop-filter: blur(var(--subtitle-blur));
-  backdrop-filter: blur(var(--subtitle-blur));
-  font-size: var(--subtitle-size);
-  font-weight: 700;
-  line-height: 1.35;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity var(--subtitle-duration) ease,
-    transform var(--subtitle-duration) ease;
-}
+      .subtitle {
+        z-index: 2;
+        max-width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-subtitle-bg);
+        -webkit-backdrop-filter: blur(var(--subtitle-blur));
+        backdrop-filter: blur(var(--subtitle-blur));
+        font-size: var(--subtitle-size);
+        font-weight: 700;
+        line-height: 1.35;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity var(--subtitle-duration) ease,
+          transform var(--subtitle-duration) ease;
+      }
 
-.subtitle.updating {
-  opacity: 0;
-  transform: translateY(8px);
-}
+      .subtitle.updating {
+        opacity: 0;
+        transform: translateY(8px);
+      }
 
-.subtitle-mobile {
-  position: absolute;
-  right: 12px;
-  bottom: calc(var(--touch-target) + 12px + var(--subtitle-controls-gap));
-  left: 12px;
-  display: block;
-}
+      .subtitle-mobile {
+        position: absolute;
+        right: 12px;
+        bottom: calc(var(--touch-target) + 12px + var(--subtitle-controls-gap));
+        left: 12px;
+        display: block;
+      }
 
-.subtitle-desktop {
-  display: none;
-}
+      .subtitle-desktop {
+        display: none;
+      }
 
-.control-bar {
-  position: absolute;
-  z-index: 3;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  transition: opacity .2s ease, visibility .2s ease;
-}
+      .control-bar {
+        position: absolute;
+        z-index: 3;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        transition:
+          opacity 0.2s ease,
+          visibility 0.2s ease;
+      }
 
-.app-root.controls-hidden .control-bar {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
+      .app-root.controls-hidden .control-bar {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
 
-.icon-button {
-  display: grid;
-  flex: 0 0 var(--touch-target);
-  width: var(--touch-target);
-  height: var(--touch-target);
-  padding: 12px;
-  place-items: center;
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  background: var(--app-control-bg);
-  transition: background .18s ease, border-color .18s ease;
-}
+      .icon-button {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 12px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--app-control-bg);
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease;
+      }
 
-.icon-button:hover {
-  background: var(--app-control-hover);
-}
+      .icon-button:hover {
+        background: var(--app-control-hover);
+      }
 
-.icon-button svg,
-.dialog-close svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+      .icon-button svg,
+      .dialog-close svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
 
-.details-panel {
-  display: none;
-}
+      .details-panel {
+        display: none;
+      }
 
-.step-indicator {
-  color: var(--app-muted);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .04em;
-}
+      .step-indicator {
+        color: var(--app-muted);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
 
-.modal-backdrop {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
-  bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding:
-    max(16px, env(safe-area-inset-top, 0px))
-    16px
-    max(16px, env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-left, 0px));
-  background: var(--app-modal-scrim);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
+      .modal-backdrop {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: max(16px, env(safe-area-inset-top, 0px)) 16px
+          max(16px, env(safe-area-inset-bottom, 0px))
+          max(16px, env(safe-area-inset-left, 0px));
+        background: var(--app-modal-scrim);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
 
-.modal-backdrop.open {
-  display: flex;
-}
+      .modal-backdrop.open {
+        display: flex;
+      }
 
-.settings-dialog {
-  display: block;
-  width: min(100%, 380px);
-  max-height: 90vh;
-  max-height: var(--modal-max-height);
-  overflow: auto;
-  padding: 20px;
-  border: 1px solid var(--app-border);
-  border-radius: 20px;
-  background: var(--app-panel);
-  box-shadow: 0 20px 80px var(--app-dialog-shadow);
-  animation: settings-enter .22s ease both;
-  outline: none;
-}
+      .settings-dialog {
+        display: block;
+        width: min(100%, 380px);
+        max-height: 90vh;
+        max-height: var(--modal-max-height);
+        overflow: auto;
+        padding: 20px;
+        border: 1px solid var(--app-border);
+        border-radius: 20px;
+        background: var(--app-panel);
+        box-shadow: 0 20px 80px var(--app-dialog-shadow);
+        animation: settings-enter 0.22s ease both;
+        outline: none;
+      }
 
-@keyframes settings-enter {
-  from { opacity: 0; transform: scale(var(--settings-scale)); }
-  to { opacity: 1; transform: scale(1); }
-}
+      @keyframes settings-enter {
+        from {
+          opacity: 0;
+          transform: scale(var(--settings-scale));
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
 
-.dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
 
-.dialog-header h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-}
+      .dialog-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+      }
 
-.dialog-close {
-  display: grid;
-  flex: 0 0 var(--touch-target);
-  width: var(--touch-target);
-  height: var(--touch-target);
-  padding: 14px;
-  place-items: center;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-control-bg);
-}
+      .dialog-close {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 14px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        background: var(--app-control-bg);
+      }
 
-.segmented-control {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 16px 0 10px;
-}
+      .segmented-control {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 16px 0 10px;
+      }
 
-.segmented-control button,
-.dialog-action {
-  min-height: var(--touch-target);
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  color: var(--app-text);
-  background: var(--app-control-bg);
-  font-weight: 800;
-}
+      .segmented-control button,
+      .dialog-action {
+        min-height: var(--touch-target);
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-control-bg);
+        font-weight: 800;
+      }
 
-.segmented-control button[aria-pressed="true"] {
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
-}
+      .segmented-control button[aria-pressed="true"] {
+        border-color: transparent;
+        background: linear-gradient(
+          135deg,
+          var(--app-accent),
+          var(--app-accent-dark)
+        );
+      }
 
-.dialog-action {
-  width: 100%;
-  margin-bottom: 14px;
-  background: var(--app-accent-soft);
-}
+      .dialog-action {
+        width: 100%;
+        margin-bottom: 14px;
+        background: var(--app-accent-soft);
+      }
 
-.dialog-action:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
+      .dialog-action:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
 
-.setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: var(--touch-target);
-  margin: 8px 0;
-  color: var(--app-muted);
-  font-size: 14px;
-  font-weight: 700;
-}
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--touch-target);
+        margin: 8px 0;
+        color: var(--app-muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
 
-.setting-row select {
-  min-width: 100px;
-  min-height: var(--touch-target);
-  padding: 0 12px;
-  border: 1px solid var(--app-border);
-  border-radius: 10px;
-  color: var(--app-text);
-  background: var(--app-panel);
-}
+      .setting-row select {
+        min-width: 100px;
+        min-height: var(--touch-target);
+        padding: 0 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        color: var(--app-text);
+        background: var(--app-panel);
+      }
 
-.setting-row input[type="checkbox"] {
-  width: 24px;
-  height: 24px;
-  accent-color: var(--app-accent);
-}
+      .setting-row input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--app-accent);
+      }
 
-.secondary-action {
-  margin-top: 12px;
-  background: var(--app-control-bg);
-}
+      .secondary-action {
+        margin-top: 12px;
+        background: var(--app-control-bg);
+      }
 
-.keyboard-help {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-  color: var(--app-muted);
-  font-size: 12px;
-}
+      .keyboard-help {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--app-muted);
+        font-size: 12px;
+      }
 
-.keyboard-help span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+      .keyboard-help span {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-kbd {
-  min-width: 42px;
-  padding: 3px 6px;
-  border: 1px solid var(--app-border);
-  border-radius: 6px;
-  color: var(--app-text);
-  background: var(--app-keyboard-bg);
-  font: inherit;
-  font-weight: 800;
-  text-align: center;
-}
+      kbd {
+        min-width: 42px;
+        padding: 3px 6px;
+        border: 1px solid var(--app-border);
+        border-radius: 6px;
+        color: var(--app-text);
+        background: var(--app-keyboard-bg);
+        font: inherit;
+        font-weight: 800;
+        text-align: center;
+      }
 
-@media (min-width: 768px) {
-  .app-root {
-    padding: 20px;
-  }
+      @media (min-width: 768px) {
+        .app-root {
+          padding: 20px;
+        }
 
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
-    gap: 20px;
-  }
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+          gap: 20px;
+        }
 
-  .details-panel {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 20px;
-    padding: 16px 4px;
-  }
+        .details-panel {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 20px;
+          padding: 16px 4px;
+        }
 
-  .subtitle-mobile {
-    display: none;
-  }
+        .subtitle-mobile {
+          display: none;
+        }
 
-  .subtitle-desktop {
-    display: block;
-  }
+        .subtitle-desktop {
+          display: block;
+        }
 
-  .modal-backdrop {
-    right: 0;
-    bottom: 0;
-    padding: 20px;
-  }
-}
+        .modal-backdrop {
+          right: 0;
+          bottom: 0;
+          padding: 20px;
+        }
+      }
 
-.app-root.is-portrait .workspace {
-  grid-template-columns: minmax(0, 1fr);
-}
+      .app-root.is-portrait .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
 
-.app-root.is-portrait .stage {
-  place-items: center;
-}
+      .app-root.is-portrait .stage {
+        place-items: center;
+      }
 
-.app-root.is-portrait .visual-frame {
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: var(--portrait-aspect-ratio);
-}
+      .app-root.is-portrait .visual-frame {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: var(--portrait-aspect-ratio);
+      }
 
-.app-root.is-portrait .details-panel {
-  display: none;
-}
+      .app-root.is-portrait .details-panel {
+        display: none;
+      }
 
-.app-root.is-portrait .subtitle-mobile {
-  display: block;
-}
+      .app-root.is-portrait .subtitle-mobile {
+        display: block;
+      }
 
-@media (max-width: 768px) {
-  .app-root.is-portrait .visual-frame {
-    max-height: 100%;
-  }
-}
+      @media (max-width: 768px) {
+        .app-root.is-portrait .visual-frame {
+          max-height: 100%;
+        }
+      }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="app-root" id="appRoot">
       <header class="app-header">
-        <h1 id="appTitle">Геймификация: почему игра мотивирует лучше, чем обязанность?</h1>
+        <h1 id="appTitle">
+          Геймификация: почему игра мотивирует лучше, чем обязанность?
+        </h1>
       </header>
 
       <main class="workspace">
@@ -622,1534 +646,1979 @@ kbd {
     </div>
 
     <script>
-      const APP_CONFIG = {"steps":[{"heading":"Что такое геймификация","additional_text":"Геймификация — применение игровых элементов в неигровой деятельности. Она не превращает урок или работу в полноценную игру, а меняет структуру обратной связи и участия.","subtitle":"Геймификация переносит игровые механики в обычные задачи.","mode":"compare","elements":[{"name":"Игра","desc":"Самостоятельная игровая система","icon":"dice"},{"name":"Геймификация","desc":"Игровые элементы внутри задачи","icon":"blocks"}]},{"heading":"Цели и обратная связь","additional_text":"Понятная цель показывает направление, а быстрая обратная связь помогает увидеть прогресс и скорректировать действия.","subtitle":"Видимый прогресс помогает понять, что делать дальше.","mode":"flow","elements":[{"name":"Цель","desc":"Ожидаемый результат","icon":"target"},{"name":"Действие","desc":"Попытка решить задачу","icon":"bolt"},{"name":"Отклик","desc":"Что получилось","icon":"bubble"},{"name":"Коррекция","desc":"Следующая попытка","icon":"refresh"}]},{"heading":"Механики работают вместе","additional_text":"Баллы, уровни, значки, сюжет, испытания и командные задания — лишь инструменты. Их значение зависит от того, поддерживают ли они учебную цель.","subtitle":"Игровой элемент полезен, когда поддерживает смысл задания.","mode":"matrix","caption":"Набор игровых механик","elements":[{"name":"Баллы","desc":"Обратная связь","icon":"star"},{"name":"Уровни","desc":"Последовательность","icon":"steps"},{"name":"Сюжет","desc":"Контекст","icon":"book"},{"name":"Команда","desc":"Совместная цель","icon":"team"}]},{"heading":"Автономия и выбор","additional_text":"Возможность выбирать сложность, порядок заданий или способ решения поддерживает ощущение самостоятельности. Условия выбора должны быть понятными и посильными.","subtitle":"Осмысленный выбор помогает чувствовать контроль над обучением.","mode":"compare","elements":[{"name":"Маршрут А","desc":"Один способ выполнения","icon":"routeA"},{"name":"Маршрут Б","desc":"Выбор стратегии","icon":"routeB"}]},{"heading":"Что говорят исследования","additional_text":"Обзоры находят в среднем положительные эффекты некоторых игровых подходов на мотивацию. Результат зависит от предмета, возраста, дизайна и качества исследования.","subtitle":"Эффект геймификации зависит от контекста и дизайна.","mode":"compare","elements":[{"name":"Мотивация","desc":"Желание участвовать","icon":"bolt"},{"name":"Компетентность","desc":"Что человек действительно освоил","icon":"medal"}]},{"heading":"Риск формального соревнования","additional_text":"Если система награждает только скорость и количество баллов, участники могут гнаться за рейтингом вместо понимания. Соревнование подходит не каждой задаче.","subtitle":"Баллы не заменяют понимание и качественную обратную связь.","mode":"compare","elements":[{"name":"Внешняя метрика","desc":"Очки и место","icon":"gauge"},{"name":"Учебный результат","desc":"Понимание и перенос знаний","icon":"bulb"}]},{"heading":"Хорошая игровая система","additional_text":"Сильная система связывает цель, посильный вызов, своевременную обратную связь и рефлексию. Проверка результата показывает, переносится ли навык за пределы игры.","subtitle":"Игровая механика должна вести к реальному навыку.","mode":"flow","elements":[{"name":"Цель","desc":"Понятно зачем","icon":"target"},{"name":"Вызов","desc":"Посильная сложность","icon":"flag"},{"name":"Отклик","desc":"Что улучшить","icon":"bubble"},{"name":"Перенос","desc":"Применить вне игры","icon":"export"}]}],"palette":{"background":"#0F0F13","panel":"#1A1A20","accent":"#2EAC65","accent_dark":"#1E7A47","text":"#FFFFFF","muted_text":"#A0A0A0","subtitle_background":"#00000080","modal_scrim":"rgba(0, 0, 0, .62)","border":"rgba(255, 255, 255, .12)","control_background":"rgba(255, 255, 255, .07)","control_hover":"rgba(255, 255, 255, .13)","keyboard_background":"rgba(255, 255, 255, .06)","danger":"#E5484D","accent_soft":"rgba(46, 172, 101, .15)","accent_glow":"rgba(46, 172, 101, .055)","dialog_shadow":"rgba(0, 0, 0, .4)"},"breakpointPx":768,"visualizationFit":"contain","timing":{"autoStartDelayMs":500,"transitionMs":900,"autoStepIntervalMs":5000,"speeds":[0.5,1,2],"defaultSpeed":1,"defaultMode":"auto","defaultVideoMode":false,"targetFps":60,"minSteps":6,"maxSteps":10}};
-      (() => {
-  "use strict";
-
-  const TAU = Math.PI * 2;
-  const clocks = Object.create(null);
-  const stamps = Object.create(null);
-
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
-
-  function easeOut(progress) {
-    const p = clamp(progress, 0, 1);
-    return 1 - Math.pow(1 - p, 3);
-  }
-
-  function stepTime(index, elapsedMs) {
-    const stamp = stamps[index];
-    if (stamp === undefined || elapsedMs < stamp || elapsedMs - stamp > 250) {
-      stamps[index] = elapsedMs;
-      clocks[index] = 0;
-      return 0;
-    }
-    const delta = elapsedMs - stamp;
-    stamps[index] = elapsedMs;
-    clocks[index] = (clocks[index] || 0) + delta;
-    return clocks[index];
-  }
-
-  function tint(token, alpha) {
-    const raw = String(token);
-    if (raw.charAt(0) !== "#") return raw;
-    const value = parseInt(raw.slice(1), 16);
-    const r = (value >> 16) & 255;
-    const g = (value >> 8) & 255;
-    const b = value & 255;
-    return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
-  }
-
-  function roundRectPath(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    if (typeof ctx.roundRect === "function") {
-      ctx.roundRect(x, y, w, h, rad);
-      return;
-    }
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
-
-  function setFont(ctx, weight, size) {
-    ctx.font = weight + " " + size + "px system-ui, sans-serif";
-  }
-
-  function wrapText(ctx, text, maxWidth, maxLines) {
-    const words = String(text == null ? "" : text).split(/\s+/).filter(Boolean);
-    if (!words.length) return [];
-    const lines = [];
-    let line = "";
-    for (let i = 0; i < words.length; i += 1) {
-      const candidate = line ? line + " " + words[i] : words[i];
-      if (line && ctx.measureText(candidate).width > maxWidth) {
-        lines.push(line);
-        line = words[i];
-      } else {
-        line = candidate;
-      }
-    }
-    if (line) lines.push(line);
-    if (lines.length <= maxLines) return lines;
-    const kept = lines.slice(0, maxLines);
-    let last = kept[kept.length - 1];
-    while (last.length > 2 && ctx.measureText(last + "…").width > maxWidth) {
-      last = last.slice(0, -1);
-    }
-    kept[kept.length - 1] = last + "…";
-    return kept;
-  }
-
-  function arrowHead(ctx, x, y, angle, size, color) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.beginPath();
-    ctx.moveTo(size * 0.15, 0);
-    ctx.lineTo(-size * 0.75, -size * 0.6);
-    ctx.lineTo(-size * 0.75, size * 0.6);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawIcon(ctx, name, cx, cy, r, color, lw) {
-    const k = r;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = lw;
-    switch (name) {
-      case "dice": {
-        const side = k * 1.5;
-        roundRectPath(ctx, -side / 2, -side / 2, side, side, side * 0.24);
-        ctx.stroke();
-        const dr = side * 0.09;
-        const dots = [[-0.2, -0.2], [0, 0], [0.2, 0.2]];
-        for (let i = 0; i < dots.length; i += 1) {
-          ctx.beginPath();
-          ctx.arc(dots[i][0] * side, dots[i][1] * side, dr, 0, TAU);
-          ctx.fill();
-        }
-        break;
-      }
-      case "blocks": {
-        const a = k * 0.52;
-        const off = k * 0.34;
-        roundRectPath(ctx, -off - a / 2, -off - a / 2, a, a, a * 0.22);
-        ctx.stroke();
-        roundRectPath(ctx, -off - a / 2, off - a / 2, a, a, a * 0.22);
-        ctx.stroke();
-        roundRectPath(ctx, off - a / 2, off - a / 2, a, a, a * 0.22);
-        ctx.stroke();
-        roundRectPath(ctx, off - a / 2, -off - a / 2, a, a, a * 0.22);
-        ctx.fill();
-        break;
-      }
-      case "target": {
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.95, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.55, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.18, 0, TAU);
-        ctx.fill();
-        break;
-      }
-      case "bolt": {
-        ctx.beginPath();
-        ctx.moveTo(k * 0.3, -k);
-        ctx.lineTo(-k * 0.45, k * 0.15);
-        ctx.lineTo(-k * 0.05, k * 0.15);
-        ctx.lineTo(-k * 0.3, k);
-        ctx.lineTo(k * 0.45, -k * 0.15);
-        ctx.lineTo(k * 0.05, -k * 0.15);
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case "bubble": {
-        ctx.beginPath();
-        ctx.arc(0, -k * 0.12, k * 0.78, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.45, k * 0.32);
-        ctx.lineTo(-k * 0.16, k * 0.95);
-        ctx.lineTo(-k * 0.02, k * 0.5);
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case "refresh": {
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.85, -0.45 * Math.PI, 1.05 * Math.PI);
-        ctx.stroke();
-        const tipX = Math.cos(1.05 * Math.PI) * k * 0.85;
-        const tipY = Math.sin(1.05 * Math.PI) * k * 0.85;
-        arrowHead(ctx, tipX, tipY, -1.414, k * 0.42, color);
-        break;
-      }
-      case "star": {
-        ctx.beginPath();
-        for (let i = 0; i < 10; i += 1) {
-          const rad = i % 2 === 0 ? k * 0.95 : k * 0.42;
-          const angle = -Math.PI / 2 + (Math.PI * i) / 5;
-          const x = Math.cos(angle) * rad;
-          const y = Math.sin(angle) * rad;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case "steps": {
-        const bw = k * 0.4;
-        const xs = [-k * 0.65, 0, k * 0.65];
-        const hs = [k * 0.55, k * 0.9, k * 1.3];
-        for (let i = 0; i < 3; i += 1) {
-          roundRectPath(ctx, xs[i] - bw / 2, k * 0.65 - hs[i], bw, hs[i], bw * 0.3);
-          ctx.fill();
-        }
-        break;
-      }
-      case "book": {
-        roundRectPath(ctx, -k * 0.8, -k * 0.68, k * 1.6, k * 1.36, k * 0.16);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, -k * 0.68);
-        ctx.lineTo(0, k * 0.68);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.55, -k * 0.1);
-        ctx.lineTo(-k * 0.2, -k * 0.1);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(k * 0.2, -k * 0.1);
-        ctx.lineTo(k * 0.55, -k * 0.1);
-        ctx.stroke();
-        break;
-      }
-      case "team": {
-        for (let i = -1; i <= 1; i += 2) {
-          ctx.beginPath();
-          ctx.arc(i * k * 0.4, -k * 0.3, k * 0.26, 0, TAU);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(i * k * 0.4, k * 0.55, k * 0.45, Math.PI * 1.15, Math.PI * 1.85);
-          ctx.stroke();
-        }
-        break;
-      }
-      case "routeA": {
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.9, 0);
-        ctx.lineTo(k * 0.7, 0);
-        ctx.stroke();
-        arrowHead(ctx, k * 0.9, 0, 0, k * 0.42, color);
-        break;
-      }
-      case "routeB": {
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.9, k * 0.55);
-        ctx.lineTo(0, k * 0.05);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, k * 0.05);
-        ctx.lineTo(k * 0.75, -k * 0.5);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, k * 0.05);
-        ctx.lineTo(k * 0.75, k * 0.5);
-        ctx.stroke();
-        arrowHead(ctx, k * 0.88, -k * 0.59, -0.633, k * 0.4, color);
-        arrowHead(ctx, k * 0.88, k * 0.59, 0.633, k * 0.4, color);
-        break;
-      }
-      case "gauge": {
-        ctx.beginPath();
-        ctx.arc(0, k * 0.12, k * 0.85, Math.PI, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, k * 0.12);
-        ctx.lineTo(Math.cos(Math.PI * 1.2) * k * 0.58, k * 0.12 + Math.sin(Math.PI * 1.2) * k * 0.58);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, k * 0.12, k * 0.12, 0, TAU);
-        ctx.fill();
-        break;
-      }
-      case "bulb": {
-        ctx.beginPath();
-        ctx.arc(0, -k * 0.2, k * 0.52, 0, TAU);
-        ctx.stroke();
-        roundRectPath(ctx, -k * 0.2, k * 0.38, k * 0.4, k * 0.3, k * 0.08);
-        ctx.stroke();
-        const rays = [1.15, 1.5, 1.85];
-        for (let i = 0; i < rays.length; i += 1) {
-          const angle = Math.PI * rays[i];
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(angle) * k * 0.68, -k * 0.2 + Math.sin(angle) * k * 0.68);
-          ctx.lineTo(Math.cos(angle) * k * 0.92, -k * 0.2 + Math.sin(angle) * k * 0.92);
-          ctx.stroke();
-        }
-        break;
-      }
-      case "flag": {
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.55, -k * 0.9);
-        ctx.lineTo(-k * 0.55, k * 0.9);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.55, -k * 0.85);
-        ctx.lineTo(k * 0.62, -k * 0.5);
-        ctx.lineTo(-k * 0.55, -k * 0.15);
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case "medal": {
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.38, -k * 0.95);
-        ctx.lineTo(-k * 0.16, -k * 0.42);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(k * 0.38, -k * 0.95);
-        ctx.lineTo(k * 0.16, -k * 0.42);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, k * 0.18, k * 0.5, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, k * 0.18, k * 0.2, 0, TAU);
-        ctx.stroke();
-        break;
-      }
-      case "export": {
-        roundRectPath(ctx, -k * 0.95, -k * 0.3, k * 1.35, k * 1.2, k * 0.18);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-k * 0.1, k * 0.05);
-        ctx.lineTo(k * 0.75, -k * 0.72);
-        ctx.stroke();
-        arrowHead(ctx, k * 0.9, -k * 0.85, Math.atan2(-0.77, 0.85), k * 0.4, color);
-        break;
-      }
-      default: {
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.6, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, k * 0.22, 0, TAU);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  function panelCard(ctx, x, y, w, h, radius, colors, highlighted, s, elapsed) {
-    ctx.save();
-    if (highlighted) {
-      ctx.shadowColor = tint(colors.accent, 0.3);
-      ctx.shadowBlur = (16 + 6 * Math.sin(elapsed / 650)) * s;
-    }
-    roundRectPath(ctx, x, y, w, h, radius);
-    ctx.fillStyle = colors.panel;
-    ctx.fill();
-    ctx.restore();
-    if (highlighted) {
-      ctx.save();
-      roundRectPath(ctx, x, y, w, h, radius);
-      ctx.fillStyle = colors.accentSoft;
-      ctx.globalAlpha = 0.55;
-      ctx.fill();
-      ctx.restore();
-    }
-    roundRectPath(ctx, x, y, w, h, radius);
-    ctx.strokeStyle = highlighted ? tint(colors.accent, 0.95) : colors.border;
-    ctx.lineWidth = (highlighted ? 1.8 : 1.2) * s;
-    ctx.stroke();
-  }
-
-  function iconBadge(ctx, cx, cy, iconR, icon, colors, active, s, elapsed, phase) {
-    const pulse = 1 + (active ? 0.05 : 0.02) * Math.sin(elapsed / 650 + (phase || 0));
-    ctx.beginPath();
-    ctx.arc(cx, cy, iconR * pulse, 0, TAU);
-    ctx.fillStyle = active ? colors.accentSoft : tint(colors.text, 0.08);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy, iconR * pulse, 0, TAU);
-    ctx.strokeStyle = active ? tint(colors.accent, 0.55) : tint(colors.text, 0.1);
-    ctx.lineWidth = Math.max(1, s);
-    ctx.stroke();
-    drawIcon(ctx, icon, cx, cy, iconR * 0.58, active ? colors.accent : colors.muted, Math.max(1.4, 1.7 * s));
-  }
-
-  function dashedLine(ctx, x1, y1, x2, y2, colors, s, elapsed) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.strokeStyle = tint(colors.muted, 0.5);
-    ctx.lineWidth = Math.max(1.2, 1.4 * s);
-    ctx.setLineDash([4 * s, 8 * s]);
-    ctx.lineDashOffset = -elapsed / 55;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawCenterCard(ctx, box, radius, el, highlighted, colors, s, elapsed, phase) {
-    const pad = 18 * s;
-    const iconR = clamp(21 * s, 15, 30);
-    const nameSize = clamp(14.5 * s, 12.5, 20);
-    const descSize = clamp(12 * s, 10.5, 15);
-    setFont(ctx, "800", nameSize);
-    const nameLines = wrapText(ctx, el.name, box.w * 0.82, 2);
-    const nameLh = nameSize * 1.2;
-    setFont(ctx, "500", descSize);
-    const descLines = el.desc ? wrapText(ctx, el.desc, box.w - pad * 2.4, 3) : [];
-    const descLh = descSize * 1.35;
-    const contentH =
-      iconR * 2 +
-      12 * s +
-      nameLines.length * nameLh +
-      (descLines.length ? 6 * s + descLines.length * descLh : 0);
-    const top = box.y + Math.max(pad, (box.h - contentH) / 2);
-    const cx = box.x + box.w / 2;
-
-    panelCard(ctx, box.x, box.y, box.w, box.h, radius, colors, highlighted, s, elapsed);
-    iconBadge(ctx, cx, top + iconR, iconR, el.icon, colors, highlighted, s, elapsed, phase * 1.7);
-
-    let cursor = top + iconR * 2 + 12 * s;
-    setFont(ctx, "800", nameSize);
-    ctx.fillStyle = colors.text;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (let i = 0; i < nameLines.length; i += 1) {
-      ctx.fillText(nameLines[i], cx, cursor + nameLh / 2 + i * nameLh);
-    }
-    cursor += nameLines.length * nameLh + (descLines.length ? 6 * s : 0);
-    setFont(ctx, "500", descSize);
-    ctx.fillStyle = colors.muted;
-    for (let i = 0; i < descLines.length; i += 1) {
-      ctx.fillText(descLines[i], cx, cursor + descLh / 2 + i * descLh);
-    }
-  }
-
-  function drawSideCard(ctx, box, radius, el, opts) {
-    const colors = opts.colors;
-    const s = opts.s;
-    const elapsed = opts.elapsed;
-    const pad = 13 * s;
-    const iconR = clamp(18 * s, 13, 24);
-    const iconCx = box.x + pad + iconR;
-    const iconCy = box.y + box.h / 2;
-    const textX = box.x + pad + iconR * 2 + 12 * s;
-    const textW = Math.max(40, box.x + box.w - pad - textX);
-    const nameSize = clamp(13.5 * s, 12, 18);
-    const descSize = clamp(11.5 * s, 10, 14);
-    setFont(ctx, "800", nameSize);
-    const nameLines = wrapText(ctx, el.name, textW, 1);
-    const nameLh = nameSize * 1.15;
-    setFont(ctx, "500", descSize);
-    const descLines = el.desc ? wrapText(ctx, el.desc, textW, opts.descLines || 2) : [];
-    const descLh = descSize * 1.3;
-    const blockH =
-      nameLines.length * nameLh +
-      (descLines.length ? 3 * s + descLines.length * descLh : 0);
-    let cursor = box.y + box.h / 2 - blockH / 2;
-
-    panelCard(ctx, box.x, box.y, box.w, box.h, radius, colors, opts.active, s, elapsed);
-    iconBadge(ctx, iconCx, iconCy, iconR, el.icon, colors, opts.active, s, elapsed, opts.phase || 0);
-
-    setFont(ctx, "800", nameSize);
-    ctx.fillStyle = colors.text;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    for (let i = 0; i < nameLines.length; i += 1) {
-      ctx.fillText(nameLines[i], textX, cursor + nameLh / 2 + i * nameLh);
-    }
-    cursor += nameLines.length * nameLh + (descLines.length ? 3 * s : 0);
-    setFont(ctx, "500", descSize);
-    ctx.fillStyle = colors.muted;
-    for (let i = 0; i < descLines.length; i += 1) {
-      ctx.fillText(descLines[i], textX, cursor + descLh / 2 + i * descLh);
-    }
-  }
-
-  function renderCompare(env) {
-    const ctx = env.ctx;
-    const s = env.s;
-    const t = env.t;
-    const elapsed = env.elapsed;
-    const colors = env.colors;
-    const board = env.board;
-    const els = env.elements;
-    if (!els.length) return;
-
-    const gap = 54 * s;
-    const two = els.length >= 2;
-    const radius = clamp(12 * s, 8, 18);
-    let boxes = [];
-    let horizontal = false;
-
-    if (two && board.w >= 560 && board.h >= 250) {
-      horizontal = true;
-      const cw = (board.w - gap) / 2;
-      const ch = Math.min(board.h, 330 * s);
-      const top = board.y + (board.h - ch) / 2;
-      boxes = [
-        { x: board.x, y: top, w: cw, h: ch },
-        { x: board.x + cw + gap, y: top, w: cw, h: ch },
-      ];
-    } else if (two) {
-      const slot = (board.h - gap) / 2;
-      const ch = Math.min(slot, 250 * s);
-      const top = board.y + (board.h - (ch * 2 + gap)) / 2;
-      boxes = [
-        { x: board.x, y: top, w: board.w, h: ch },
-        { x: board.x, y: top + ch + gap, w: board.w, h: ch },
-      ];
-    } else {
-      const cw = Math.min(board.w, 430 * s);
-      const ch = Math.min(board.h, 260 * s);
-      boxes = [
-        {
-          x: board.x + (board.w - cw) / 2,
-          y: board.y + (board.h - ch) / 2,
-          w: cw,
-          h: ch,
+      const APP_CONFIG = {
+        steps: [
+          {
+            heading: "Что такое геймификация",
+            additional_text:
+              "Геймификация — применение игровых элементов в неигровой деятельности. Она не превращает урок или работу в полноценную игру, а меняет структуру обратной связи и участия.",
+            subtitle:
+              "Геймификация переносит игровые механики в обычные задачи.",
+            mode: "compare",
+            elements: [
+              {
+                name: "Игра",
+                desc: "Самостоятельная игровая система",
+                icon: "dice",
+              },
+              {
+                name: "Геймификация",
+                desc: "Игровые элементы внутри задачи",
+                icon: "blocks",
+              },
+            ],
+          },
+          {
+            heading: "Цели и обратная связь",
+            additional_text:
+              "Понятная цель показывает направление, а быстрая обратная связь помогает увидеть прогресс и скорректировать действия.",
+            subtitle: "Видимый прогресс помогает понять, что делать дальше.",
+            mode: "flow",
+            elements: [
+              { name: "Цель", desc: "Ожидаемый результат", icon: "target" },
+              { name: "Действие", desc: "Попытка решить задачу", icon: "bolt" },
+              { name: "Отклик", desc: "Что получилось", icon: "bubble" },
+              { name: "Коррекция", desc: "Следующая попытка", icon: "refresh" },
+            ],
+          },
+          {
+            heading: "Механики работают вместе",
+            additional_text:
+              "Баллы, уровни, значки, сюжет, испытания и командные задания — лишь инструменты. Их значение зависит от того, поддерживают ли они учебную цель.",
+            subtitle:
+              "Игровой элемент полезен, когда поддерживает смысл задания.",
+            mode: "matrix",
+            caption: "Набор игровых механик",
+            elements: [
+              { name: "Баллы", desc: "Обратная связь", icon: "star" },
+              { name: "Уровни", desc: "Последовательность", icon: "steps" },
+              { name: "Сюжет", desc: "Контекст", icon: "book" },
+              { name: "Команда", desc: "Совместная цель", icon: "team" },
+            ],
+          },
+          {
+            heading: "Автономия и выбор",
+            additional_text:
+              "Возможность выбирать сложность, порядок заданий или способ решения поддерживает ощущение самостоятельности. Условия выбора должны быть понятными и посильными.",
+            subtitle:
+              "Осмысленный выбор помогает чувствовать контроль над обучением.",
+            mode: "compare",
+            elements: [
+              {
+                name: "Маршрут А",
+                desc: "Один способ выполнения",
+                icon: "routeA",
+              },
+              { name: "Маршрут Б", desc: "Выбор стратегии", icon: "routeB" },
+            ],
+          },
+          {
+            heading: "Что говорят исследования",
+            additional_text:
+              "Обзоры находят в среднем положительные эффекты некоторых игровых подходов на мотивацию. Результат зависит от предмета, возраста, дизайна и качества исследования.",
+            subtitle: "Эффект геймификации зависит от контекста и дизайна.",
+            mode: "compare",
+            elements: [
+              { name: "Мотивация", desc: "Желание участвовать", icon: "bolt" },
+              {
+                name: "Компетентность",
+                desc: "Что человек действительно освоил",
+                icon: "medal",
+              },
+            ],
+          },
+          {
+            heading: "Риск формального соревнования",
+            additional_text:
+              "Если система награждает только скорость и количество баллов, участники могут гнаться за рейтингом вместо понимания. Соревнование подходит не каждой задаче.",
+            subtitle:
+              "Баллы не заменяют понимание и качественную обратную связь.",
+            mode: "compare",
+            elements: [
+              { name: "Внешняя метрика", desc: "Очки и место", icon: "gauge" },
+              {
+                name: "Учебный результат",
+                desc: "Понимание и перенос знаний",
+                icon: "bulb",
+              },
+            ],
+          },
+          {
+            heading: "Хорошая игровая система",
+            additional_text:
+              "Сильная система связывает цель, посильный вызов, своевременную обратную связь и рефлексию. Проверка результата показывает, переносится ли навык за пределы игры.",
+            subtitle: "Игровая механика должна вести к реальному навыку.",
+            mode: "flow",
+            elements: [
+              { name: "Цель", desc: "Понятно зачем", icon: "target" },
+              { name: "Вызов", desc: "Посильная сложность", icon: "flag" },
+              { name: "Отклик", desc: "Что улучшить", icon: "bubble" },
+              { name: "Перенос", desc: "Применить вне игры", icon: "export" },
+            ],
+          },
+        ],
+        palette: {
+          background: "#0F0F13",
+          panel: "#1A1A20",
+          accent: "#2EAC65",
+          accent_dark: "#1E7A47",
+          text: "#FFFFFF",
+          muted_text: "#A0A0A0",
+          subtitle_background: "#00000080",
+          modal_scrim: "rgba(0, 0, 0, .62)",
+          border: "rgba(255, 255, 255, .12)",
+          control_background: "rgba(255, 255, 255, .07)",
+          control_hover: "rgba(255, 255, 255, .13)",
+          keyboard_background: "rgba(255, 255, 255, .06)",
+          danger: "#E5484D",
+          accent_soft: "rgba(46, 172, 101, .15)",
+          accent_glow: "rgba(46, 172, 101, .055)",
+          dialog_shadow: "rgba(0, 0, 0, .4)",
         },
-      ];
-    }
-
-    for (let index = 0; index < boxes.length; index += 1) {
-      const el = els[index];
-      if (!el || !el.name) continue;
-      const highlighted = two && index === 1;
-      const e = easeOut((t - (80 + index * 150)) / 480);
-      if (e <= 0) continue;
-      ctx.save();
-      ctx.globalAlpha = e;
-      const dx = horizontal ? (index === 0 ? -1 : 1) * 36 * s * (1 - e) : 0;
-      const dy = horizontal ? 0 : 24 * s * (1 - e);
-      ctx.translate(dx, dy);
-      if (boxes[index].w >= 320) {
-        drawCenterCard(ctx, boxes[index], radius, el, highlighted, colors, s, elapsed, index);
-      } else {
-        drawSideCard(ctx, boxes[index], radius, el, {
-          active: highlighted,
-          colors: colors,
-          s: s,
-          elapsed: elapsed,
-          phase: index * 1.3,
-          descLines: 2,
-        });
-      }
-      ctx.restore();
-    }
-
-    if (!two) return;
-    const dividerE = easeOut((t - 360) / 430);
-    if (dividerE <= 0) return;
-    ctx.save();
-    ctx.globalAlpha = dividerE;
-    let chipX;
-    let chipY;
-    if (horizontal) {
-      chipX = boxes[0].x + boxes[0].w + gap / 2;
-      chipY = (boxes[0].y + boxes[1].y + boxes[1].h) / 2;
-      dashedLine(
-        ctx,
-        chipX,
-        boxes[0].y + 12 * s,
-        chipX,
-        boxes[1].y + boxes[1].h - 12 * s,
-        colors,
-        s,
-        elapsed
-      );
-    } else {
-      chipX = board.x + board.w / 2;
-      chipY = boxes[0].y + boxes[0].h + gap / 2;
-      dashedLine(
-        ctx,
-        board.x + 14 * s,
-        chipY,
-        board.x + board.w - 14 * s,
-        chipY,
-        colors,
-        s,
-        elapsed
-      );
-    }
-    const chipR = 20 * s;
-    ctx.beginPath();
-    ctx.arc(chipX, chipY, chipR, 0, TAU);
-    ctx.fillStyle = colors.panel;
-    ctx.fill();
-    ctx.strokeStyle = colors.border;
-    ctx.lineWidth = 1.4 * s;
-    ctx.stroke();
-    ctx.strokeStyle = tint(colors.text, 0.88);
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath();
-    ctx.moveTo(chipX - 9 * s, chipY - 6 * s);
-    ctx.lineTo(chipX + 9 * s, chipY - 6 * s);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(chipX - 9 * s, chipY + 6 * s);
-    ctx.lineTo(chipX + 9 * s, chipY + 6 * s);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(chipX - 10 * s, chipY + 10 * s);
-    ctx.lineTo(chipX + 10 * s, chipY - 10 * s);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawFlowArrow(ctx, seg, isActive, colors, s, elapsed, e) {
-    const x2 = seg.x1 + (seg.x2 - seg.x1) * e;
-    const y2 = seg.y1 + (seg.y2 - seg.y1) * e;
-    const color = isActive ? tint(colors.accent, 0.95) : tint(colors.muted, 0.55);
-    ctx.save();
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(seg.x1, seg.y1);
-    ctx.lineTo(x2, y2);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = (isActive ? 2.6 : 2) * s;
-    ctx.setLineDash([6 * s, 7 * s]);
-    ctx.lineDashOffset = -elapsed / 45;
-    ctx.stroke();
-    ctx.restore();
-    const headAlpha = clamp((e - 0.8) / 0.2, 0, 1);
-    if (headAlpha > 0) {
-      const angle = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
-      ctx.save();
-      ctx.globalAlpha = headAlpha;
-      arrowHead(ctx, seg.x2, seg.y2, angle, 8.5 * s, isActive ? tint(colors.accent, 0.95) : tint(colors.muted, 0.7));
-      ctx.restore();
-    }
-  }
-
-  function renderFlowWide(env, els) {
-    const ctx = env.ctx;
-    const s = env.s;
-    const t = env.t;
-    const elapsed = env.elapsed;
-    const colors = env.colors;
-    const board = env.board;
-    const radius = clamp(12 * s, 8, 18);
-    const gapX = 84 * s;
-    const gapY = 62 * s;
-    const chipW = Math.min((board.w - gapX) / 2, 430);
-    const chipH = Math.min((board.h - gapY) / 2, 104 * s);
-    const totalW = chipW * 2 + gapX;
-    const totalH = chipH * 2 + gapY;
-    const ox = board.x + (board.w - totalW) / 2;
-    const oy = board.y + (board.h - totalH) / 2;
-    const pos = [
-      { x: ox, y: oy },
-      { x: ox + chipW + gapX, y: oy },
-      { x: ox + chipW + gapX, y: oy + chipH + gapY },
-      { x: ox, y: oy + chipH + gapY },
-    ];
-    const active = Math.floor(elapsed / 1600) % els.length;
-
-    for (let index = 0; index < els.length; index += 1) {
-      const el = els[index];
-      if (!el || !el.name) continue;
-      const e = easeOut((t - (60 + index * 110)) / 440);
-      if (e <= 0) continue;
-      ctx.save();
-      ctx.globalAlpha = e;
-      ctx.translate(0, 16 * s * (1 - e));
-      drawSideCard(ctx, { x: pos[index].x, y: pos[index].y, w: chipW, h: chipH }, radius, el, {
-        active: index === active,
-        colors: colors,
-        s: s,
-        elapsed: elapsed,
-        phase: index * 1.3,
-        descLines: 2,
-      });
-      ctx.restore();
-    }
-
-    const segs = [
-      { x1: pos[0].x + chipW, y1: pos[0].y + chipH / 2, x2: pos[1].x, y2: pos[1].y + chipH / 2 },
-      { x1: pos[1].x + chipW / 2, y1: pos[1].y + chipH, x2: pos[2].x + chipW / 2, y2: pos[2].y },
-      { x1: pos[2].x, y1: pos[2].y + chipH / 2, x2: pos[3].x + chipW, y2: pos[3].y + chipH / 2 },
-      { x1: pos[3].x + chipW / 2, y1: pos[3].y, x2: pos[0].x + chipW / 2, y2: pos[0].y + chipH },
-    ];
-    for (let index = 0; index < segs.length; index += 1) {
-      const e = easeOut((t - (170 + index * 110)) / 430);
-      if (e <= 0) continue;
-      const isActive = (index + 1) % els.length === active;
-      drawFlowArrow(ctx, segs[index], isActive, colors, s, elapsed, e);
-    }
-
-    const pulseE = easeOut((t - 650) / 500);
-    if (pulseE > 0) {
-      const lengths = [];
-      let total = 0;
-      for (let i = 0; i < segs.length; i += 1) {
-        const len = Math.hypot(segs[i].x2 - segs[i].x1, segs[i].y2 - segs[i].y1);
-        lengths.push(len);
-        total += len;
-      }
-      let dist = ((elapsed / 6800) % 1) * total;
-      let point = null;
-      for (let i = 0; i < segs.length; i += 1) {
-        if (dist <= lengths[i]) {
-          const k = lengths[i] ? dist / lengths[i] : 0;
-          point = {
-            x: segs[i].x1 + (segs[i].x2 - segs[i].x1) * k,
-            y: segs[i].y1 + (segs[i].y2 - segs[i].y1) * k,
-          };
-          break;
-        }
-        dist -= lengths[i];
-      }
-      if (point) {
-        ctx.save();
-        ctx.globalAlpha = pulseE;
-        ctx.shadowColor = tint(colors.accent, 0.65);
-        ctx.shadowBlur = 14 * s;
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 4.5 * s, 0, TAU);
-        ctx.fillStyle = colors.accent;
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-  }
-
-  function renderFlowChain(env, els) {
-    const ctx = env.ctx;
-    const s = env.s;
-    const t = env.t;
-    const elapsed = env.elapsed;
-    const colors = env.colors;
-    const board = env.board;
-    const radius = clamp(11 * s, 7, 16);
-    const gap = 26 * s;
-    const chipH = Math.min(64 * s, (board.h - gap * (els.length - 1)) / els.length);
-    const totalH = chipH * els.length + gap * (els.length - 1);
-    const oy = board.y + (board.h - totalH) / 2;
-    const active = Math.floor(elapsed / 1600) % els.length;
-    const boxes = [];
-    for (let index = 0; index < els.length; index += 1) {
-      boxes.push({ x: board.x, y: oy + index * (chipH + gap), w: board.w, h: chipH });
-    }
-
-    for (let index = 0; index < els.length - 1; index += 1) {
-      const e = easeOut((t - (140 + index * 110)) / 430);
-      if (e <= 0) continue;
-      const seg = {
-        x1: board.x + board.w / 2,
-        y1: boxes[index].y + chipH + 3 * s,
-        x2: board.x + board.w / 2,
-        y2: boxes[index + 1].y - 3 * s,
+        breakpointPx: 768,
+        visualizationFit: "contain",
+        timing: {
+          autoStartDelayMs: 500,
+          transitionMs: 900,
+          autoStepIntervalMs: 5000,
+          speeds: [0.5, 1, 2],
+          defaultSpeed: 1,
+          defaultMode: "auto",
+          defaultVideoMode: false,
+          targetFps: 60,
+          minSteps: 6,
+          maxSteps: 10,
+        },
       };
-      drawFlowArrow(ctx, seg, index + 1 === active, colors, s, elapsed, e);
-    }
-
-    const loopE = easeOut((t - (140 + (els.length - 1) * 110 + 160)) / 460);
-    if (loopE > 0) {
-      const yLast = boxes[els.length - 1].y + chipH / 2;
-      const yFirst = boxes[0].y + chipH / 2;
-      const xRight = board.x + board.w;
-      const bend = clamp(env.w - xRight - 6 * s, 8, 26 * s);
-      ctx.save();
-      ctx.globalAlpha = 0.75 * loopE;
-      ctx.beginPath();
-      ctx.moveTo(xRight, yLast);
-      ctx.quadraticCurveTo(xRight + bend, (yFirst + yLast) / 2, xRight, yFirst);
-      ctx.strokeStyle = tint(colors.accent, 0.6);
-      ctx.lineWidth = 1.8 * s;
-      ctx.setLineDash([5 * s, 7 * s]);
-      ctx.lineDashOffset = elapsed / 60;
-      ctx.stroke();
-      ctx.restore();
-      if (loopE >= 0.9) {
-        arrowHead(ctx, xRight, yFirst, Math.PI, 8 * s, tint(colors.accent, 0.85));
-      }
-    }
-
-    for (let index = 0; index < els.length; index += 1) {
-      const el = els[index];
-      if (!el || !el.name) continue;
-      const e = easeOut((t - (60 + index * 110)) / 440);
-      if (e <= 0) continue;
-      ctx.save();
-      ctx.globalAlpha = e;
-      ctx.translate(20 * s * (1 - e), 0);
-      drawSideCard(ctx, boxes[index], radius, el, {
-        active: index === active,
-        colors: colors,
-        s: s,
-        elapsed: elapsed,
-        phase: index * 1.3,
-        descLines: 1,
-      });
-      ctx.restore();
-    }
-  }
-
-  function renderFlow(env) {
-    const els = env.elements;
-    if (!els.length) return;
-    const subset = els.slice(0, 4);
-    if (env.board.w >= 640 && env.board.h >= 300) {
-      renderFlowWide(env, subset);
-    } else {
-      renderFlowChain(env, subset);
-    }
-  }
-
-  function renderMatrix(env) {
-    const ctx = env.ctx;
-    const s = env.s;
-    const t = env.t;
-    const elapsed = env.elapsed;
-    const colors = env.colors;
-    const board = env.board;
-    const els = env.elements.slice(0, 4);
-    if (!els.length) return;
-
-    const radius = clamp(12 * s, 8, 18);
-    let gridTop = board.y;
-    const capText = typeof env.step.caption === "string" ? env.step.caption : "";
-
-    if (capText) {
-      const capSize = clamp(11.5 * s, 10.5, 14);
-      setFont(ctx, "600", capSize);
-      const textW = Math.min(ctx.measureText(capText).width, board.w - 24 * s);
-      const capH = capSize + 12 * s;
-      const capE = easeOut(t / 380);
-      if (capE > 0) {
-        ctx.save();
-        ctx.globalAlpha = capE;
-        const chipW = textW + 22 * s;
-        const chipX = board.x + (board.w - chipW) / 2;
-        const chipY = board.y + (1 - capE) * 8 * s;
-        roundRectPath(ctx, chipX, chipY, chipW, capH, capH / 2);
-        ctx.fillStyle = tint(colors.text, 0.06);
-        ctx.fill();
-        ctx.strokeStyle = colors.border;
-        ctx.lineWidth = 1.2 * s;
-        ctx.stroke();
-        ctx.fillStyle = colors.muted;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(capText, board.x + board.w / 2, chipY + capH / 2, textW);
-        ctx.restore();
-      }
-      gridTop = board.y + capH + 12 * s;
-    }
-
-    const gridH = board.y + board.h - gridTop;
-    const rows = Math.ceil(els.length / 2);
-    const gap = 16 * s;
-    const tileW = Math.min((board.w - gap) / 2, 430);
-    const tileH = Math.min((gridH - gap * (rows - 1)) / rows, 180 * s);
-    const totalW = tileW * 2 + gap;
-    const totalH = tileH * rows + gap * (rows - 1);
-    const ox = board.x + (board.w - totalW) / 2;
-    const oy = gridTop + (gridH - totalH) / 2;
-    const active = Math.floor(elapsed / 1700) % els.length;
-
-    for (let index = 0; index < els.length; index += 1) {
-      const el = els[index];
-      if (!el || !el.name) continue;
-      const e = easeOut((t - (110 + index * 95)) / 430);
-      if (e <= 0) continue;
-      const isActive = index === active;
-      const col = index % 2;
-      const row = Math.floor(index / 2);
-      const x = ox + col * (tileW + gap);
-      const y = oy + row * (tileH + gap);
-      ctx.save();
-      ctx.globalAlpha = e;
-      const scale = 0.9 + 0.1 * e;
-      ctx.translate(x + tileW / 2, y + tileH / 2);
-      ctx.scale(scale, scale);
-      ctx.translate(-(x + tileW / 2), -(y + tileH / 2));
-
-      const pad = 13 * s;
-      const iconR = clamp(19 * s, 13, 26);
-      const nameSize = clamp(13.5 * s, 12, 18);
-      const descSize = clamp(11.5 * s, 10, 14);
-      setFont(ctx, "800", nameSize);
-      const nameLines = wrapText(ctx, el.name, tileW * 0.86, 1);
-      const nameLh = nameSize * 1.15;
-      setFont(ctx, "500", descSize);
-      const descLines = el.desc ? wrapText(ctx, el.desc, tileW - pad * 1.6, 2) : [];
-      const descLh = descSize * 1.3;
-      const contentH =
-        iconR * 2 +
-        9 * s +
-        nameLines.length * nameLh +
-        (descLines.length ? 5 * s + descLines.length * descLh : 0);
-      const top = y + Math.max(pad, (tileH - contentH) / 2);
-      const cx = x + tileW / 2;
-
-      panelCard(ctx, x, y, tileW, tileH, radius, colors, isActive, s, elapsed);
-      iconBadge(ctx, cx, top + iconR, iconR, el.icon, colors, isActive, s, elapsed, index * 1.3);
-
-      let cursor = top + iconR * 2 + 9 * s;
-      setFont(ctx, "800", nameSize);
-      ctx.fillStyle = colors.text;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (let i = 0; i < nameLines.length; i += 1) {
-        ctx.fillText(nameLines[i], cx, cursor + nameLh / 2 + i * nameLh);
-      }
-      cursor += nameLines.length * nameLh + (descLines.length ? 5 * s : 0);
-      setFont(ctx, "500", descSize);
-      ctx.fillStyle = colors.muted;
-      for (let i = 0; i < descLines.length; i += 1) {
-        ctx.fillText(descLines[i], cx, cursor + descLh / 2 + i * descLh);
-      }
-      ctx.restore();
-    }
-  }
-
-  window.AppScene = {
-    reset() {
-      for (const key in clocks) delete clocks[key];
-      for (const key in stamps) delete stamps[key];
-    },
-
-    draw(ctx, frame) {
-      const width = frame.width;
-      const height = frame.height;
-      const step = frame.step;
-      if (!width || !height || !step) return;
-
-      const elapsed = typeof frame.elapsedMs === "number" ? frame.elapsedMs : 0;
-      const stepIndex = typeof frame.stepIndex === "number" ? frame.stepIndex : 0;
-      const t = stepTime(stepIndex, elapsed);
-      const palette = frame.palette || {};
-      const colors = {
-        panel: palette.panel || "#1A1A20",
-        border: palette.border || "rgba(255, 255, 255, .12)",
-        accent: palette.accent || "#2EAC65",
-        accentDark: palette.accent_dark || "#1E7A47",
-        text: palette.text || "#FFFFFF",
-        muted: palette.muted_text || "#A0A0A0",
-        accentSoft: palette.accent_soft || "rgba(46, 172, 101, .15)",
-      };
-      const s = clamp(Math.min(width, height) / 520, 0.72, 1.3);
-
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      const headAlpha = easeOut(t / 420);
-      const headSize = clamp(Math.min(width * 0.058, height * 0.085), 15, 30);
-      setFont(ctx, "800", headSize);
-      const headLines = wrapText(ctx, step.heading || "", width * 0.86, 2);
-      const headLh = headSize * 1.22;
-      const headTop = height * 0.042 + (1 - headAlpha) * 14 * s;
-      ctx.globalAlpha = headAlpha;
-      ctx.fillStyle = colors.text;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      for (let i = 0; i < headLines.length; i += 1) {
-        ctx.fillText(headLines[i], width / 2, headTop + i * headLh);
-      }
-      const headBottom = headTop + headLines.length * headLh;
-      const barW = 46 * s * headAlpha;
-      const barH = Math.max(3, 3.2 * s);
-      if (barW > 1) {
-        ctx.fillStyle = colors.accent;
-        roundRectPath(ctx, width / 2 - barW / 2, headBottom + 7 * s, barW, barH, barH / 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      const boardTop = headBottom + 7 * s + barH + Math.max(14 * s, height * 0.024);
-      const padX = width * 0.05;
-      const overlayBelow = frame.videoMode === true || height / width >= 1.25;
-      const bottomInset = overlayBelow
-        ? height * 0.34
-        : Math.max(height * 0.06, 56 * s);
-      const boardW = Math.min(width - padX * 2, 1180);
-      const board = {
-        x: (width - boardW) / 2,
-        y: boardTop,
-        w: boardW,
-        h: Math.max(110, height - bottomInset - boardTop),
-      };
-
-      const env = {
-        ctx: ctx,
-        w: width,
-        h: height,
-        s: s,
-        t: t,
-        elapsed: elapsed,
-        colors: colors,
-        step: step,
-        board: board,
-        elements: Array.isArray(step.elements) ? step.elements : [],
-      };
-
-      const mode = step.mode === "flow" ? "flow" : step.mode === "matrix" ? "matrix" : "compare";
-      if (mode === "flow") renderFlow(env);
-      else if (mode === "matrix") renderMatrix(env);
-      else renderCompare(env);
-
-      ctx.restore();
-    },
-  };
-})();
       (() => {
-  "use strict";
+        "use strict";
 
-  const scene = window.AppScene;
-  const steps = APP_CONFIG.steps;
-  const timing = APP_CONFIG.timing;
+        const TAU = Math.PI * 2;
+        const clocks = Object.create(null);
+        const stamps = Object.create(null);
 
-  const get = (id) => document.getElementById(id);
-  const elements = {
-    appRoot: get("appRoot"),
-    stage: get("stage"),
-    visualFrame: get("visualFrame"),
-    canvas: get("sceneCanvas"),
-    mobileSubtitle: get("mobileSubtitle"),
-    desktopSubtitle: get("desktopSubtitle"),
-    modalStep: get("modalStepIndicator"),
-    playButton: get("playButton"),
-    playIcon: get("playIcon"),
-    settingsButton: get("settingsButton"),
-    backdrop: get("settingsBackdrop"),
-    dialog: get("settingsDialog"),
-    closeSettings: get("closeSettingsButton"),
-    autoMode: get("autoModeButton"),
-    stepMode: get("stepModeButton"),
-    nextStep: get("nextStepButton"),
-    speed: get("speedSelect"),
-    portrait: get("portraitToggle"),
-    reset: get("resetButton"),
-  };
+        function clamp(value, min, max) {
+          return Math.min(max, Math.max(min, value));
+        }
 
-  function showFatalError(message) {
-    const panel = document.createElement("div");
-    panel.setAttribute("role", "alert");
-    panel.style.cssText =
-      "position:absolute;inset:16px;z-index:10;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:12px;background:var(--app-panel);color:var(--app-text);text-align:center;font:16px/1.5 system-ui";
-    panel.textContent = message;
-    elements.stage.appendChild(panel);
-    console.error("[app-generator]", message);
-  }
+        function easeOut(progress) {
+          const p = clamp(progress, 0, 1);
+          return 1 - Math.pow(1 - p, 3);
+        }
 
-  if (!scene || typeof scene.draw !== "function") {
-    showFatalError(
-      "Сцена не подключена. Проверьте файл scene.js и функцию AppScene.draw().",
-    );
-    return;
-  }
+        function stepTime(index, elapsedMs) {
+          const stamp = stamps[index];
+          if (
+            stamp === undefined ||
+            elapsedMs < stamp ||
+            elapsedMs - stamp > 250
+          ) {
+            stamps[index] = elapsedMs;
+            clocks[index] = 0;
+            return 0;
+          }
+          const delta = elapsedMs - stamp;
+          stamps[index] = elapsedMs;
+          clocks[index] = (clocks[index] || 0) + delta;
+          return clocks[index];
+        }
 
-  if (
-    !Array.isArray(steps) ||
-    steps.length < timing.minSteps ||
-    steps.length > timing.maxSteps
-  ) {
-    showFatalError(
-      "Некорректная конфигурация шагов. Проверьте файл scene.json.",
-    );
-    return;
-  }
+        function tint(token, alpha) {
+          const raw = String(token);
+          if (raw.charAt(0) !== "#") return raw;
+          const value = parseInt(raw.slice(1), 16);
+          const r = (value >> 16) & 255;
+          const g = (value >> 8) & 255;
+          const b = value & 255;
+          return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+        }
 
-  const ctx = elements.canvas.getContext("2d");
-  const previousCanvas = document.createElement("canvas");
-  const currentCanvas = document.createElement("canvas");
-  const previousCtx = previousCanvas.getContext("2d");
-  const currentCtx = currentCanvas.getContext("2d");
+        function roundRectPath(ctx, x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(x, y, w, h, rad);
+            return;
+          }
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        }
 
-  if (!ctx || !previousCtx || !currentCtx) {
-    showFatalError("Браузер не смог создать Canvas 2D-контекст.");
-    return;
-  }
+        function setFont(ctx, weight, size) {
+          ctx.font = weight + " " + size + "px system-ui, sans-serif";
+        }
 
-  const state = {
-    mode: timing.defaultMode,
-    isPlaying: false,
-    currentStep: 0,
-    speed: timing.defaultSpeed,
-    videoMode: timing.defaultVideoMode,
-    controlsHidden: false,
-    elapsedMs: 0,
-    waitElapsedMs: 0,
-    deltaMs: 0,
-    transition: null,
-  };
+        function wrapText(ctx, text, maxWidth, maxLines) {
+          const words = String(text == null ? "" : text)
+            .split(/\s+/)
+            .filter(Boolean);
+          if (!words.length) return [];
+          const lines = [];
+          let line = "";
+          for (const element of words) {
+            const candidate = line ? line + " " + element : element;
+            if (line && ctx.measureText(candidate).width > maxWidth) {
+              lines.push(line);
+              line = element;
+            } else {
+              line = candidate;
+            }
+          }
+          if (line) lines.push(line);
+          if (lines.length <= maxLines) return lines;
+          const kept = lines.slice(0, maxLines);
+          let last = kept[kept.length - 1];
+          while (
+            last.length > 2 &&
+            ctx.measureText(last + "…").width > maxWidth
+          ) {
+            last = last.slice(0, -1);
+          }
+          kept[kept.length - 1] = last + "…";
+          return kept;
+        }
 
-  let cssWidth = 0;
-  let cssHeight = 0;
-  let pixelRatio = 1;
-  let lastTimestamp = 0;
-  let animationFrameId = 0;
-  let returnFocusTo = null;
-  let subtitleRevision = 0;
-  let sceneInitialized = false;
+        function arrowHead(ctx, x, y, angle, size, color) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(size * 0.15, 0);
+          ctx.lineTo(-size * 0.75, -size * 0.6);
+          ctx.lineTo(-size * 0.75, size * 0.6);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+        }
 
-  function setCanvasSize(canvas) {
-    canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
-    canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
-  }
+        function drawIcon(ctx, name, cx, cy, r, color, lw) {
+          const k = r;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = lw;
+          switch (name) {
+            case "dice": {
+              const side = k * 1.5;
+              roundRectPath(ctx, -side / 2, -side / 2, side, side, side * 0.24);
+              ctx.stroke();
+              const dr = side * 0.09;
+              const dots = [
+                [-0.2, -0.2],
+                [0, 0],
+                [0.2, 0.2],
+              ];
+              for (const element of dots) {
+                ctx.beginPath();
+                ctx.arc(element[0] * side, element[1] * side, dr, 0, TAU);
+                ctx.fill();
+              }
+              break;
+            }
+            case "blocks": {
+              const a = k * 0.52;
+              const off = k * 0.34;
+              roundRectPath(ctx, -off - a / 2, -off - a / 2, a, a, a * 0.22);
+              ctx.stroke();
+              roundRectPath(ctx, -off - a / 2, off - a / 2, a, a, a * 0.22);
+              ctx.stroke();
+              roundRectPath(ctx, off - a / 2, off - a / 2, a, a, a * 0.22);
+              ctx.stroke();
+              roundRectPath(ctx, off - a / 2, -off - a / 2, a, a, a * 0.22);
+              ctx.fill();
+              break;
+            }
+            case "target": {
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.95, 0, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.55, 0, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.18, 0, TAU);
+              ctx.fill();
+              break;
+            }
+            case "bolt": {
+              ctx.beginPath();
+              ctx.moveTo(k * 0.3, -k);
+              ctx.lineTo(-k * 0.45, k * 0.15);
+              ctx.lineTo(-k * 0.05, k * 0.15);
+              ctx.lineTo(-k * 0.3, k);
+              ctx.lineTo(k * 0.45, -k * 0.15);
+              ctx.lineTo(k * 0.05, -k * 0.15);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case "bubble": {
+              ctx.beginPath();
+              ctx.arc(0, -k * 0.12, k * 0.78, 0, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.45, k * 0.32);
+              ctx.lineTo(-k * 0.16, k * 0.95);
+              ctx.lineTo(-k * 0.02, k * 0.5);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case "refresh": {
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.85, -0.45 * Math.PI, 1.05 * Math.PI);
+              ctx.stroke();
+              const tipX = Math.cos(1.05 * Math.PI) * k * 0.85;
+              const tipY = Math.sin(1.05 * Math.PI) * k * 0.85;
+              arrowHead(ctx, tipX, tipY, -1.414, k * 0.42, color);
+              break;
+            }
+            case "star": {
+              ctx.beginPath();
+              for (let i = 0; i < 10; i += 1) {
+                const rad = i % 2 === 0 ? k * 0.95 : k * 0.42;
+                const angle = -Math.PI / 2 + (Math.PI * i) / 5;
+                const x = Math.cos(angle) * rad;
+                const y = Math.sin(angle) * rad;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case "steps": {
+              const bw = k * 0.4;
+              const xs = [-k * 0.65, 0, k * 0.65];
+              const hs = [k * 0.55, k * 0.9, k * 1.3];
+              for (let i = 0; i < 3; i += 1) {
+                roundRectPath(
+                  ctx,
+                  xs[i] - bw / 2,
+                  k * 0.65 - hs[i],
+                  bw,
+                  hs[i],
+                  bw * 0.3,
+                );
+                ctx.fill();
+              }
+              break;
+            }
+            case "book": {
+              roundRectPath(
+                ctx,
+                -k * 0.8,
+                -k * 0.68,
+                k * 1.6,
+                k * 1.36,
+                k * 0.16,
+              );
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, -k * 0.68);
+              ctx.lineTo(0, k * 0.68);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.55, -k * 0.1);
+              ctx.lineTo(-k * 0.2, -k * 0.1);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(k * 0.2, -k * 0.1);
+              ctx.lineTo(k * 0.55, -k * 0.1);
+              ctx.stroke();
+              break;
+            }
+            case "team": {
+              for (let i = -1; i <= 1; i += 2) {
+                ctx.beginPath();
+                ctx.arc(i * k * 0.4, -k * 0.3, k * 0.26, 0, TAU);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(
+                  i * k * 0.4,
+                  k * 0.55,
+                  k * 0.45,
+                  Math.PI * 1.15,
+                  Math.PI * 1.85,
+                );
+                ctx.stroke();
+              }
+              break;
+            }
+            case "routeA": {
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.9, 0);
+              ctx.lineTo(k * 0.7, 0);
+              ctx.stroke();
+              arrowHead(ctx, k * 0.9, 0, 0, k * 0.42, color);
+              break;
+            }
+            case "routeB": {
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.9, k * 0.55);
+              ctx.lineTo(0, k * 0.05);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, k * 0.05);
+              ctx.lineTo(k * 0.75, -k * 0.5);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, k * 0.05);
+              ctx.lineTo(k * 0.75, k * 0.5);
+              ctx.stroke();
+              arrowHead(ctx, k * 0.88, -k * 0.59, -0.633, k * 0.4, color);
+              arrowHead(ctx, k * 0.88, k * 0.59, 0.633, k * 0.4, color);
+              break;
+            }
+            case "gauge": {
+              ctx.beginPath();
+              ctx.arc(0, k * 0.12, k * 0.85, Math.PI, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, k * 0.12);
+              ctx.lineTo(
+                Math.cos(Math.PI * 1.2) * k * 0.58,
+                k * 0.12 + Math.sin(Math.PI * 1.2) * k * 0.58,
+              );
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, k * 0.12, k * 0.12, 0, TAU);
+              ctx.fill();
+              break;
+            }
+            case "bulb": {
+              ctx.beginPath();
+              ctx.arc(0, -k * 0.2, k * 0.52, 0, TAU);
+              ctx.stroke();
+              roundRectPath(
+                ctx,
+                -k * 0.2,
+                k * 0.38,
+                k * 0.4,
+                k * 0.3,
+                k * 0.08,
+              );
+              ctx.stroke();
+              const rays = [1.15, 1.5, 1.85];
+              for (const element of rays) {
+                const angle = Math.PI * element;
+                ctx.beginPath();
+                ctx.moveTo(
+                  Math.cos(angle) * k * 0.68,
+                  -k * 0.2 + Math.sin(angle) * k * 0.68,
+                );
+                ctx.lineTo(
+                  Math.cos(angle) * k * 0.92,
+                  -k * 0.2 + Math.sin(angle) * k * 0.92,
+                );
+                ctx.stroke();
+              }
+              break;
+            }
+            case "flag": {
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.55, -k * 0.9);
+              ctx.lineTo(-k * 0.55, k * 0.9);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.55, -k * 0.85);
+              ctx.lineTo(k * 0.62, -k * 0.5);
+              ctx.lineTo(-k * 0.55, -k * 0.15);
+              ctx.closePath();
+              ctx.fill();
+              break;
+            }
+            case "medal": {
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.38, -k * 0.95);
+              ctx.lineTo(-k * 0.16, -k * 0.42);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(k * 0.38, -k * 0.95);
+              ctx.lineTo(k * 0.16, -k * 0.42);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, k * 0.18, k * 0.5, 0, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, k * 0.18, k * 0.2, 0, TAU);
+              ctx.stroke();
+              break;
+            }
+            case "export": {
+              roundRectPath(
+                ctx,
+                -k * 0.95,
+                -k * 0.3,
+                k * 1.35,
+                k * 1.2,
+                k * 0.18,
+              );
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-k * 0.1, k * 0.05);
+              ctx.lineTo(k * 0.75, -k * 0.72);
+              ctx.stroke();
+              arrowHead(
+                ctx,
+                k * 0.9,
+                -k * 0.85,
+                Math.atan2(-0.77, 0.85),
+                k * 0.4,
+                color,
+              );
+              break;
+            }
+            default: {
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.6, 0, TAU);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, 0, k * 0.22, 0, TAU);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
 
-  function resizeCanvas() {
-    const rect = elements.visualFrame.getBoundingClientRect();
-    cssWidth = rect.width;
-    cssHeight = rect.height;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        function panelCard(
+          ctx,
+          x,
+          y,
+          w,
+          h,
+          radius,
+          colors,
+          highlighted,
+          s,
+          elapsed,
+        ) {
+          ctx.save();
+          if (highlighted) {
+            ctx.shadowColor = tint(colors.accent, 0.3);
+            ctx.shadowBlur = (16 + 6 * Math.sin(elapsed / 650)) * s;
+          }
+          roundRectPath(ctx, x, y, w, h, radius);
+          ctx.fillStyle = colors.panel;
+          ctx.fill();
+          ctx.restore();
+          if (highlighted) {
+            ctx.save();
+            roundRectPath(ctx, x, y, w, h, radius);
+            ctx.fillStyle = colors.accentSoft;
+            ctx.globalAlpha = 0.55;
+            ctx.fill();
+            ctx.restore();
+          }
+          roundRectPath(ctx, x, y, w, h, radius);
+          ctx.strokeStyle = highlighted
+            ? tint(colors.accent, 0.95)
+            : colors.border;
+          ctx.lineWidth = (highlighted ? 1.8 : 1.2) * s;
+          ctx.stroke();
+        }
 
-    if (cssWidth <= 0 || cssHeight <= 0) return;
+        function iconBadge(
+          ctx,
+          cx,
+          cy,
+          iconR,
+          icon,
+          colors,
+          active,
+          s,
+          elapsed,
+          phase,
+        ) {
+          const pulse =
+            1 + (active ? 0.05 : 0.02) * Math.sin(elapsed / 650 + (phase || 0));
+          ctx.beginPath();
+          ctx.arc(cx, cy, iconR * pulse, 0, TAU);
+          ctx.fillStyle = active ? colors.accentSoft : tint(colors.text, 0.08);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, cy, iconR * pulse, 0, TAU);
+          ctx.strokeStyle = active
+            ? tint(colors.accent, 0.55)
+            : tint(colors.text, 0.1);
+          ctx.lineWidth = Math.max(1, s);
+          ctx.stroke();
+          drawIcon(
+            ctx,
+            icon,
+            cx,
+            cy,
+            iconR * 0.58,
+            active ? colors.accent : colors.muted,
+            Math.max(1.4, 1.7 * s),
+          );
+        }
 
-    setCanvasSize(elements.canvas);
-    setCanvasSize(previousCanvas);
-    setCanvasSize(currentCanvas);
+        function dashedLine(ctx, x1, y1, x2, y2, colors, s, elapsed) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = tint(colors.muted, 0.5);
+          ctx.lineWidth = Math.max(1.2, 1.4 * s);
+          ctx.setLineDash([4 * s, 8 * s]);
+          ctx.lineDashOffset = -elapsed / 55;
+          ctx.stroke();
+          ctx.restore();
+        }
 
-    if (!sceneInitialized) return;
+        function drawCenterCard(
+          ctx,
+          box,
+          radius,
+          el,
+          highlighted,
+          colors,
+          s,
+          elapsed,
+          phase,
+        ) {
+          const pad = 18 * s;
+          const iconR = clamp(21 * s, 15, 30);
+          const nameSize = clamp(14.5 * s, 12.5, 20);
+          const descSize = clamp(12 * s, 10.5, 15);
+          setFont(ctx, "800", nameSize);
+          const nameLines = wrapText(ctx, el.name, box.w * 0.82, 2);
+          const nameLh = nameSize * 1.2;
+          setFont(ctx, "500", descSize);
+          const descLines = el.desc
+            ? wrapText(ctx, el.desc, box.w - pad * 2.4, 3)
+            : [];
+          const descLh = descSize * 1.35;
+          const contentH =
+            iconR * 2 +
+            12 * s +
+            nameLines.length * nameLh +
+            (descLines.length ? 6 * s + descLines.length * descLh : 0);
+          const top = box.y + Math.max(pad, (box.h - contentH) / 2);
+          const cx = box.x + box.w / 2;
 
-    if (typeof scene.resize === "function") {
-      scene.resize({ width: cssWidth, height: cssHeight, pixelRatio });
-    }
+          panelCard(
+            ctx,
+            box.x,
+            box.y,
+            box.w,
+            box.h,
+            radius,
+            colors,
+            highlighted,
+            s,
+            elapsed,
+          );
+          iconBadge(
+            ctx,
+            cx,
+            top + iconR,
+            iconR,
+            el.icon,
+            colors,
+            highlighted,
+            s,
+            elapsed,
+            phase * 1.7,
+          );
 
-    drawFrame();
-  }
+          let cursor = top + iconR * 2 + 12 * s;
+          setFont(ctx, "800", nameSize);
+          ctx.fillStyle = colors.text;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (let i = 0; i < nameLines.length; i += 1) {
+            ctx.fillText(nameLines[i], cx, cursor + nameLh / 2 + i * nameLh);
+          }
+          cursor += nameLines.length * nameLh + (descLines.length ? 6 * s : 0);
+          setFont(ctx, "500", descSize);
+          ctx.fillStyle = colors.muted;
+          for (let i = 0; i < descLines.length; i += 1) {
+            ctx.fillText(descLines[i], cx, cursor + descLh / 2 + i * descLh);
+          }
+        }
 
-  function drawTo(targetContext, stepIndex, transitionProgress) {
-    targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    targetContext.clearRect(0, 0, cssWidth, cssHeight);
-    targetContext.save();
+        function drawSideCard(ctx, box, radius, el, opts) {
+          const colors = opts.colors;
+          const s = opts.s;
+          const elapsed = opts.elapsed;
+          const pad = 13 * s;
+          const iconR = clamp(18 * s, 13, 24);
+          const iconCx = box.x + pad + iconR;
+          const iconCy = box.y + box.h / 2;
+          const textX = box.x + pad + iconR * 2 + 12 * s;
+          const textW = Math.max(40, box.x + box.w - pad - textX);
+          const nameSize = clamp(13.5 * s, 12, 18);
+          const descSize = clamp(11.5 * s, 10, 14);
+          setFont(ctx, "800", nameSize);
+          const nameLines = wrapText(ctx, el.name, textW, 1);
+          const nameLh = nameSize * 1.15;
+          setFont(ctx, "500", descSize);
+          const descLines = el.desc
+            ? wrapText(ctx, el.desc, textW, opts.descLines || 2)
+            : [];
+          const descLh = descSize * 1.3;
+          const blockH =
+            nameLines.length * nameLh +
+            (descLines.length ? 3 * s + descLines.length * descLh : 0);
+          let cursor = box.y + box.h / 2 - blockH / 2;
 
-    try {
-      scene.draw(targetContext, {
-        stepIndex,
-        step: steps[stepIndex],
-        width: cssWidth,
-        height: cssHeight,
-        elapsedMs: state.elapsedMs,
-        deltaMs: state.deltaMs,
-        transitionProgress,
-        speed: state.speed,
-        videoMode: state.videoMode,
-        palette: APP_CONFIG.palette,
-        fit: APP_CONFIG.visualizationFit,
-      });
-    } finally {
-      targetContext.restore();
-    }
-  }
+          panelCard(
+            ctx,
+            box.x,
+            box.y,
+            box.w,
+            box.h,
+            radius,
+            colors,
+            opts.active,
+            s,
+            elapsed,
+          );
+          iconBadge(
+            ctx,
+            iconCx,
+            iconCy,
+            iconR,
+            el.icon,
+            colors,
+            opts.active,
+            s,
+            elapsed,
+            opts.phase || 0,
+          );
 
-  function drawFrame() {
-    if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+          setFont(ctx, "800", nameSize);
+          ctx.fillStyle = colors.text;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          for (let i = 0; i < nameLines.length; i += 1) {
+            ctx.fillText(nameLines[i], textX, cursor + nameLh / 2 + i * nameLh);
+          }
+          cursor += nameLines.length * nameLh + (descLines.length ? 3 * s : 0);
+          setFont(ctx, "500", descSize);
+          ctx.fillStyle = colors.muted;
+          for (let i = 0; i < descLines.length; i += 1) {
+            ctx.fillText(descLines[i], textX, cursor + descLh / 2 + i * descLh);
+          }
+        }
 
-    if (state.transition) {
-      const progress = Math.min(
-        1,
-        state.transition.elapsedMs / timing.transitionMs,
-      );
-      drawTo(previousCtx, state.transition.from, progress);
-      drawTo(currentCtx, state.transition.to, progress);
+        function renderCompare(env) {
+          const ctx = env.ctx;
+          const s = env.s;
+          const t = env.t;
+          const elapsed = env.elapsed;
+          const colors = env.colors;
+          const board = env.board;
+          const els = env.elements;
+          if (!els.length) return;
 
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
-      ctx.globalAlpha = 1 - progress;
-      ctx.drawImage(previousCanvas, 0, 0);
-      ctx.globalAlpha = progress;
-      ctx.drawImage(currentCanvas, 0, 0);
-      ctx.globalAlpha = 1;
-      return;
-    }
+          const gap = 54 * s;
+          const two = els.length >= 2;
+          const radius = clamp(12 * s, 8, 18);
+          let boxes = [];
+          let horizontal = false;
 
-    drawTo(ctx, state.currentStep, 1);
-  }
+          if (two && board.w >= 560 && board.h >= 250) {
+            horizontal = true;
+            const cw = (board.w - gap) / 2;
+            const ch = Math.min(board.h, 330 * s);
+            const top = board.y + (board.h - ch) / 2;
+            boxes = [
+              { x: board.x, y: top, w: cw, h: ch },
+              { x: board.x + cw + gap, y: top, w: cw, h: ch },
+            ];
+          } else if (two) {
+            const slot = (board.h - gap) / 2;
+            const ch = Math.min(slot, 250 * s);
+            const top = board.y + (board.h - (ch * 2 + gap)) / 2;
+            boxes = [
+              { x: board.x, y: top, w: board.w, h: ch },
+              { x: board.x, y: top + ch + gap, w: board.w, h: ch },
+            ];
+          } else {
+            const cw = Math.min(board.w, 430 * s);
+            const ch = Math.min(board.h, 260 * s);
+            boxes = [
+              {
+                x: board.x + (board.w - cw) / 2,
+                y: board.y + (board.h - ch) / 2,
+                w: cw,
+                h: ch,
+              },
+            ];
+          }
 
-  function updateIndicators(animateSubtitle) {
-    const stepNumber = state.currentStep + 1;
-    const label = "Шаг " + stepNumber + " / " + steps.length;
-    elements.modalStep.textContent = label;
+          for (let index = 0; index < boxes.length; index += 1) {
+            const el = els[index];
+            if (!el || !el.name) continue;
+            const highlighted = two && index === 1;
+            const e = easeOut((t - (80 + index * 150)) / 480);
+            if (e <= 0) continue;
+            ctx.save();
+            ctx.globalAlpha = e;
+            const dx = horizontal
+              ? (index === 0 ? -1 : 1) * 36 * s * (1 - e)
+              : 0;
+            const dy = horizontal ? 0 : 24 * s * (1 - e);
+            ctx.translate(dx, dy);
+            if (boxes[index].w >= 320) {
+              drawCenterCard(
+                ctx,
+                boxes[index],
+                radius,
+                el,
+                highlighted,
+                colors,
+                s,
+                elapsed,
+                index,
+              );
+            } else {
+              drawSideCard(ctx, boxes[index], radius, el, {
+                active: highlighted,
+                colors: colors,
+                s: s,
+                elapsed: elapsed,
+                phase: index * 1.3,
+                descLines: 2,
+              });
+            }
+            ctx.restore();
+          }
 
-    const subtitle = steps[state.currentStep].subtitle;
-    const targets = [elements.mobileSubtitle, elements.desktopSubtitle];
-    const revision = ++subtitleRevision;
+          if (!two) return;
+          const dividerE = easeOut((t - 360) / 430);
+          if (dividerE <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = dividerE;
+          let chipX;
+          let chipY;
+          if (horizontal) {
+            chipX = boxes[0].x + boxes[0].w + gap / 2;
+            chipY = (boxes[0].y + boxes[1].y + boxes[1].h) / 2;
+            dashedLine(
+              ctx,
+              chipX,
+              boxes[0].y + 12 * s,
+              chipX,
+              boxes[1].y + boxes[1].h - 12 * s,
+              colors,
+              s,
+              elapsed,
+            );
+          } else {
+            chipX = board.x + board.w / 2;
+            chipY = boxes[0].y + boxes[0].h + gap / 2;
+            dashedLine(
+              ctx,
+              board.x + 14 * s,
+              chipY,
+              board.x + board.w - 14 * s,
+              chipY,
+              colors,
+              s,
+              elapsed,
+            );
+          }
+          const chipR = 20 * s;
+          ctx.beginPath();
+          ctx.arc(chipX, chipY, chipR, 0, TAU);
+          ctx.fillStyle = colors.panel;
+          ctx.fill();
+          ctx.strokeStyle = colors.border;
+          ctx.lineWidth = 1.4 * s;
+          ctx.stroke();
+          ctx.strokeStyle = tint(colors.text, 0.88);
+          ctx.lineWidth = 2 * s;
+          ctx.beginPath();
+          ctx.moveTo(chipX - 9 * s, chipY - 6 * s);
+          ctx.lineTo(chipX + 9 * s, chipY - 6 * s);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(chipX - 9 * s, chipY + 6 * s);
+          ctx.lineTo(chipX + 9 * s, chipY + 6 * s);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(chipX - 10 * s, chipY + 10 * s);
+          ctx.lineTo(chipX + 10 * s, chipY - 10 * s);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-    for (const target of targets) {
-      if (animateSubtitle) target.classList.add("updating");
-      target.textContent = subtitle;
-    }
+        function drawFlowArrow(ctx, seg, isActive, colors, s, elapsed, e) {
+          const x2 = seg.x1 + (seg.x2 - seg.x1) * e;
+          const y2 = seg.y1 + (seg.y2 - seg.y1) * e;
+          const color = isActive
+            ? tint(colors.accent, 0.95)
+            : tint(colors.muted, 0.55);
+          ctx.save();
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = (isActive ? 2.6 : 2) * s;
+          ctx.setLineDash([6 * s, 7 * s]);
+          ctx.lineDashOffset = -elapsed / 45;
+          ctx.stroke();
+          ctx.restore();
+          const headAlpha = clamp((e - 0.8) / 0.2, 0, 1);
+          if (headAlpha > 0) {
+            const angle = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
+            ctx.save();
+            ctx.globalAlpha = headAlpha;
+            arrowHead(
+              ctx,
+              seg.x2,
+              seg.y2,
+              angle,
+              8.5 * s,
+              isActive ? tint(colors.accent, 0.95) : tint(colors.muted, 0.7),
+            );
+            ctx.restore();
+          }
+        }
 
-    if (animateSubtitle) {
-      requestAnimationFrame(() => {
-        if (revision !== subtitleRevision) return;
-        requestAnimationFrame(() => {
-          if (revision !== subtitleRevision) return;
-          for (const target of targets) target.classList.remove("updating");
-        });
-      });
-    } else {
-      for (const target of targets) target.classList.remove("updating");
-    }
+        function renderFlowWide(env, els) {
+          const ctx = env.ctx;
+          const s = env.s;
+          const t = env.t;
+          const elapsed = env.elapsed;
+          const colors = env.colors;
+          const board = env.board;
+          const radius = clamp(12 * s, 8, 18);
+          const gapX = 84 * s;
+          const gapY = 62 * s;
+          const chipW = Math.min((board.w - gapX) / 2, 430);
+          const chipH = Math.min((board.h - gapY) / 2, 104 * s);
+          const totalW = chipW * 2 + gapX;
+          const totalH = chipH * 2 + gapY;
+          const ox = board.x + (board.w - totalW) / 2;
+          const oy = board.y + (board.h - totalH) / 2;
+          const pos = [
+            { x: ox, y: oy },
+            { x: ox + chipW + gapX, y: oy },
+            { x: ox + chipW + gapX, y: oy + chipH + gapY },
+            { x: ox, y: oy + chipH + gapY },
+          ];
+          const active = Math.floor(elapsed / 1600) % els.length;
 
-    updateControls();
-  }
+          for (let index = 0; index < els.length; index += 1) {
+            const el = els[index];
+            if (!el || !el.name) continue;
+            const e = easeOut((t - (60 + index * 110)) / 440);
+            if (e <= 0) continue;
+            ctx.save();
+            ctx.globalAlpha = e;
+            ctx.translate(0, 16 * s * (1 - e));
+            drawSideCard(
+              ctx,
+              { x: pos[index].x, y: pos[index].y, w: chipW, h: chipH },
+              radius,
+              el,
+              {
+                active: index === active,
+                colors: colors,
+                s: s,
+                elapsed: elapsed,
+                phase: index * 1.3,
+                descLines: 2,
+              },
+            );
+            ctx.restore();
+          }
 
-  function updateControls() {
-    const isAuto = state.mode === "auto";
-    elements.autoMode.setAttribute("aria-pressed", String(isAuto));
-    elements.stepMode.setAttribute("aria-pressed", String(!isAuto));
-    elements.nextStep.disabled =
-      isAuto ||
-      Boolean(state.transition) ||
-      state.currentStep >= steps.length - 1;
+          const segs = [
+            {
+              x1: pos[0].x + chipW,
+              y1: pos[0].y + chipH / 2,
+              x2: pos[1].x,
+              y2: pos[1].y + chipH / 2,
+            },
+            {
+              x1: pos[1].x + chipW / 2,
+              y1: pos[1].y + chipH,
+              x2: pos[2].x + chipW / 2,
+              y2: pos[2].y,
+            },
+            {
+              x1: pos[2].x,
+              y1: pos[2].y + chipH / 2,
+              x2: pos[3].x + chipW,
+              y2: pos[3].y + chipH / 2,
+            },
+            {
+              x1: pos[3].x + chipW / 2,
+              y1: pos[3].y,
+              x2: pos[0].x + chipW / 2,
+              y2: pos[0].y + chipH,
+            },
+          ];
+          for (let index = 0; index < segs.length; index += 1) {
+            const e = easeOut((t - (170 + index * 110)) / 430);
+            if (e <= 0) continue;
+            const isActive = (index + 1) % els.length === active;
+            drawFlowArrow(ctx, segs[index], isActive, colors, s, elapsed, e);
+          }
 
-    elements.playButton.setAttribute(
-      "aria-label",
-      state.isPlaying ? "Пауза" : "Продолжить воспроизведение",
-    );
-    elements.playIcon.innerHTML = state.isPlaying
-      ? '<path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/>'
-      : '<path d="m7 4 13 8-13 8z" fill="currentColor"/>';
+          const pulseE = easeOut((t - 650) / 500);
+          if (pulseE > 0) {
+            const lengths = [];
+            let total = 0;
+            for (const element of segs) {
+              const len = Math.hypot(
+                element.x2 - element.x1,
+                element.y2 - element.y1,
+              );
+              lengths.push(len);
+              total += len;
+            }
+            let dist = ((elapsed / 6800) % 1) * total;
+            let point = null;
+            for (let i = 0; i < segs.length; i += 1) {
+              if (dist <= lengths[i]) {
+                const k = lengths[i] ? dist / lengths[i] : 0;
+                point = {
+                  x: segs[i].x1 + (segs[i].x2 - segs[i].x1) * k,
+                  y: segs[i].y1 + (segs[i].y2 - segs[i].y1) * k,
+                };
+                break;
+              }
+              dist -= lengths[i];
+            }
+            if (point) {
+              ctx.save();
+              ctx.globalAlpha = pulseE;
+              ctx.shadowColor = tint(colors.accent, 0.65);
+              ctx.shadowBlur = 14 * s;
+              ctx.beginPath();
+              ctx.arc(point.x, point.y, 4.5 * s, 0, TAU);
+              ctx.fillStyle = colors.accent;
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
 
-    elements.appRoot.classList.toggle("is-portrait", state.videoMode);
-    elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
-    elements.settingsButton.setAttribute(
-      "aria-expanded",
-      String(elements.backdrop.classList.contains("open")),
-    );
-    elements.portrait.checked = state.videoMode;
-    elements.speed.value = String(state.speed);
-  }
+        function renderFlowChain(env, els) {
+          const ctx = env.ctx;
+          const s = env.s;
+          const t = env.t;
+          const elapsed = env.elapsed;
+          const colors = env.colors;
+          const board = env.board;
+          const radius = clamp(11 * s, 7, 16);
+          const gap = 26 * s;
+          const chipH = Math.min(
+            64 * s,
+            (board.h - gap * (els.length - 1)) / els.length,
+          );
+          const totalH = chipH * els.length + gap * (els.length - 1);
+          const oy = board.y + (board.h - totalH) / 2;
+          const active = Math.floor(elapsed / 1600) % els.length;
+          const boxes = [];
+          for (let index = 0; index < els.length; index += 1) {
+            boxes.push({
+              x: board.x,
+              y: oy + index * (chipH + gap),
+              w: board.w,
+              h: chipH,
+            });
+          }
 
-  function startTransition(nextStep) {
-    if (state.transition || nextStep < 0 || nextStep >= steps.length) return;
+          for (let index = 0; index < els.length - 1; index += 1) {
+            const e = easeOut((t - (140 + index * 110)) / 430);
+            if (e <= 0) continue;
+            const seg = {
+              x1: board.x + board.w / 2,
+              y1: boxes[index].y + chipH + 3 * s,
+              x2: board.x + board.w / 2,
+              y2: boxes[index + 1].y - 3 * s,
+            };
+            drawFlowArrow(
+              ctx,
+              seg,
+              index + 1 === active,
+              colors,
+              s,
+              elapsed,
+              e,
+            );
+          }
 
-    state.transition = {
-      from: state.currentStep,
-      to: nextStep,
-      elapsedMs: 0,
-    };
-    state.waitElapsedMs = 0;
-    updateControls();
-  }
+          const loopE = easeOut(
+            (t - (140 + (els.length - 1) * 110 + 160)) / 460,
+          );
+          if (loopE > 0) {
+            const yLast = boxes[els.length - 1].y + chipH / 2;
+            const yFirst = boxes[0].y + chipH / 2;
+            const xRight = board.x + board.w;
+            const bend = clamp(env.w - xRight - 6 * s, 8, 26 * s);
+            ctx.save();
+            ctx.globalAlpha = 0.75 * loopE;
+            ctx.beginPath();
+            ctx.moveTo(xRight, yLast);
+            ctx.quadraticCurveTo(
+              xRight + bend,
+              (yFirst + yLast) / 2,
+              xRight,
+              yFirst,
+            );
+            ctx.strokeStyle = tint(colors.accent, 0.6);
+            ctx.lineWidth = 1.8 * s;
+            ctx.setLineDash([5 * s, 7 * s]);
+            ctx.lineDashOffset = elapsed / 60;
+            ctx.stroke();
+            ctx.restore();
+            if (loopE >= 0.9) {
+              arrowHead(
+                ctx,
+                xRight,
+                yFirst,
+                Math.PI,
+                8 * s,
+                tint(colors.accent, 0.85),
+              );
+            }
+          }
 
-  function setMode(mode) {
-    if (mode !== "auto" && mode !== "step") return;
-    if (state.mode === mode) return;
+          for (let index = 0; index < els.length; index += 1) {
+            const el = els[index];
+            if (!el || !el.name) continue;
+            const e = easeOut((t - (60 + index * 110)) / 440);
+            if (e <= 0) continue;
+            ctx.save();
+            ctx.globalAlpha = e;
+            ctx.translate(20 * s * (1 - e), 0);
+            drawSideCard(ctx, boxes[index], radius, el, {
+              active: index === active,
+              colors: colors,
+              s: s,
+              elapsed: elapsed,
+              phase: index * 1.3,
+              descLines: 1,
+            });
+            ctx.restore();
+          }
+        }
 
-    if (mode === "step") {
-      if (state.transition) {
-        state.currentStep = state.transition.to;
-        state.transition = null;
-      }
-      state.mode = "step";
-      state.isPlaying = false;
-      state.waitElapsedMs = 0;
-    } else {
-      state.mode = "auto";
-      state.isPlaying = true;
-      state.waitElapsedMs = 0;
-    }
+        function renderFlow(env) {
+          const els = env.elements;
+          if (!els.length) return;
+          const subset = els.slice(0, 4);
+          if (env.board.w >= 640 && env.board.h >= 300) {
+            renderFlowWide(env, subset);
+          } else {
+            renderFlowChain(env, subset);
+          }
+        }
 
-    updateIndicators(false);
-    drawFrame();
-  }
+        function renderMatrix(env) {
+          const ctx = env.ctx;
+          const s = env.s;
+          const t = env.t;
+          const elapsed = env.elapsed;
+          const colors = env.colors;
+          const board = env.board;
+          const els = env.elements.slice(0, 4);
+          if (!els.length) return;
 
-  function setPlaying(playing) {
-    state.isPlaying = Boolean(playing);
-    updateControls();
-  }
+          const radius = clamp(12 * s, 8, 18);
+          let gridTop = board.y;
+          const capText =
+            typeof env.step.caption === "string" ? env.step.caption : "";
 
-  function nextStep() {
-    if (
-      state.mode !== "step" ||
-      state.transition ||
-      state.currentStep >= steps.length - 1
-    )
-      return;
+          if (capText) {
+            const capSize = clamp(11.5 * s, 10.5, 14);
+            setFont(ctx, "600", capSize);
+            const textW = Math.min(
+              ctx.measureText(capText).width,
+              board.w - 24 * s,
+            );
+            const capH = capSize + 12 * s;
+            const capE = easeOut(t / 380);
+            if (capE > 0) {
+              ctx.save();
+              ctx.globalAlpha = capE;
+              const chipW = textW + 22 * s;
+              const chipX = board.x + (board.w - chipW) / 2;
+              const chipY = board.y + (1 - capE) * 8 * s;
+              roundRectPath(ctx, chipX, chipY, chipW, capH, capH / 2);
+              ctx.fillStyle = tint(colors.text, 0.06);
+              ctx.fill();
+              ctx.strokeStyle = colors.border;
+              ctx.lineWidth = 1.2 * s;
+              ctx.stroke();
+              ctx.fillStyle = colors.muted;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(
+                capText,
+                board.x + board.w / 2,
+                chipY + capH / 2,
+                textW,
+              );
+              ctx.restore();
+            }
+            gridTop = board.y + capH + 12 * s;
+          }
 
-    state.isPlaying = true;
-    startTransition(state.currentStep + 1);
-    updateControls();
-  }
+          const gridH = board.y + board.h - gridTop;
+          const rows = Math.ceil(els.length / 2);
+          const gap = 16 * s;
+          const tileW = Math.min((board.w - gap) / 2, 430);
+          const tileH = Math.min((gridH - gap * (rows - 1)) / rows, 180 * s);
+          const totalW = tileW * 2 + gap;
+          const totalH = tileH * rows + gap * (rows - 1);
+          const ox = board.x + (board.w - totalW) / 2;
+          const oy = gridTop + (gridH - totalH) / 2;
+          const active = Math.floor(elapsed / 1700) % els.length;
 
-  function setSpeed(value) {
-    const parsed = Number(value);
-    if (!timing.speeds.includes(parsed)) return;
-    state.speed = parsed;
-    updateControls();
-  }
+          for (let index = 0; index < els.length; index += 1) {
+            const el = els[index];
+            if (!el || !el.name) continue;
+            const e = easeOut((t - (110 + index * 95)) / 430);
+            if (e <= 0) continue;
+            const isActive = index === active;
+            const col = index % 2;
+            const row = Math.floor(index / 2);
+            const x = ox + col * (tileW + gap);
+            const y = oy + row * (tileH + gap);
+            ctx.save();
+            ctx.globalAlpha = e;
+            const scale = 0.9 + 0.1 * e;
+            ctx.translate(x + tileW / 2, y + tileH / 2);
+            ctx.scale(scale, scale);
+            ctx.translate(-(x + tileW / 2), -(y + tileH / 2));
 
-  function setVideoMode(enabled) {
-    state.videoMode = Boolean(enabled);
-    updateControls();
-    requestAnimationFrame(resizeCanvas);
-  }
+            const pad = 13 * s;
+            const iconR = clamp(19 * s, 13, 26);
+            const nameSize = clamp(13.5 * s, 12, 18);
+            const descSize = clamp(11.5 * s, 10, 14);
+            setFont(ctx, "800", nameSize);
+            const nameLines = wrapText(ctx, el.name, tileW * 0.86, 1);
+            const nameLh = nameSize * 1.15;
+            setFont(ctx, "500", descSize);
+            const descLines = el.desc
+              ? wrapText(ctx, el.desc, tileW - pad * 1.6, 2)
+              : [];
+            const descLh = descSize * 1.3;
+            const contentH =
+              iconR * 2 +
+              9 * s +
+              nameLines.length * nameLh +
+              (descLines.length ? 5 * s + descLines.length * descLh : 0);
+            const top = y + Math.max(pad, (tileH - contentH) / 2);
+            const cx = x + tileW / 2;
 
-  function reset() {
-    state.mode = timing.defaultMode;
-    state.isPlaying = true;
-    state.currentStep = 0;
-    state.elapsedMs = 0;
-    state.waitElapsedMs = 0;
-    state.transition = null;
+            panelCard(
+              ctx,
+              x,
+              y,
+              tileW,
+              tileH,
+              radius,
+              colors,
+              isActive,
+              s,
+              elapsed,
+            );
+            iconBadge(
+              ctx,
+              cx,
+              top + iconR,
+              iconR,
+              el.icon,
+              colors,
+              isActive,
+              s,
+              elapsed,
+              index * 1.3,
+            );
 
-    if (typeof scene.reset === "function") scene.reset();
-    updateIndicators(true);
-    drawFrame();
-  }
+            let cursor = top + iconR * 2 + 9 * s;
+            setFont(ctx, "800", nameSize);
+            ctx.fillStyle = colors.text;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            for (let i = 0; i < nameLines.length; i += 1) {
+              ctx.fillText(nameLines[i], cx, cursor + nameLh / 2 + i * nameLh);
+            }
+            cursor +=
+              nameLines.length * nameLh + (descLines.length ? 5 * s : 0);
+            setFont(ctx, "500", descSize);
+            ctx.fillStyle = colors.muted;
+            for (let i = 0; i < descLines.length; i += 1) {
+              ctx.fillText(descLines[i], cx, cursor + descLh / 2 + i * descLh);
+            }
+            ctx.restore();
+          }
+        }
 
-  function openSettings() {
-    returnFocusTo = document.activeElement;
-    elements.backdrop.classList.add("open");
-    elements.backdrop.setAttribute("aria-hidden", "false");
-    elements.settingsButton.setAttribute("aria-expanded", "true");
-    elements.appRoot.inert = true;
-    elements.dialog.focus();
-  }
+        window.AppScene = {
+          reset() {
+            for (const key in clocks) delete clocks[key];
+            for (const key in stamps) delete stamps[key];
+          },
 
-  function closeSettings() {
-    elements.backdrop.classList.remove("open");
-    elements.backdrop.setAttribute("aria-hidden", "true");
-    elements.settingsButton.setAttribute("aria-expanded", "false");
-    elements.appRoot.inert = false;
+          draw(ctx, frame) {
+            const width = frame.width;
+            const height = frame.height;
+            const step = frame.step;
+            if (!width || !height || !step) return;
 
-    if (returnFocusTo && typeof returnFocusTo.focus === "function") {
-      returnFocusTo.focus();
-    }
-  }
+            const elapsed =
+              typeof frame.elapsedMs === "number" ? frame.elapsedMs : 0;
+            const stepIndex =
+              typeof frame.stepIndex === "number" ? frame.stepIndex : 0;
+            const t = stepTime(stepIndex, elapsed);
+            const palette = frame.palette || {};
+            const colors = {
+              panel: palette.panel || "#1A1A20",
+              border: palette.border || "rgba(255, 255, 255, .12)",
+              accent: palette.accent || "#2EAC65",
+              accentDark: palette.accent_dark || "#1E7A47",
+              text: palette.text || "#FFFFFF",
+              muted: palette.muted_text || "#A0A0A0",
+              accentSoft: palette.accent_soft || "rgba(46, 172, 101, .15)",
+            };
+            const s = clamp(Math.min(width, height) / 520, 0.72, 1.3);
 
-  function toggleSettings() {
-    if (elements.backdrop.classList.contains("open")) closeSettings();
-    else openSettings();
-  }
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
 
-  function update(dt) {
-    if (!state.isPlaying) return;
+            const headAlpha = easeOut(t / 420);
+            const headSize = clamp(
+              Math.min(width * 0.058, height * 0.085),
+              15,
+              30,
+            );
+            setFont(ctx, "800", headSize);
+            const headLines = wrapText(
+              ctx,
+              step.heading || "",
+              width * 0.86,
+              2,
+            );
+            const headLh = headSize * 1.22;
+            const headTop = height * 0.042 + (1 - headAlpha) * 14 * s;
+            ctx.globalAlpha = headAlpha;
+            ctx.fillStyle = colors.text;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            for (let i = 0; i < headLines.length; i += 1) {
+              ctx.fillText(headLines[i], width / 2, headTop + i * headLh);
+            }
+            const headBottom = headTop + headLines.length * headLh;
+            const barW = 46 * s * headAlpha;
+            const barH = Math.max(3, 3.2 * s);
+            if (barW > 1) {
+              ctx.fillStyle = colors.accent;
+              roundRectPath(
+                ctx,
+                width / 2 - barW / 2,
+                headBottom + 7 * s,
+                barW,
+                barH,
+                barH / 2,
+              );
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
 
-    const scaledDelta = dt * state.speed;
-    state.elapsedMs += scaledDelta;
+            const boardTop =
+              headBottom + 7 * s + barH + Math.max(14 * s, height * 0.024);
+            const padX = width * 0.05;
+            const overlayBelow =
+              frame.videoMode === true || height / width >= 1.25;
+            const bottomInset = overlayBelow
+              ? height * 0.34
+              : Math.max(height * 0.06, 56 * s);
+            const boardW = Math.min(width - padX * 2, 1180);
+            const board = {
+              x: (width - boardW) / 2,
+              y: boardTop,
+              w: boardW,
+              h: Math.max(110, height - bottomInset - boardTop),
+            };
 
-    if (state.transition) {
-      state.transition.elapsedMs += scaledDelta;
+            const env = {
+              ctx: ctx,
+              w: width,
+              h: height,
+              s: s,
+              t: t,
+              elapsed: elapsed,
+              colors: colors,
+              step: step,
+              board: board,
+              elements: Array.isArray(step.elements) ? step.elements : [],
+            };
 
-      if (state.transition.elapsedMs >= timing.transitionMs) {
-        state.currentStep = state.transition.to;
-        state.transition = null;
-        state.waitElapsedMs = 0;
+            const mode =
+              step.mode === "flow"
+                ? "flow"
+                : step.mode === "matrix"
+                  ? "matrix"
+                  : "compare";
+            if (mode === "flow") renderFlow(env);
+            else if (mode === "matrix") renderMatrix(env);
+            else renderCompare(env);
 
-        if (state.mode === "step") state.isPlaying = false;
-        updateIndicators(true);
-      }
-      return;
-    }
+            ctx.restore();
+          },
+        };
+      })();
+      (() => {
+        "use strict";
 
-    if (state.mode === "auto") {
-      state.waitElapsedMs += scaledDelta;
+        const scene = window.AppScene;
+        const steps = APP_CONFIG.steps;
+        const timing = APP_CONFIG.timing;
 
-      if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
-        startTransition((state.currentStep + 1) % steps.length);
-      }
-    }
-  }
+        const get = (id) => document.getElementById(id);
+        const elements = {
+          appRoot: get("appRoot"),
+          stage: get("stage"),
+          visualFrame: get("visualFrame"),
+          canvas: get("sceneCanvas"),
+          mobileSubtitle: get("mobileSubtitle"),
+          desktopSubtitle: get("desktopSubtitle"),
+          modalStep: get("modalStepIndicator"),
+          playButton: get("playButton"),
+          playIcon: get("playIcon"),
+          settingsButton: get("settingsButton"),
+          backdrop: get("settingsBackdrop"),
+          dialog: get("settingsDialog"),
+          closeSettings: get("closeSettingsButton"),
+          autoMode: get("autoModeButton"),
+          stepMode: get("stepModeButton"),
+          nextStep: get("nextStepButton"),
+          speed: get("speedSelect"),
+          portrait: get("portraitToggle"),
+          reset: get("resetButton"),
+        };
 
-  function animationLoop(timestamp) {
-    const dt = lastTimestamp
-      ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
-      : 0;
-    lastTimestamp = timestamp;
-    state.deltaMs = dt;
+        function showFatalError(message) {
+          const panel = document.createElement("div");
+          panel.setAttribute("role", "alert");
+          panel.style.cssText =
+            "position:absolute;inset:16px;z-index:10;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:12px;background:var(--app-panel);color:var(--app-text);text-align:center;font:16px/1.5 system-ui";
+          panel.textContent = message;
+          elements.stage.appendChild(panel);
+          console.error("[app-generator]", message);
+        }
 
-    update(dt);
-    drawFrame();
-    animationFrameId = requestAnimationFrame(animationLoop);
-  }
-
-  function isInteractiveTarget(target) {
-    if (!(target instanceof Element)) return false;
-    return (
-      (target instanceof HTMLElement && target.isContentEditable) ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-      target.closest(
-        "button, a, [role='button'], [role='slider'], [role='switch']",
-      ) !== null
-    );
-  }
-
-  function handleKeyboard(event) {
-    if (event.isComposing) return;
-
-    const modalIsOpen = elements.backdrop.classList.contains("open");
-
-    if (event.key === "Escape") {
-      if (modalIsOpen) {
-        event.preventDefault();
-        closeSettings();
-      }
-      return;
-    }
-
-    if (modalIsOpen) {
-      if (event.key === "Tab") {
-        const focusable = Array.from(
-          elements.dialog.querySelectorAll(
-            'button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
-          ),
-        ).filter((element) => !element.hasAttribute("hidden"));
-        const first = focusable[0];
-        const last = focusable.at(-1);
+        if (!scene || typeof scene.draw !== "function") {
+          showFatalError(
+            "Сцена не подключена. Проверьте файл scene.js и функцию AppScene.draw().",
+          );
+          return;
+        }
 
         if (
-          first &&
-          last &&
-          event.shiftKey &&
-          (document.activeElement === first ||
-            document.activeElement === elements.dialog)
+          !Array.isArray(steps) ||
+          steps.length < timing.minSteps ||
+          steps.length > timing.maxSteps
         ) {
-          event.preventDefault();
-          last.focus();
-        } else if (
-          first &&
-          last &&
-          !event.shiftKey &&
-          document.activeElement === last
-        ) {
-          event.preventDefault();
-          first.focus();
+          showFatalError(
+            "Некорректная конфигурация шагов. Проверьте файл scene.json.",
+          );
+          return;
         }
-      }
-      return;
-    }
 
-    if (isInteractiveTarget(event.target)) return;
+        const ctx = elements.canvas.getContext("2d");
+        const previousCanvas = document.createElement("canvas");
+        const currentCanvas = document.createElement("canvas");
+        const previousCtx = previousCanvas.getContext("2d");
+        const currentCtx = currentCanvas.getContext("2d");
 
-    if (
-      !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")
-        .matches
-    ) {
-      return;
-    }
+        if (!ctx || !previousCtx || !currentCtx) {
+          showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+          return;
+        }
 
-    if (event.code === "Space") {
-      event.preventDefault();
-      state.controlsHidden = !state.controlsHidden;
-      updateControls();
-      return;
-    }
+        const state = {
+          mode: timing.defaultMode,
+          isPlaying: false,
+          currentStep: 0,
+          speed: timing.defaultSpeed,
+          videoMode: timing.defaultVideoMode,
+          controlsHidden: false,
+          elapsedMs: 0,
+          waitElapsedMs: 0,
+          deltaMs: 0,
+          transition: null,
+        };
 
-    if (event.key === "ArrowRight") {
-      if (
-        state.mode === "step" &&
-        !state.transition &&
-        state.currentStep < steps.length - 1
-      ) {
-        event.preventDefault();
-        nextStep();
-      }
-      return;
-    }
+        let cssWidth = 0;
+        let cssHeight = 0;
+        let pixelRatio = 1;
+        let lastTimestamp = 0;
+        let animationFrameId = 0;
+        let returnFocusTo = null;
+        let subtitleRevision = 0;
+        let sceneInitialized = false;
 
-    const key = event.key.toLowerCase();
-    if (key === "r") reset();
-    else if (key === "s") setMode(state.mode === "auto" ? "step" : "auto");
-    else if (key === "v") setVideoMode(!state.videoMode);
-  }
+        function setCanvasSize(canvas) {
+          canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+          canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+        }
 
-  function populateSpeedOptions() {
-    for (const value of timing.speeds) {
-      const option = document.createElement("option");
-      option.value = String(value);
-      option.textContent = value + "×";
-      elements.speed.appendChild(option);
-    }
-  }
+        function resizeCanvas() {
+          const rect = elements.visualFrame.getBoundingClientRect();
+          cssWidth = rect.width;
+          cssHeight = rect.height;
+          pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
-  elements.playButton.addEventListener("click", () => {
-    setPlaying(!state.isPlaying);
-  });
-  elements.settingsButton.addEventListener("click", toggleSettings);
-  elements.closeSettings.addEventListener("click", closeSettings);
-  elements.backdrop.addEventListener("click", (event) => {
-    if (event.target === elements.backdrop) closeSettings();
-  });
-  elements.autoMode.addEventListener("click", () => setMode("auto"));
-  elements.stepMode.addEventListener("click", () => setMode("step"));
-  elements.nextStep.addEventListener("click", nextStep);
-  elements.speed.addEventListener("change", (event) =>
-    setSpeed(event.target.value),
-  );
-  elements.portrait.addEventListener("change", (event) =>
-    setVideoMode(event.target.checked),
-  );
-  elements.reset.addEventListener("click", reset);
-  window.addEventListener("keydown", handleKeyboard);
-  window.addEventListener("resize", resizeCanvas);
-  document.addEventListener("visibilitychange", () => {
-    lastTimestamp = 0;
-  });
+          if (cssWidth <= 0 || cssHeight <= 0) return;
 
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(resizeCanvas);
-    observer.observe(elements.visualFrame);
-  }
+          setCanvasSize(elements.canvas);
+          setCanvasSize(previousCanvas);
+          setCanvasSize(currentCanvas);
 
-  populateSpeedOptions();
-  updateIndicators(false);
-  resizeCanvas();
+          if (!sceneInitialized) return;
 
-  try {
-    if (typeof scene.init === "function") {
-      scene.init({
-        width: cssWidth,
-        height: cssHeight,
-        steps,
-        setMode,
-        setPlaying,
-        setSpeed,
-        setVideoMode,
-        nextStep,
-        reset,
-      });
-    }
-    sceneInitialized = true;
-    resizeCanvas();
-  } catch (error) {
-    console.error("[app-generator] Scene initialization failed:", error);
-    showFatalError(
-      "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
-    );
-    return;
-  }
+          if (typeof scene.resize === "function") {
+            scene.resize({ width: cssWidth, height: cssHeight, pixelRatio });
+          }
 
-  animationFrameId = requestAnimationFrame(animationLoop);
-  window.setTimeout(() => {
-    if (!state.isPlaying && state.mode === timing.defaultMode) setPlaying(true);
-  }, timing.autoStartDelayMs);
+          drawFrame();
+        }
 
-  window.addEventListener(
-    "pagehide",
-    () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-    },
-    { once: true },
-  );
-})();
+        function drawTo(targetContext, stepIndex, transitionProgress) {
+          targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          targetContext.clearRect(0, 0, cssWidth, cssHeight);
+          targetContext.save();
+
+          try {
+            scene.draw(targetContext, {
+              stepIndex,
+              step: steps[stepIndex],
+              width: cssWidth,
+              height: cssHeight,
+              elapsedMs: state.elapsedMs,
+              deltaMs: state.deltaMs,
+              transitionProgress,
+              speed: state.speed,
+              videoMode: state.videoMode,
+              palette: APP_CONFIG.palette,
+              fit: APP_CONFIG.visualizationFit,
+            });
+          } finally {
+            targetContext.restore();
+          }
+        }
+
+        function drawFrame() {
+          if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+          if (state.transition) {
+            const progress = Math.min(
+              1,
+              state.transition.elapsedMs / timing.transitionMs,
+            );
+            drawTo(previousCtx, state.transition.from, progress);
+            drawTo(currentCtx, state.transition.to, progress);
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+            ctx.globalAlpha = 1 - progress;
+            ctx.drawImage(previousCanvas, 0, 0);
+            ctx.globalAlpha = progress;
+            ctx.drawImage(currentCanvas, 0, 0);
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          drawTo(ctx, state.currentStep, 1);
+        }
+
+        function updateIndicators(animateSubtitle) {
+          const stepNumber = state.currentStep + 1;
+          const label = "Шаг " + stepNumber + " / " + steps.length;
+          elements.modalStep.textContent = label;
+
+          const subtitle = steps[state.currentStep].subtitle;
+          const targets = [elements.mobileSubtitle, elements.desktopSubtitle];
+          const revision = ++subtitleRevision;
+
+          for (const target of targets) {
+            if (animateSubtitle) target.classList.add("updating");
+            target.textContent = subtitle;
+          }
+
+          if (animateSubtitle) {
+            requestAnimationFrame(() => {
+              if (revision !== subtitleRevision) return;
+              requestAnimationFrame(() => {
+                if (revision !== subtitleRevision) return;
+                for (const target of targets)
+                  target.classList.remove("updating");
+              });
+            });
+          } else {
+            for (const target of targets) target.classList.remove("updating");
+          }
+
+          updateControls();
+        }
+
+        function updateControls() {
+          const isAuto = state.mode === "auto";
+          elements.autoMode.setAttribute("aria-pressed", String(isAuto));
+          elements.stepMode.setAttribute("aria-pressed", String(!isAuto));
+          elements.nextStep.disabled =
+            isAuto ||
+            Boolean(state.transition) ||
+            state.currentStep >= steps.length - 1;
+
+          elements.playButton.setAttribute(
+            "aria-label",
+            state.isPlaying ? "Пауза" : "Продолжить воспроизведение",
+          );
+          elements.playIcon.innerHTML = state.isPlaying
+            ? '<path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/>'
+            : '<path d="m7 4 13 8-13 8z" fill="currentColor"/>';
+
+          elements.appRoot.classList.toggle("is-portrait", state.videoMode);
+          elements.appRoot.classList.toggle(
+            "controls-hidden",
+            state.controlsHidden,
+          );
+          elements.settingsButton.setAttribute(
+            "aria-expanded",
+            String(elements.backdrop.classList.contains("open")),
+          );
+          elements.portrait.checked = state.videoMode;
+          elements.speed.value = String(state.speed);
+        }
+
+        function startTransition(nextStep) {
+          if (state.transition || nextStep < 0 || nextStep >= steps.length)
+            return;
+
+          state.transition = {
+            from: state.currentStep,
+            to: nextStep,
+            elapsedMs: 0,
+          };
+          state.waitElapsedMs = 0;
+          updateControls();
+        }
+
+        function setMode(mode) {
+          if (mode !== "auto" && mode !== "step") return;
+          if (state.mode === mode) return;
+
+          if (mode === "step") {
+            if (state.transition) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+            }
+            state.mode = "step";
+            state.isPlaying = false;
+            state.waitElapsedMs = 0;
+          } else {
+            state.mode = "auto";
+            state.isPlaying = true;
+            state.waitElapsedMs = 0;
+          }
+
+          updateIndicators(false);
+          drawFrame();
+        }
+
+        function setPlaying(playing) {
+          state.isPlaying = Boolean(playing);
+          updateControls();
+        }
+
+        function nextStep() {
+          if (
+            state.mode !== "step" ||
+            state.transition ||
+            state.currentStep >= steps.length - 1
+          )
+            return;
+
+          state.isPlaying = true;
+          startTransition(state.currentStep + 1);
+          updateControls();
+        }
+
+        function setSpeed(value) {
+          const parsed = Number(value);
+          if (!timing.speeds.includes(parsed)) return;
+          state.speed = parsed;
+          updateControls();
+        }
+
+        function setVideoMode(enabled) {
+          state.videoMode = Boolean(enabled);
+          updateControls();
+          requestAnimationFrame(resizeCanvas);
+        }
+
+        function reset() {
+          state.mode = timing.defaultMode;
+          state.isPlaying = true;
+          state.currentStep = 0;
+          state.elapsedMs = 0;
+          state.waitElapsedMs = 0;
+          state.transition = null;
+
+          if (typeof scene.reset === "function") scene.reset();
+          updateIndicators(true);
+          drawFrame();
+        }
+
+        function openSettings() {
+          returnFocusTo = document.activeElement;
+          elements.backdrop.classList.add("open");
+          elements.backdrop.setAttribute("aria-hidden", "false");
+          elements.settingsButton.setAttribute("aria-expanded", "true");
+          elements.appRoot.inert = true;
+          elements.dialog.focus();
+        }
+
+        function closeSettings() {
+          elements.backdrop.classList.remove("open");
+          elements.backdrop.setAttribute("aria-hidden", "true");
+          elements.settingsButton.setAttribute("aria-expanded", "false");
+          elements.appRoot.inert = false;
+
+          if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+            returnFocusTo.focus();
+          }
+        }
+
+        function toggleSettings() {
+          if (elements.backdrop.classList.contains("open")) closeSettings();
+          else openSettings();
+        }
+
+        function update(dt) {
+          if (!state.isPlaying) return;
+
+          const scaledDelta = dt * state.speed;
+          state.elapsedMs += scaledDelta;
+
+          if (state.transition) {
+            state.transition.elapsedMs += scaledDelta;
+
+            if (state.transition.elapsedMs >= timing.transitionMs) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+              state.waitElapsedMs = 0;
+
+              if (state.mode === "step") state.isPlaying = false;
+              updateIndicators(true);
+            }
+            return;
+          }
+
+          if (state.mode === "auto") {
+            state.waitElapsedMs += scaledDelta;
+
+            if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+              startTransition((state.currentStep + 1) % steps.length);
+            }
+          }
+        }
+
+        function animationLoop(timestamp) {
+          const dt = lastTimestamp
+            ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+            : 0;
+          lastTimestamp = timestamp;
+          state.deltaMs = dt;
+
+          update(dt);
+          drawFrame();
+          animationFrameId = requestAnimationFrame(animationLoop);
+        }
+
+        function isInteractiveTarget(target) {
+          if (!(target instanceof Element)) return false;
+          return (
+            (target instanceof HTMLElement && target.isContentEditable) ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+            target.closest(
+              "button, a, [role='button'], [role='slider'], [role='switch']",
+            ) !== null
+          );
+        }
+
+        function handleKeyboard(event) {
+          if (event.isComposing) return;
+
+          const modalIsOpen = elements.backdrop.classList.contains("open");
+
+          if (event.key === "Escape") {
+            if (modalIsOpen) {
+              event.preventDefault();
+              closeSettings();
+            }
+            return;
+          }
+
+          if (modalIsOpen) {
+            if (event.key === "Tab") {
+              const focusable = Array.from(
+                elements.dialog.querySelectorAll(
+                  'button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+                ),
+              ).filter((element) => !element.hasAttribute("hidden"));
+              const first = focusable[0];
+              const last = focusable.at(-1);
+
+              if (
+                first &&
+                last &&
+                event.shiftKey &&
+                (document.activeElement === first ||
+                  document.activeElement === elements.dialog)
+              ) {
+                event.preventDefault();
+                last.focus();
+              } else if (
+                first &&
+                last &&
+                !event.shiftKey &&
+                document.activeElement === last
+              ) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+            return;
+          }
+
+          if (isInteractiveTarget(event.target)) return;
+
+          if (
+            !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")
+              .matches
+          ) {
+            return;
+          }
+
+          if (event.code === "Space") {
+            event.preventDefault();
+            state.controlsHidden = !state.controlsHidden;
+            updateControls();
+            return;
+          }
+
+          if (event.key === "ArrowRight") {
+            if (
+              state.mode === "step" &&
+              !state.transition &&
+              state.currentStep < steps.length - 1
+            ) {
+              event.preventDefault();
+              nextStep();
+            }
+            return;
+          }
+
+          const key = event.key.toLowerCase();
+          if (key === "r") reset();
+          else if (key === "s")
+            setMode(state.mode === "auto" ? "step" : "auto");
+          else if (key === "v") setVideoMode(!state.videoMode);
+        }
+
+        function populateSpeedOptions() {
+          for (const value of timing.speeds) {
+            const option = document.createElement("option");
+            option.value = String(value);
+            option.textContent = value + "×";
+            elements.speed.appendChild(option);
+          }
+        }
+
+        elements.playButton.addEventListener("click", () => {
+          setPlaying(!state.isPlaying);
+        });
+        elements.settingsButton.addEventListener("click", toggleSettings);
+        elements.closeSettings.addEventListener("click", closeSettings);
+        elements.backdrop.addEventListener("click", (event) => {
+          if (event.target === elements.backdrop) closeSettings();
+        });
+        elements.autoMode.addEventListener("click", () => setMode("auto"));
+        elements.stepMode.addEventListener("click", () => setMode("step"));
+        elements.nextStep.addEventListener("click", nextStep);
+        elements.speed.addEventListener("change", (event) =>
+          setSpeed(event.target.value),
+        );
+        elements.portrait.addEventListener("change", (event) =>
+          setVideoMode(event.target.checked),
+        );
+        elements.reset.addEventListener("click", reset);
+        window.addEventListener("keydown", handleKeyboard);
+        window.addEventListener("resize", resizeCanvas);
+        document.addEventListener("visibilitychange", () => {
+          lastTimestamp = 0;
+        });
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(resizeCanvas);
+          observer.observe(elements.visualFrame);
+        }
+
+        populateSpeedOptions();
+        updateIndicators(false);
+        resizeCanvas();
+
+        try {
+          if (typeof scene.init === "function") {
+            scene.init({
+              width: cssWidth,
+              height: cssHeight,
+              steps,
+              setMode,
+              setPlaying,
+              setSpeed,
+              setVideoMode,
+              nextStep,
+              reset,
+            });
+          }
+          sceneInitialized = true;
+          resizeCanvas();
+        } catch (error) {
+          console.error("[app-generator] Scene initialization failed:", error);
+          showFatalError(
+            "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
+          );
+          return;
+        }
+
+        animationFrameId = requestAnimationFrame(animationLoop);
+        window.setTimeout(() => {
+          if (!state.isPlaying && state.mode === timing.defaultMode)
+            setPlaying(true);
+        }, timing.autoStartDelayMs);
+
+        window.addEventListener(
+          "pagehide",
+          () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+          },
+          { once: true },
+        );
+      })();
     </script>
   </body>
 </html>

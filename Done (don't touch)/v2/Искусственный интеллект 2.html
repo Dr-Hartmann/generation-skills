@@ -1,0 +1,4057 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0F0F13" />
+    <meta
+      name="description"
+      content="Генеративный ИИ автоматизирует отдельные задачи и меняет содержание профессий. Цель, проверка и ответственность остаются за человеком — в работе и в учёбе."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Искусственный интеллект: помощник или конкурент человеку?</title>
+    <style>
+      :root {
+        --app-bg: #0f0f13;
+        --app-panel: #1a1a20;
+        --app-accent: #2eac65;
+        --app-accent-dark: #1e7a47;
+        --app-text: #ffffff;
+        --app-muted: #a0a0a0;
+        --app-subtitle-bg: #00000080;
+        --app-modal-scrim: rgba(0, 0, 0, 0.62);
+        --app-border: rgba(255, 255, 255, 0.12);
+        --app-control-bg: rgba(255, 255, 255, 0.07);
+        --app-danger: #e5484d;
+        --app-accent-soft: rgba(46, 172, 101, 0.15);
+        --app-accent-glow: rgba(46, 172, 101, 0.055);
+        --app-control-hover: rgba(255, 255, 255, 0.13);
+        --app-dialog-shadow: rgba(0, 0, 0, 0.4);
+        --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+        --font-family:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --subtitle-size: clamp(16px, 4.5vw, 22px);
+        --heading-weight: 800;
+        --body-weight: 400;
+        --subtitle-controls-gap: 24px;
+        --portrait-aspect-ratio: 9 / 16;
+        --right-reserved: 80px;
+        --left-padding: 16px;
+        --header-top-padding: 16px;
+        --bottom-reserved: 25vh;
+        --sidebar-width: clamp(320px, 30vw, 380px);
+        --touch-target: 48px;
+        --modal-max-height: 90dvh;
+        --subtitle-blur: 8px;
+        --settings-scale: 0.95;
+        --subtitle-duration: 300ms;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--app-bg);
+      }
+
+      body {
+        color: var(--app-text);
+        font-family: var(--font-family);
+        font-weight: var(--body-weight);
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--app-text);
+        outline-offset: 3px;
+      }
+
+      .app-root {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: calc(var(--header-top-padding) + env(safe-area-inset-top, 0px))
+          calc(var(--right-reserved) + env(safe-area-inset-right, 0px))
+          calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px))
+          calc(var(--left-padding) + env(safe-area-inset-left, 0px));
+        background: var(--app-bg);
+      }
+
+      .app-header {
+        min-width: 0;
+      }
+
+      .app-header h1 {
+        max-width: 100%;
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: clamp(18px, 2.2vw, 28px);
+        font-weight: var(--heading-weight);
+        line-height: 1.2;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        place-items: stretch;
+      }
+
+      .visual-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            ellipse at 50% 45%,
+            var(--app-accent-glow),
+            transparent 65%
+          ),
+          var(--app-bg);
+      }
+
+      #sceneCanvas {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .scene-host {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+      }
+
+      .details-button {
+        position: absolute;
+        z-index: 4;
+        top: 12px;
+        right: 12px;
+        min-height: var(--touch-target);
+        padding: 0 14px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-control-bg);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .details-button[hidden],
+      .additional-text[hidden],
+      .details-backdrop[hidden] {
+        display: none !important;
+      }
+
+      .subtitle {
+        z-index: 2;
+        max-width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-subtitle-bg);
+        -webkit-backdrop-filter: blur(var(--subtitle-blur));
+        backdrop-filter: blur(var(--subtitle-blur));
+        font-size: var(--subtitle-size);
+        font-weight: 700;
+        line-height: 1.35;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity var(--subtitle-duration) ease,
+          transform var(--subtitle-duration) ease;
+      }
+
+      .subtitle.updating {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      .subtitle-mobile {
+        position: absolute;
+        right: 12px;
+        bottom: calc(var(--touch-target) + 12px + var(--subtitle-controls-gap));
+        left: 12px;
+        display: block;
+      }
+
+      .subtitle-desktop {
+        display: none;
+      }
+
+      .control-bar {
+        position: absolute;
+        z-index: 3;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        transition:
+          opacity 0.2s ease,
+          visibility 0.2s ease;
+      }
+
+      .app-root.controls-hidden .control-bar {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .icon-button {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 12px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--app-control-bg);
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease;
+      }
+
+      .icon-button:hover {
+        background: var(--app-control-hover);
+      }
+
+      .icon-button svg,
+      .dialog-close svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .details-panel {
+        display: none;
+      }
+
+      .step-indicator {
+        color: var(--app-muted);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: max(16px, env(safe-area-inset-top, 0px)) 16px
+          max(16px, env(safe-area-inset-bottom, 0px))
+          max(16px, env(safe-area-inset-left, 0px));
+        background: var(--app-modal-scrim);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      /* The runtime toggles the backdrop class instead of the dialog[open]
+   attribute, so the UA "dialog:not([open]) { display: none }" rule must be
+   overridden while the settings dialog is shown. */
+      .modal-backdrop.open .settings-dialog {
+        display: block;
+      }
+
+      .additional-text {
+        color: var(--app-muted);
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .additional-text-desktop {
+        padding: 14px 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--app-panel);
+      }
+
+      .details-backdrop {
+        position: fixed;
+        z-index: 30;
+        inset: 0;
+        right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--app-modal-scrim);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+
+      .details-dialog {
+        width: min(100%, 520px);
+        max-height: min(80dvh, 680px);
+        overflow: auto;
+        padding: 20px;
+        border: 1px solid var(--app-border);
+        border-radius: 20px;
+        background: var(--app-panel);
+        box-shadow: 0 20px 80px var(--app-dialog-shadow);
+        outline: none;
+      }
+
+      .details-dialog .dialog-header {
+        margin-bottom: 16px;
+      }
+
+      .details-text {
+        margin: 0;
+        color: var(--app-text);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .settings-dialog {
+        width: min(100%, 380px);
+        max-height: 90vh;
+        max-height: var(--modal-max-height);
+        overflow: auto;
+        padding: 20px;
+        border: 1px solid var(--app-border);
+        border-radius: 20px;
+        background: var(--app-panel);
+        box-shadow: 0 20px 80px var(--app-dialog-shadow);
+        animation: settings-enter 0.22s ease both;
+        outline: none;
+      }
+
+      @keyframes settings-enter {
+        from {
+          opacity: 0;
+          transform: scale(var(--settings-scale));
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .dialog-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .dialog-close {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 14px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        background: var(--app-control-bg);
+      }
+
+      .segmented-control {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 16px 0 10px;
+      }
+
+      .segmented-control button,
+      .dialog-action {
+        min-height: var(--touch-target);
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-control-bg);
+        font-weight: 800;
+      }
+
+      .segmented-control button[aria-pressed="true"] {
+        border-color: transparent;
+        background: linear-gradient(
+          135deg,
+          var(--app-accent),
+          var(--app-accent-dark)
+        );
+      }
+
+      .dialog-action {
+        width: 100%;
+        margin-bottom: 14px;
+        background: var(--app-accent-soft);
+      }
+
+      .dialog-action:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--touch-target);
+        margin: 8px 0;
+        color: var(--app-muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .setting-row select {
+        min-width: 100px;
+        min-height: var(--touch-target);
+        padding: 0 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        color: var(--app-text);
+        background: var(--app-panel);
+      }
+
+      .setting-row input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--app-accent);
+      }
+
+      .secondary-action {
+        margin-top: 12px;
+        background: var(--app-control-bg);
+      }
+
+      .keyboard-help {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--app-muted);
+        font-size: 12px;
+      }
+
+      .keyboard-help span {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      kbd {
+        min-width: 42px;
+        padding: 3px 6px;
+        border: 1px solid var(--app-border);
+        border-radius: 6px;
+        color: var(--app-text);
+        background: var(--app-keyboard-bg);
+        font: inherit;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      @media (min-width: 768px) {
+        .app-root {
+          padding: 20px;
+        }
+
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+          gap: 20px;
+        }
+
+        .details-panel {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 20px;
+          padding: 16px 4px;
+        }
+
+        .additional-text-desktop {
+          display: block;
+        }
+
+        .details-button {
+          display: none;
+        }
+
+        .subtitle-mobile {
+          display: none;
+        }
+
+        .subtitle-desktop {
+          display: block;
+        }
+
+        .modal-backdrop,
+        .details-backdrop {
+          right: 0;
+          bottom: 0;
+          padding: 20px;
+        }
+      }
+
+      .app-root.is-portrait .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .app-root.is-portrait .stage {
+        place-items: center;
+      }
+
+      .app-root.is-portrait .visual-frame {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: var(--portrait-aspect-ratio);
+      }
+
+      .app-root.is-portrait .details-panel {
+        display: none;
+      }
+
+      .app-root.is-portrait .subtitle-mobile {
+        display: block;
+      }
+
+      @media (max-width: 768px) {
+        .app-root.is-portrait .visual-frame {
+          max-height: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-root" id="appRoot">
+      <header class="app-header">
+        <h1 id="appTitle">
+          Искусственный интеллект: помощник или конкурент человеку?
+        </h1>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" id="stage" aria-label="Область визуализации">
+          <div class="visual-frame" id="visualFrame">
+            <canvas
+              id="sceneCanvas"
+              aria-label="Анимированная визуализация"
+            ></canvas>
+            <div class="scene-host" id="sceneHost" aria-live="off"></div>
+            <button
+              class="details-button"
+              id="mobileDetailsButton"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="detailsDialog"
+              hidden
+            >
+              Подробнее
+            </button>
+
+            <div
+              class="subtitle subtitle-mobile"
+              id="mobileSubtitle"
+              aria-live="polite"
+            ></div>
+
+            <div class="control-bar" id="controlBar">
+              <button
+                class="icon-button"
+                id="playButton"
+                type="button"
+                aria-label="Пауза"
+              >
+                <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor" />
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                id="settingsButton"
+                type="button"
+                aria-label="Открыть настройки"
+                aria-haspopup="dialog"
+                aria-controls="settingsDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9 4.9v-2.2l-2.1-.5a7.2 7.2 0 0 0-.7-1.7l1.1-1.8-1.6-1.6-1.8 1.1a7.2 7.2 0 0 0-1.7-.7L13.7 3h-2.2L11 5.1a7.2 7.2 0 0 0-1.7.7L7.5 4.7 5.9 6.3 7 8.1a7.2 7.2 0 0 0-.7 1.7l-2.1.5v2.2l2.1.5a7.2 7.2 0 0 0 .7 1.7l-1.1 1.8 1.6 1.6 1.8-1.1a7.2 7.2 0 0 0 1.7.7l.5 2.1h2.2l.5-2.1a7.2 7.2 0 0 0 1.7-.7l1.8 1.1 1.6-1.6-1.1-1.8a7.2 7.2 0 0 0 .7-1.7l2.1-.5Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="details-panel" id="detailsPanel">
+          <div
+            class="subtitle subtitle-desktop"
+            id="desktopSubtitle"
+            aria-live="polite"
+          ></div>
+          <section
+            class="additional-text additional-text-desktop"
+            id="desktopAdditionalText"
+            aria-live="polite"
+            hidden
+          ></section>
+        </aside>
+      </main>
+    </div>
+
+    <div
+      class="details-backdrop"
+      id="detailsBackdrop"
+      aria-hidden="true"
+      hidden
+    >
+      <dialog
+        class="details-dialog"
+        id="detailsDialog"
+        aria-modal="true"
+        aria-labelledby="detailsTitle"
+        tabindex="-1"
+      >
+        <header class="dialog-header">
+          <h2 id="detailsTitle">Подробнее</h2>
+          <button
+            class="dialog-close"
+            id="closeDetailsButton"
+            type="button"
+            aria-label="Закрыть пояснение"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <p class="details-text" id="detailsText"></p>
+      </dialog>
+    </div>
+
+    <div class="modal-backdrop" id="settingsBackdrop" aria-hidden="true">
+      <dialog
+        class="settings-dialog"
+        id="settingsDialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+        tabindex="-1"
+      >
+        <header class="dialog-header">
+          <h2 id="settingsTitle">Настройки</h2>
+          <button
+            class="dialog-close"
+            id="closeSettingsButton"
+            type="button"
+            aria-label="Закрыть настройки"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <div class="step-indicator" id="modalStepIndicator">Шаг 1 / 6</div>
+
+        <fieldset class="segmented-control">
+          <legend>Режим воспроизведения</legend>
+          <button id="autoModeButton" type="button" aria-pressed="true">
+            AUTO
+          </button>
+          <button id="stepModeButton" type="button" aria-pressed="false">
+            STEP
+          </button>
+        </fieldset>
+
+        <button
+          class="dialog-action"
+          id="nextStepButton"
+          type="button"
+          disabled
+        >
+          Следующий шаг →
+        </button>
+
+        <div class="setting-row">
+          <label for="speedSelect">Скорость</label>
+          <select
+            id="speedSelect"
+            aria-label="Скорость воспроизведения"
+          ></select>
+        </div>
+
+        <div class="setting-row">
+          <label for="portraitToggle">Вертикальная рамка 9:16</label>
+          <input id="portraitToggle" type="checkbox" />
+        </div>
+
+        <button
+          class="dialog-action secondary-action"
+          id="resetButton"
+          type="button"
+        >
+          Сбросить
+        </button>
+
+        <div class="keyboard-help" aria-label="Горячие клавиши">
+          <span><kbd>Space</kbd> Показать или скрыть контролы</span>
+          <span><kbd>→</kbd> Следующий шаг в STEP</span>
+          <span><kbd>R</kbd> Сброс</span>
+          <span><kbd>S</kbd> AUTO / STEP</span>
+          <span><kbd>V</kbd> Рамка 9:16</span>
+          <span><kbd>Esc</kbd> Закрыть настройки</span>
+        </div>
+      </dialog>
+    </div>
+
+    <script>
+      const APP_CONFIG = {
+        steps: [
+          {
+            heading: "ИИ как инструмент",
+            additional_text:
+              "Генеративные системы находят закономерности в данных и создают текст, изображения, код и другие результаты. Это не человеческое понимание и не самостоятельная ответственность.",
+            subtitle:
+              "ИИ генерирует ответы по закономерностям данных, а не человескому опыту.",
+            items: [
+              { label: "Данные", note: "Примеры и контекст" },
+              { label: "Модель", note: "Обработка закономерностей" },
+              { label: "Результат", note: "Текст, изображение или код" },
+            ],
+            disclaimers: ["Не понимание", "Не ответственность"],
+          },
+          {
+            heading: "Задачи, а не профессии",
+            additional_text:
+              "Автоматизация затрагивает отдельные операции: поиск, черновик, сортировку и перевод. Профессия обычно состоит из набора задач, поэтому меняется содержание работы.",
+            subtitle: "Чаще меняется набор задач внутри профессии.",
+            containerLabel: "Профессия",
+            routineLabel: "Рутина",
+            expertiseLabel: "Экспертиза",
+            routine: ["Поиск", "Черновик", "Сортировка", "Перевод"],
+            expertise: ["Контекст", "Решения"],
+          },
+          {
+            heading: "Человек задаёт цель",
+            additional_text:
+              "Результат зависит от постановки задачи, контекста и проверки. Человек сохраняет роль постановщика целей и ответственного за решения.",
+            subtitle:
+              "Качество результата зависит от цели, контекста и проверки.",
+            humanLabel: "Человек",
+            aiLabel: "ИИ",
+            items: [
+              { label: "Цель", note: "Что нужно получить" },
+              { label: "Запрос", note: "Условия и ограничения" },
+              { label: "Проверка", note: "Факты и логика" },
+              { label: "Решение", note: "Ответственность человека" },
+            ],
+          },
+          {
+            heading: "ИИ в обучении",
+            additional_text:
+              "Ассистент помогает объяснить понятие, подобрать примеры и разобрать черновик. Самостоятельное решение и проверка источников остаются частью обучения.",
+            subtitle:
+              "Используй ИИ для объяснения, но думай и проверяй самостоятельно.",
+            assistantLabel: "ИИ-ассистент",
+            studentLabel: "Ученик",
+            supports: ["Объяснение", "Примеры", "Обратная связь"],
+            outcome: "Самостоятельный вывод",
+          },
+          {
+            heading: "Где возникают ошибки",
+            additional_text:
+              "Модель может уверенно выдавать неверные сведения, воспроизводить перекосы данных или раскрывать переданную ей конфиденциальную информацию. Риск зависит от инструмента и сценария.",
+            subtitle:
+              "Уверенный тон модели не гарантирует достоверность ответа.",
+            bubbleLabel: "Ответ модели",
+            badgeLabel: "Уверенно",
+            items: [
+              { label: "Точность", note: "Есть ли подтверждение?" },
+              { label: "Полнота", note: "Что пропущено?" },
+              { label: "Предвзятость", note: "Чьи интересы учтены?" },
+              { label: "Приватность", note: "Какие данные переданы?" },
+            ],
+          },
+          {
+            heading: "Рабочий цикл с ИИ",
+            additional_text:
+              "Постановка задачи → запрос → черновик → проверка фактов, логики и прав → решение человека. Для важного результата нужна дополнительная проверка.",
+            subtitle: "Сначала запрос, затем проверка, и только потом решение.",
+            loopLabel: "Исправить",
+            items: [
+              { label: "Задача" },
+              { label: "Запрос" },
+              { label: "Черновик" },
+              { label: "Проверка", note: "Факты, логика, право" },
+              { label: "Решение" },
+            ],
+          },
+          {
+            heading: "Преимущество человека",
+            additional_text:
+              "Ценность создаёт сочетание предметного знания, критического мышления, общения, ответственности и умения использовать инструменты. Эти способности дополняют технологическую грамотность.",
+            subtitle: "Преимущество даёт осмысленное применение ИИ.",
+            centerLabel: "Ценность",
+            outerLabel: "Технологическая грамотность",
+            items: [
+              { label: "Знания", note: "Предметная область" },
+              { label: "Мышление", note: "Анализ и критика" },
+              { label: "Общение", note: "Понимание людей" },
+              { label: "Ответственность", note: "Выбор и последствия" },
+            ],
+          },
+        ],
+        palette: {
+          background: "#0F0F13",
+          panel: "#1A1A20",
+          accent: "#2EAC65",
+          accent_dark: "#1E7A47",
+          text: "#FFFFFF",
+          muted_text: "#A0A0A0",
+          subtitle_background: "#00000080",
+          modal_scrim: "rgba(0, 0, 0, .62)",
+          border: "rgba(255, 255, 255, .12)",
+          control_background: "rgba(255, 255, 255, .07)",
+          control_hover: "rgba(255, 255, 255, .13)",
+          keyboard_background: "rgba(255, 255, 255, .06)",
+          danger: "#E5484D",
+          accent_soft: "rgba(46, 172, 101, .15)",
+          accent_glow: "rgba(46, 172, 101, .055)",
+          dialog_shadow: "rgba(0, 0, 0, .4)",
+        },
+        layoutProfile: "shorts",
+        layoutProfiles: {
+          shorts: { right_reserved_px: 80, bottom_reserved_vh: 25 },
+          immersive: { right_reserved_px: 0, bottom_reserved_vh: 0 },
+        },
+        breakpointPx: 768,
+        visualizationFit: "contain",
+        timing: {
+          autoStartDelayMs: 500,
+          transitionMs: 900,
+          autoStepIntervalMs: 5000,
+          speeds: [0.5, 1, 2],
+          defaultSpeed: 1,
+          defaultMode: "auto",
+          defaultVideoMode: false,
+          targetFps: 60,
+          minSteps: 6,
+          maxSteps: 10,
+        },
+      };
+      (() => {
+        "use strict";
+
+        const TAU = Math.PI * 2;
+        const clamp01 = (v) => (v < 0 ? 0 : Math.min(v, 1));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const easeOut = (x) => {
+          const v = clamp01(x);
+          return 1 - Math.pow(1 - v, 3);
+        };
+        const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+        const f = (weight, px) =>
+          Math.round(weight) + " " + Math.max(1, Math.round(px)) + "px " + FONT;
+
+        function withAlpha(color, a) {
+          if (
+            typeof color === "string" &&
+            color.charAt(0) === "#" &&
+            (color.length === 7 || color.length === 9)
+          ) {
+            const r = Number.parseInt(color.slice(1, 3), 16);
+            const g = Number.parseInt(color.slice(3, 5), 16);
+            const b = Number.parseInt(color.slice(5, 7), 16);
+            return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+          }
+          return color;
+        }
+
+        function rrPath(ctx, x, y, w, h, r) {
+          const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rad);
+          ctx.arcTo(x + w, y + h, x, y + h, rad);
+          ctx.arcTo(x, y + h, x, y, rad);
+          ctx.arcTo(x, y, x + w, y, rad);
+          ctx.closePath();
+        }
+
+        function panel(ctx, x, y, w, h, r, P, opts) {
+          const o = opts || {};
+          rrPath(ctx, x, y, w, h, r === undefined ? 14 : r);
+          ctx.fillStyle = o.fill || P.panel;
+          ctx.fill();
+          if (o.stroke !== false) {
+            ctx.strokeStyle = o.strokeColor || P.border;
+            ctx.lineWidth = o.lw || 1.5;
+            ctx.stroke();
+          }
+        }
+
+        function wrapText(ctx, text, maxW) {
+          const words = String(text).split(" ");
+          const lines = [];
+          let cur = "";
+          for (const wd of words) {
+            const test = cur ? cur + " " + wd : wd;
+            if (!cur || ctx.measureText(test).width <= maxW) cur = test;
+            else {
+              lines.push(cur);
+              cur = wd;
+            }
+          }
+          if (cur) lines.push(cur);
+          return lines;
+        }
+
+        // single-line text that shrinks until it fits
+        function textOne(ctx, text, x, y, maxW, size, weight, color, align) {
+          let s = size;
+          const minS = Math.max(8, size * 0.55);
+          ctx.font = f(weight, s);
+          while (ctx.measureText(text).width > maxW && s > minS) {
+            s -= 0.5;
+            ctx.font = f(weight, s);
+          }
+          ctx.fillStyle = color;
+          ctx.textAlign = align || "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, x, y);
+          return s;
+        }
+
+        // wrapped text that shrinks (per whole block) until every line fits
+        function textFit(
+          ctx,
+          text,
+          x,
+          y,
+          maxW,
+          size,
+          weight,
+          color,
+          align,
+          limit = 2,
+        ) {
+          for (let s = size; s >= 8; s -= 0.5) {
+            ctx.font = f(weight, s);
+            const lines = wrapText(ctx, text, maxW);
+            const fits =
+              lines.length <= limit &&
+              lines.every((ln) => ctx.measureText(ln).width <= maxW);
+            if (fits) {
+              ctx.fillStyle = color;
+              ctx.textAlign = align || "center";
+              ctx.textBaseline = "middle";
+              const lh = s * 1.2;
+              const y0 = y - ((lines.length - 1) * lh) / 2;
+              lines.forEach((ln, i) => ctx.fillText(ln, x, y0 + i * lh));
+              return;
+            }
+          }
+          ctx.font = f(weight, 8);
+          ctx.fillStyle = color;
+          ctx.textAlign = align || "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, x, y);
+        }
+
+        // multi-line text; lines already wrapped to maxW
+        function drawLines(
+          ctx,
+          text,
+          x,
+          y,
+          maxW,
+          lineH,
+          size,
+          weight,
+          color,
+          align,
+          maxLines,
+        ) {
+          ctx.font = f(weight, size);
+          ctx.fillStyle = color;
+          ctx.textAlign = align || "center";
+          ctx.textBaseline = "middle";
+          const lines = wrapText(ctx, text, maxW);
+          const shown = maxLines ? lines.slice(0, maxLines) : lines;
+          for (let i = 0; i < shown.length; i += 1) {
+            ctx.fillText(shown[i], x, y + i * lineH);
+          }
+          return shown.length;
+        }
+
+        function arrow(ctx, ax, ay, bx, by, color, lw, dashed, dashOffset) {
+          const dx = bx - ax;
+          const dy = by - ay;
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len;
+          const uy = dy / len;
+          const head = Math.max(6, lw * 3.2);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          if (dashed) {
+            ctx.setLineDash([6, 6]);
+            ctx.lineDashOffset = dashOffset || 0;
+          }
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx - ux * head * 0.7, by - uy * head * 0.7);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(
+            bx - ux * head - uy * head * 0.55,
+            by - uy * head + ux * head * 0.55,
+          );
+          ctx.lineTo(
+            bx - ux * head + uy * head * 0.55,
+            by - uy * head - ux * head * 0.55,
+          );
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function glowOn(ctx, color, blur) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = blur;
+        }
+        function glowOff(ctx) {
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = "transparent";
+        }
+
+        // ---------- icons ----------
+        const ICON = {
+          gear(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.13);
+            ctx.lineCap = "round";
+            for (let i = 0; i < 8; i += 1) {
+              const a = (i / 8) * TAU;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * s * 0.34, Math.sin(a) * s * 0.34);
+              ctx.lineTo(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5);
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.3, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.09, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          },
+          human(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.6, s * 0.11);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.18, s * 0.17, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x, y + s * 0.5, s * 0.34, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+            ctx.restore();
+          },
+          target(ctx, x, y, s, color, t) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.46, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.26, 0, TAU);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.09, 0, TAU);
+            ctx.fill();
+            if (t !== undefined) {
+              ctx.globalAlpha *= 0.7;
+              ctx.setLineDash([s * 0.12, s * 0.16]);
+              ctx.lineDashOffset = -s * t * 1.4;
+              ctx.beginPath();
+              ctx.arc(x, y, s * 0.62, 0, TAU);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            ctx.restore();
+          },
+          bubble(ctx, x, y, w, h, color, lw) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lw || Math.max(1.4, h * 0.12);
+            ctx.lineJoin = "round";
+            rrPath(ctx, x - w / 2, y - h / 2, w, h, h * 0.34);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x - w * 0.16, y + h / 2);
+            ctx.lineTo(x - w * 0.1, y + h / 2 + h * 0.32);
+            ctx.lineTo(x + w * 0.06, y + h / 2);
+            ctx.stroke();
+            ctx.restore();
+          },
+          doc(ctx, x, y, s, color, lineAlpha) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.08);
+            const w = s * 0.6;
+            const h = s * 0.76;
+            rrPath(ctx, x - w / 2, y - h / 2, w, h, s * 0.08);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            for (let i = 0; i < 3; i += 1) {
+              const a = lineAlpha ? lineAlpha[i] || 0 : 0.75;
+              if (a <= 0.01) continue;
+              const prev = ctx.globalAlpha;
+              ctx.globalAlpha = prev * a;
+              rrPath(
+                ctx,
+                x - w * 0.3,
+                y - h * 0.22 + i * h * 0.24,
+                w * (0.6 - (i % 2) * 0.18),
+                Math.max(1.4, s * 0.05),
+                s * 0.03,
+              );
+              ctx.fill();
+              ctx.globalAlpha = prev;
+            }
+            ctx.restore();
+          },
+          cpu(ctx, x, y, s, color, pulse, softFill) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            const r = s * 0.3;
+            for (let i = -1; i <= 1; i += 1) {
+              const off = i * s * 0.16;
+              ctx.beginPath();
+              ctx.moveTo(off, -r);
+              ctx.lineTo(off, -r - s * 0.14);
+              ctx.moveTo(off, r);
+              ctx.lineTo(off, r + s * 0.14);
+              ctx.moveTo(-r, off);
+              ctx.lineTo(-r - s * 0.14, off);
+              ctx.moveTo(r, off);
+              ctx.lineTo(r + s * 0.14, off);
+              ctx.stroke();
+            }
+            rrPath(ctx, -r, -r, r * 2, r * 2, s * 0.1);
+            ctx.stroke();
+            if (softFill) {
+              ctx.fillStyle = softFill;
+              ctx.fill();
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(
+              0,
+              0,
+              s * (0.1 + (pulse ? 0.02 * Math.sin(pulse) + 0.02 : 0.02)),
+              0,
+              TAU,
+            );
+            ctx.fill();
+            ctx.restore();
+          },
+          magnifier(ctx, x, y, s, color, t) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.4, s * 0.1);
+            ctx.lineCap = "round";
+            const r = s * 0.26;
+            const cx = x - s * 0.07;
+            const cy = y - s * 0.07;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + r * 0.72, cy + r * 0.72);
+            ctx.lineTo(x + s * 0.3, y + s * 0.3);
+            ctx.stroke();
+            if (t !== undefined) {
+              const a = t * 2.2;
+              ctx.globalAlpha *= 0.65;
+              ctx.beginPath();
+              ctx.arc(cx, cy, r * 1.5, a, a + 1.1);
+              ctx.stroke();
+            }
+            ctx.restore();
+          },
+          lock(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.06, s * 0.2, Math.PI, 0);
+            ctx.stroke();
+            rrPath(
+              ctx,
+              x - s * 0.28,
+              y - s * 0.06,
+              s * 0.56,
+              s * 0.46,
+              s * 0.1,
+            );
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y + s * 0.16, s * 0.07, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          },
+          scales(ctx, x, y, s, color, tilt) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(tilt || 0);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.08);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.32);
+            ctx.lineTo(0, s * 0.34);
+            ctx.moveTo(-s * 0.14, s * 0.36);
+            ctx.lineTo(s * 0.14, s * 0.36);
+            ctx.moveTo(-s * 0.34, -s * 0.22);
+            ctx.lineTo(s * 0.34, -s * 0.22);
+            ctx.stroke();
+            for (const side of [-1, 1]) {
+              const ex = side * s * 0.34;
+              ctx.beginPath();
+              ctx.moveTo(ex, -s * 0.22);
+              ctx.lineTo(ex, -s * 0.12);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(ex, -s * 0.02, s * 0.13, Math.PI * 1.05, Math.PI * 1.95);
+              ctx.stroke();
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(0, -s * 0.34, s * 0.05, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          },
+          dashedCircle(ctx, x, y, s, color, t) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.setLineDash([s * 0.16, s * 0.13]);
+            ctx.lineDashOffset = -s * (t || 0);
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.4, 0, TAU);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          },
+          check(ctx, x, y, s, color, lw) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lw || Math.max(1.6, s * 0.14);
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.3, y + s * 0.02);
+            ctx.lineTo(x - s * 0.08, y + s * 0.24);
+            ctx.lineTo(x + s * 0.32, y - s * 0.24);
+            ctx.stroke();
+            ctx.restore();
+          },
+          shield(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(x, y - s * 0.36);
+            ctx.lineTo(x + s * 0.3, y - s * 0.22);
+            ctx.lineTo(x + s * 0.3, y + s * 0.04);
+            ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.26, x, y + s * 0.38);
+            ctx.quadraticCurveTo(
+              x - s * 0.3,
+              y + s * 0.26,
+              x - s * 0.3,
+              y + s * 0.04,
+            );
+            ctx.lineTo(x - s * 0.3, y - s * 0.22);
+            ctx.closePath();
+            ctx.stroke();
+            ICON.check(
+              ctx,
+              x,
+              y - s * 0.02,
+              s * 0.62,
+              color,
+              Math.max(1.4, s * 0.1),
+            );
+            ctx.restore();
+          },
+          bulb(ctx, x, y, s, color, t) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.04, s * 0.26, 0, TAU);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.1, y + s * 0.3);
+            ctx.lineTo(x + s * 0.1, y + s * 0.3);
+            ctx.moveTo(x - s * 0.07, y + s * 0.4);
+            ctx.lineTo(x + s * 0.07, y + s * 0.4);
+            ctx.stroke();
+            if (t !== undefined) {
+              for (let i = 0; i < 5; i += 1) {
+                const ang = t * 1.8 + (i / 5) * TAU;
+                const r1 = s * 0.36;
+                const r2 = s * (0.44 + 0.05 * Math.sin(t * 3 + i));
+                ctx.beginPath();
+                ctx.moveTo(x + Math.cos(ang) * r1, y + Math.sin(ang) * r1);
+                ctx.lineTo(x + Math.cos(ang) * r2, y + Math.sin(ang) * r2);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          },
+          robot(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x, y - s * 0.26);
+            ctx.lineTo(x, y - s * 0.38);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.42, s * 0.05, 0, TAU);
+            ctx.fill();
+            rrPath(ctx, x - s * 0.3, y - s * 0.24, s * 0.6, s * 0.46, s * 0.12);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x - s * 0.13, y - s * 0.01, s * 0.05, 0, TAU);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + s * 0.13, y - s * 0.01, s * 0.05, 0, TAU);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.1, y + s * 0.14);
+            ctx.lineTo(x + s * 0.1, y + s * 0.14);
+            ctx.stroke();
+            ctx.restore();
+          },
+          book(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(x, y - s * 0.22);
+            ctx.quadraticCurveTo(
+              x - s * 0.3,
+              y - s * 0.32,
+              x - s * 0.42,
+              y - s * 0.24,
+            );
+            ctx.lineTo(x - s * 0.42, y + s * 0.24);
+            ctx.quadraticCurveTo(x - s * 0.3, y + s * 0.16, x, y + s * 0.26);
+            ctx.quadraticCurveTo(
+              x + s * 0.3,
+              y + s * 0.16,
+              x + s * 0.42,
+              y + s * 0.24,
+            );
+            ctx.lineTo(x + s * 0.42, y - s * 0.24);
+            ctx.quadraticCurveTo(x + s * 0.3, y - s * 0.32, x, y - s * 0.22);
+            ctx.lineTo(x, y + s * 0.26);
+            ctx.stroke();
+            ctx.restore();
+          },
+          bubbles2(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            rrPath(ctx, x - s * 0.4, y - s * 0.32, s * 0.5, s * 0.34, s * 0.1);
+            ctx.stroke();
+            rrPath(
+              ctx,
+              x - s * 0.06,
+              y - s * 0.02,
+              s * 0.44,
+              s * 0.3,
+              s * 0.09,
+            );
+            ctx.stroke();
+            ctx.restore();
+          },
+          flag(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.3, s * 0.09);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.22, y - s * 0.36);
+            ctx.lineTo(x - s * 0.22, y + s * 0.4);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.22, y - s * 0.36);
+            ctx.lineTo(x + s * 0.36, y - s * 0.2);
+            ctx.lineTo(x - s * 0.22, y - s * 0.02);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          },
+        };
+
+        // uniform icon wrappers: (ctx, x, y, s, color, time)
+        const icTarget = (c, x, y, s, col, t) =>
+          ICON.target(c, x, y, s, col, t);
+        const icBubble = (c, x, y, s, col) =>
+          ICON.bubble(
+            c,
+            x,
+            y - s * 0.06,
+            s * 1.15,
+            s * 0.8,
+            col,
+            Math.max(1.4, s * 0.14),
+          );
+        const icDoc = (c, x, y, s, col) => ICON.doc(c, x, y, s, col);
+        const icCheck = (c, x, y, s, col) =>
+          ICON.check(c, x, y, s * 1.05, col, Math.max(1.8, s * 0.16));
+        const icMagnifier = (c, x, y, s, col, t) =>
+          ICON.magnifier(c, x, y, s, col, t);
+        const icHuman = (c, x, y, s, col) => ICON.human(c, x, y, s, col);
+        const icFlag = (c, x, y, s, col) => ICON.flag(c, x, y, s, col);
+
+        const GOAL_ICONS = [icTarget, icBubble, icMagnifier, icCheck];
+        const CYCLE_ICONS = [icFlag, icBubble, icDoc, icMagnifier, icHuman];
+        const SKILL_ICONS = [ICON.book, ICON.gear, ICON.bubbles2, ICON.shield];
+        const RISK_ICONS = [
+          icMagnifier,
+          ICON.dashedCircle,
+          ICON.scales,
+          ICON.lock,
+        ];
+
+        // ---------- shared chrome ----------
+        function headingBlock(ctx, frame) {
+          const P = frame.palette;
+          const w = frame.width;
+          const u = Math.min(w, frame.height);
+          const margin = Math.max(14, u * 0.05);
+          let size = Math.min(Math.max(18, u * 0.058), 36);
+          // keep clear of the mobile "Подробнее" button in the top-right corner
+          const reserve = w < 700 ? Math.max(112, Math.min(150, w * 0.36)) : 0;
+          const fitW = () => w - margin * 2 - size * 1.1 - reserve;
+          ctx.font = f(800, size);
+          while (
+            size > 14 &&
+            ctx.measureText(frame.step.heading).width > fitW()
+          ) {
+            size -= 1;
+            ctx.font = f(800, size);
+          }
+          let lines = [frame.step.heading];
+          if (ctx.measureText(frame.step.heading).width > fitW()) {
+            size = 14;
+            ctx.font = f(800, size);
+            lines = wrapText(ctx, frame.step.heading, fitW()).slice(0, 2);
+          }
+          const cy = margin + size * 0.72;
+          const lineH = size * 1.25;
+          ctx.fillStyle = P.accent;
+          rrPath(
+            ctx,
+            margin,
+            cy - size * 0.78,
+            Math.max(3.5, size * 0.14),
+            size * 1.56 + (lines.length - 1) * lineH,
+            size * 0.08,
+          );
+          ctx.fill();
+          ctx.fillStyle = P.text;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          for (let i = 0; i < lines.length; i += 1) {
+            ctx.fillText(lines[i], margin + size * 0.62, cy + i * lineH);
+          }
+          return { top: cy + (lines.length - 1) * lineH + size * 1.05, margin };
+        }
+
+        function env(ctx, frame) {
+          const w = frame.width;
+          const h = frame.height;
+          const u = Math.min(w, h);
+          const head = headingBlock(ctx, frame);
+          const vert = w < h * 1.15;
+          // subtitle overlays the frame bottom on narrow/portrait frames (shorts
+          // profile and 9:16 portrait-frame mode); keep that zone clear
+          const bottomPad = w < 700 ? 205 : Math.max(72, h * 0.1);
+          const x0 = head.margin;
+          const x1 = w - head.margin;
+          const y0 = Math.max(head.top, h * 0.12);
+          const y1 = Math.max(h - bottomPad, y0 + 120);
+          return {
+            w,
+            h,
+            u,
+            vert,
+            x0,
+            x1,
+            y0,
+            y1,
+            m: head.margin,
+            p: frame._entrance,
+            local: frame._local,
+            t: frame.elapsedMs / 1000,
+            P: frame.palette,
+          };
+        }
+
+        // staggered activation that completes within the 0.9 s transition
+        function litDriver(e, i, offset, stagger) {
+          const off = offset === undefined ? 0.1 : offset;
+          const stag = stagger === undefined ? 0.13 : stagger;
+          return clamp01((e.p * 1.15 - off - i * stag) / 0.25);
+        }
+
+        function appear(p, i, lead, win) {
+          return easeOut(
+            (p - i * (lead === undefined ? 0.1 : lead)) /
+              (win === undefined ? 0.3 : win),
+          );
+        }
+
+        function fadeIn(ctx, a, dy) {
+          const v = clamp01(a);
+          ctx.globalAlpha *= v;
+          if (dy) ctx.translate(0, (1 - v) * dy);
+        }
+
+        function sweepFill(ctx, x, y, w, h, accent, phase, strength) {
+          const cx = x + phase * w;
+          const half = w * 0.22;
+          const grad = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+          grad.addColorStop(0, withAlpha(accent, 0));
+          grad.addColorStop(0.5, withAlpha(accent, strength || 0.14));
+          grad.addColorStop(1, withAlpha(accent, 0));
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, w, h);
+        }
+
+        // ---------- slide 0: pipeline ----------
+        function drawPipeline(ctx, frame, e) {
+          const P = e.P;
+          const items = frame.step.items || [];
+          const badges = frame.step.disclaimers || [];
+          const bandY = e.y0 + e.u * 0.02;
+          const bandH = e.y1 - bandY;
+          const stackGap = e.u * 0.05;
+          const badgeH = Math.min(e.u * 0.055, 30);
+          const hasBadges = badges.length > 0 && bandH > (e.vert ? 300 : 200);
+          const rowZoneH = hasBadges ? bandH - badgeH - stackGap * 0.6 : bandH;
+          const nodes = [];
+
+          if (!e.vert) {
+            const nw = Math.min((e.x1 - e.x0 - e.u * 0.1 * 2) / 3, e.u * 0.3);
+            const nh = Math.min(rowZoneH * 0.72, e.u * 0.42);
+            const gap = (e.x1 - e.x0 - nw * 3) / 2;
+            const cy = bandY + rowZoneH * 0.5;
+            for (let i = 0; i < 3; i += 1) {
+              nodes.push({
+                x: e.x0 + i * (nw + gap),
+                y: cy - nh / 2,
+                w: nw,
+                h: nh,
+              });
+            }
+          } else {
+            const nh = Math.min((rowZoneH - stackGap * 2) / 3, e.u * 0.2);
+            const nw = Math.min(e.x1 - e.x0, e.u * 0.7);
+            const startX = e.x0 + (e.x1 - e.x0 - nw) / 2;
+            const startY =
+              bandY + Math.max(0, (rowZoneH - (nh * 3 + stackGap * 2)) / 2);
+            for (let i = 0; i < 3; i += 1) {
+              nodes.push({
+                x: startX,
+                y: startY + i * (nh + stackGap),
+                w: nw,
+                h: nh,
+              });
+            }
+          }
+
+          for (let i = 0; i < 2; i += 1) {
+            const ca = easeOut((e.p - 0.3 - i * 0.08) / 0.22);
+            if (ca <= 0) continue;
+            const a = nodes[i];
+            const b = nodes[i + 1];
+            let ax, ay, bx, by;
+            if (!e.vert) {
+              ax = a.x + a.w;
+              ay = a.y + a.h / 2;
+              bx = b.x;
+              by = ay;
+            } else {
+              ax = a.x + a.w / 2;
+              ay = a.y + a.h;
+              bx = ax;
+              by = b.y;
+            }
+            ctx.save();
+            fadeIn(ctx, ca, 0);
+            arrow(ctx, ax, ay, bx, by, P.accent, Math.max(2, e.u * 0.008));
+            for (let k = 0; k < 2; k += 1) {
+              const frac = (e.t * 0.4 + i * 0.5 + k * 0.5) % 1;
+              const px = lerp(ax, bx, frac);
+              const py = lerp(ay, by, frac);
+              ctx.globalAlpha *= Math.sin(Math.PI * frac) * 0.9;
+              glowOn(ctx, P.accent, e.u * 0.02);
+              ctx.fillStyle = P.accent;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(2.5, e.u * 0.009), 0, TAU);
+              ctx.fill();
+              glowOff(ctx);
+            }
+            ctx.restore();
+          }
+
+          for (let i = 0; i < 3; i += 1) {
+            const n = nodes[i];
+            const item = items[i] || { label: "", note: "" };
+            const a = appear(e.p, i, 0.16, 0.3);
+            if (a <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, a, e.u * 0.03);
+            const active = i === 1;
+            panel(ctx, n.x, n.y, n.w, n.h, 16, P, {
+              fill: P.panel,
+              strokeColor: active ? P.accent : P.border,
+              lw: active ? 2 : 1.5,
+            });
+            if (!e.vert) {
+              const iconS = n.h * 0.26;
+              const iconY = n.y + n.h * 0.3;
+              if (i === 0) {
+                const g = iconS * 0.24;
+                for (let r = 0; r < 3; r += 1) {
+                  for (let c = 0; c < 3; c += 1) {
+                    ctx.fillStyle = (r + c) % 3 === 0 ? P.accent : P.muted_text;
+                    ctx.beginPath();
+                    ctx.arc(
+                      n.x + n.w / 2 + (c - 1) * g,
+                      iconY + (r - 1) * g,
+                      Math.max(1.6, iconS * 0.11),
+                      0,
+                      TAU,
+                    );
+                    ctx.fill();
+                  }
+                }
+              } else if (i === 1) {
+                ICON.cpu(
+                  ctx,
+                  n.x + n.w / 2,
+                  iconY,
+                  iconS * 1.7,
+                  P.accent,
+                  e.t * 2.4,
+                  P.accent_soft,
+                );
+              } else {
+                const phases = [0, 1, 2].map((k) =>
+                  clamp01(((e.t * 0.5 + k * 0.22) % 1) / 0.7),
+                );
+                ICON.doc(
+                  ctx,
+                  n.x + n.w / 2,
+                  iconY,
+                  iconS * 1.7,
+                  P.accent,
+                  phases,
+                );
+              }
+              textOne(
+                ctx,
+                item.label,
+                n.x + n.w / 2,
+                n.y + n.h * 0.6,
+                n.w * 0.9,
+                Math.min(e.u * 0.04, n.h * 0.16),
+                800,
+                P.text,
+              );
+              textOne(
+                ctx,
+                item.note,
+                n.x + n.w / 2,
+                n.y + n.h * 0.79,
+                n.w * 0.92,
+                Math.min(e.u * 0.027, n.h * 0.11),
+                400,
+                P.muted_text,
+              );
+            } else {
+              const iconS = n.h * 0.4;
+              const iconX = n.x + n.h * 0.5;
+              const iconY = n.y + n.h / 2;
+              if (i === 0) {
+                const g = iconS * 0.26;
+                for (let r = 0; r < 3; r += 1) {
+                  for (let c = 0; c < 3; c += 1) {
+                    ctx.fillStyle = (r + c) % 3 === 0 ? P.accent : P.muted_text;
+                    ctx.beginPath();
+                    ctx.arc(
+                      iconX + (c - 1) * g,
+                      iconY + (r - 1) * g,
+                      Math.max(1.4, iconS * 0.1),
+                      0,
+                      TAU,
+                    );
+                    ctx.fill();
+                  }
+                }
+              } else if (i === 1) {
+                ICON.cpu(
+                  ctx,
+                  iconX,
+                  iconY,
+                  iconS * 1.6,
+                  P.accent,
+                  e.t * 2.4,
+                  P.accent_soft,
+                );
+              } else {
+                ICON.doc(ctx, iconX, iconY, iconS * 1.6, P.accent);
+              }
+              const tx = n.x + n.h * 1.05;
+              const sizeL = Math.min(e.u * 0.038, n.h * 0.3);
+              textOne(
+                ctx,
+                item.label,
+                tx,
+                n.y + n.h * 0.33,
+                n.x + n.w - tx - e.u * 0.02,
+                sizeL,
+                800,
+                P.text,
+                "left",
+              );
+              textOne(
+                ctx,
+                item.note,
+                tx,
+                n.y + n.h * 0.68,
+                n.x + n.w - tx - e.u * 0.02,
+                sizeL * 0.8,
+                400,
+                P.muted_text,
+                "left",
+              );
+            }
+            ctx.restore();
+          }
+
+          if (hasBadges) {
+            const a = appear(e.p, 3, 0.12, 0.3);
+            if (a > 0) {
+              ctx.save();
+              fadeIn(ctx, a, e.u * 0.02);
+              const sizeB = Math.min(e.u * 0.028, 14);
+              ctx.font = f(600, sizeB);
+              const widths = badges.map(
+                (b) => ctx.measureText(b).width + sizeB * 2.4,
+              );
+              const gapB = stackGap * 0.4;
+              const total =
+                widths.reduce((s, x) => s + x, 0) + gapB * (badges.length - 1);
+              let bx = e.x0 + (e.x1 - e.x0 - total) / 2;
+              const by = bandY + rowZoneH + stackGap * 0.5;
+              for (let i = 0; i < badges.length; i += 1) {
+                ctx.save();
+                ctx.setLineDash([5, 5]);
+                rrPath(ctx, bx, by, widths[i], badgeH, badgeH / 2);
+                ctx.strokeStyle = P.muted_text;
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = P.muted_text;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(
+                  badges[i],
+                  bx + widths[i] / 2,
+                  by + badgeH / 2 + 1,
+                );
+                ctx.restore();
+                bx += widths[i] + gapB;
+              }
+              ctx.restore();
+            }
+          }
+        }
+
+        // ---------- slide 1: profession container ----------
+        function drawProfession(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const titleH = Math.min(e.u * 0.05, 24);
+          const cw = Math.min(e.x1 - e.x0, e.u * (e.vert ? 0.96 : 0.8));
+          const ch = Math.min(
+            e.y1 - e.y0 - titleH * 0.6,
+            e.u * (e.vert ? 0.9 : 0.76),
+          );
+          const cx = (e.x0 + e.x1) / 2;
+          const cy = (e.y0 + e.y1) / 2;
+          const bx = cx - cw / 2;
+          const by = Math.max(cy - ch / 2, e.y0 + titleH / 2 + 2);
+
+          const a0 = appear(e.p, 0, 0.1, 0.3);
+          if (a0 > 0) {
+            ctx.save();
+            fadeIn(ctx, a0, e.u * 0.03);
+            ctx.save();
+            ctx.setLineDash([8, 7]);
+            ctx.lineDashOffset = -e.t * 6;
+            rrPath(ctx, bx, by, cw, ch, 20);
+            ctx.strokeStyle = P.border;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            const sizeT = Math.min(e.u * 0.032, 16);
+            ctx.font = f(800, sizeT);
+            const titleW =
+              ctx.measureText(st.containerLabel || "").width + e.u * 0.045;
+            panel(
+              ctx,
+              bx + e.u * 0.03,
+              by - titleH / 2,
+              titleW,
+              titleH,
+              titleH / 2,
+              P,
+              {
+                fill: P.background,
+                strokeColor: P.accent,
+                lw: 1.6,
+              },
+            );
+            ctx.fillStyle = P.accent;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              st.containerLabel || "",
+              bx + e.u * 0.03 + titleW / 2,
+              by - titleH / 2 + 1,
+            );
+            ctx.restore();
+          }
+
+          const padX = e.u * 0.04;
+          const innerTop = by + titleH * 0.9;
+          const innerBottom = by + ch - padX;
+          const colW = (cw - padX * 3) / 2;
+          const cols = [
+            {
+              x: bx + padX,
+              items: st.routine || [],
+              head: st.routineLabel || "",
+              kind: "routine",
+            },
+            {
+              x: bx + padX * 2 + colW,
+              items: st.expertise || [],
+              head: st.expertiseLabel || "",
+              kind: "expertise",
+            },
+          ];
+
+          for (let ci = 0; ci < cols.length; ci += 1) {
+            const col = cols[ci];
+            const ca = appear(e.p, 1 + ci, 0.12, 0.3);
+            if (ca <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, ca, e.u * 0.025);
+            const isRoutine = col.kind === "routine";
+            const headSize = Math.min(e.u * 0.034, 17);
+            ctx.font = f(800, headSize);
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = isRoutine ? P.accent : P.text;
+            const headW = ctx.measureText(col.head).width;
+            const headY = innerTop + headSize * 0.4;
+            ctx.fillText(col.head, col.x, headY);
+            if (isRoutine)
+              ICON.gear(
+                ctx,
+                col.x + headW + headSize * 0.85,
+                headY,
+                headSize * 0.6,
+                P.accent,
+              );
+            else
+              ICON.human(
+                ctx,
+                col.x + headW + headSize * 0.9,
+                headY,
+                headSize * 0.85,
+                P.accent,
+              );
+
+            const n = col.items.length;
+            const chipGap = e.u * 0.018;
+            const chipH = Math.min(
+              (innerBottom - headY - headSize - (n - 1) * chipGap) / n,
+              e.u * 0.13,
+            );
+            let yy = headY + headSize + e.u * 0.02;
+            for (let i = 0; i < n; i += 1) {
+              const ia = appear(e.p, 1.4 + ci * 0.5 + i * 0.26, 0.12, 0.28);
+              if (ia <= 0) {
+                yy += chipH + chipGap;
+                continue;
+              }
+              ctx.save();
+              fadeIn(ctx, ia, e.u * 0.015);
+              const fill = isRoutine ? P.panel : P.accent_soft;
+              const strokeColor = isRoutine ? P.accent : P.border;
+              panel(ctx, col.x, yy, colW, chipH, Math.min(10, chipH * 0.4), P, {
+                fill,
+                strokeColor,
+                lw: 1.5,
+              });
+              const sizeT2 = Math.min(e.u * 0.031, chipH * 0.44);
+              if (isRoutine) {
+                textOne(
+                  ctx,
+                  col.items[i],
+                  col.x + chipH * 0.35,
+                  yy + chipH / 2 + 1,
+                  colW - chipH * 1.15,
+                  sizeT2,
+                  600,
+                  P.text,
+                  "left",
+                );
+                ICON.gear(
+                  ctx,
+                  col.x + colW - chipH * 0.42,
+                  yy + chipH / 2,
+                  chipH * 0.28,
+                  P.accent,
+                );
+                ctx.save();
+                rrPath(ctx, col.x, yy, colW, chipH, Math.min(10, chipH * 0.4));
+                ctx.clip();
+                sweepFill(
+                  ctx,
+                  col.x,
+                  yy,
+                  colW,
+                  chipH,
+                  P.accent,
+                  (e.t * 0.22 + i * 0.25) % 1,
+                  0.15,
+                );
+                ctx.restore();
+              } else {
+                ICON.human(
+                  ctx,
+                  col.x + chipH * 0.45,
+                  yy + chipH / 2,
+                  chipH * 0.5,
+                  P.accent,
+                );
+                textOne(
+                  ctx,
+                  col.items[i],
+                  col.x + chipH * 0.85,
+                  yy + chipH / 2 + 1,
+                  colW - chipH * 1.05,
+                  sizeT2,
+                  600,
+                  P.text,
+                  "left",
+                );
+              }
+              ctx.restore();
+              yy += chipH + chipGap;
+            }
+            ctx.restore();
+          }
+        }
+
+        // ---------- slide 2: human sets the goal ----------
+        function drawGoal(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const items = st.items || [];
+          const stages = items.map((it, i) => ({
+            label: it.label,
+            note: it.note || "",
+            ai: false,
+            rawIndex: i,
+          }));
+          stages.splice(2, 0, {
+            label: st.aiLabel || "ИИ",
+            note: "",
+            ai: true,
+            rawIndex: -1,
+          });
+          const n = stages.length;
+          const bandY = e.y0 + e.u * 0.01;
+          const bandH = e.y1 - bandY;
+          const litAt = (i) => litDriver(e, i, 0.12, 0.13);
+
+          if (!e.vert) {
+            const humanZone = e.u * 0.17;
+            const gap = Math.min(e.u * 0.045, 36);
+            const chainX0 = e.x0 + humanZone;
+            const chainW = e.x1 - chainX0;
+            const chipW = (chainW - (n - 1) * gap) / n;
+            const chipH = Math.min(e.u * 0.105, bandH * 0.32);
+            const rowY = bandY + bandH * 0.42 - chipH / 2;
+            const geom = [];
+            for (let i = 0; i < n; i += 1) {
+              geom.push({
+                x0: chainX0 + i * (chipW + gap),
+                w: chipW,
+                h: chipH,
+                y: rowY,
+              });
+            }
+
+            const ha = appear(e.p, 0, 0.1, 0.3);
+            if (ha > 0) {
+              ctx.save();
+              fadeIn(ctx, ha, e.u * 0.02);
+              const hx = e.x0 + humanZone * 0.44;
+              const hy = rowY + chipH / 2;
+              const hs = e.u * 0.072;
+              glowOn(ctx, P.accent, e.u * 0.02);
+              ctx.strokeStyle = P.accent;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(hx, hy, hs, 0, TAU);
+              ctx.stroke();
+              glowOff(ctx);
+              ICON.human(ctx, hx, hy + hs * 0.06, hs * 1.02, P.text);
+              ICON.target(ctx, hx, hy - hs * 1.15, hs * 0.42, P.accent, e.t);
+              textOne(
+                ctx,
+                st.humanLabel || "",
+                hx,
+                hy + hs * 1.5,
+                humanZone,
+                Math.min(e.u * 0.028, 14),
+                700,
+                P.muted_text,
+              );
+              ctx.restore();
+            }
+
+            for (let i = 0; i < n - 1; i += 1) {
+              const ca = appear(e.p, 0.4 + i * 0.1, 0.1, 0.25);
+              if (ca <= 0) continue;
+              ctx.save();
+              fadeIn(ctx, ca, 0);
+              const a = geom[i];
+              const b = geom[i + 1];
+              arrow(
+                ctx,
+                a.x0 + a.w + 2,
+                a.y + a.h / 2,
+                b.x0 - 2,
+                b.y + b.h / 2,
+                P.accent,
+                2,
+              );
+              ctx.restore();
+            }
+
+            for (let i = 0; i < n; i += 1) {
+              const s = stages[i];
+              const ca = appear(e.p, 0.5 + i * 0.12, 0.1, 0.28);
+              if (ca <= 0) continue;
+              ctx.save();
+              fadeIn(ctx, ca, e.u * 0.02);
+              const g = geom[i];
+              const lit = litAt(i);
+              if (s.ai) {
+                glowOn(ctx, P.accent, e.u * 0.025 * lit);
+                panel(ctx, g.x0, g.y, g.w, g.h, 16, P, {
+                  fill: P.accent_soft,
+                  strokeColor: P.accent,
+                  lw: 2,
+                });
+                glowOff(ctx);
+                ICON.cpu(
+                  ctx,
+                  g.x0 + g.h * 0.5,
+                  g.y + g.h / 2,
+                  g.h * 0.5,
+                  P.accent,
+                  e.t * 2.6,
+                );
+                textOne(
+                  ctx,
+                  s.label,
+                  g.x0 + g.h * 1.0,
+                  g.y + g.h / 2 + 1,
+                  g.w - g.h * 1.15,
+                  Math.min(e.u * 0.036, g.h * 0.34),
+                  800,
+                  P.text,
+                  "left",
+                );
+              } else {
+                panel(ctx, g.x0, g.y, g.w, g.h, 14, P, {
+                  fill: P.panel,
+                  strokeColor: lit > 0.5 ? P.accent : P.border,
+                  lw: lit > 0.5 ? 2 : 1.5,
+                });
+                const icon = GOAL_ICONS[s.rawIndex];
+                const txOff = Math.min(g.h * 0.88, g.w * 0.44);
+                icon(
+                  ctx,
+                  g.x0 + txOff * 0.55,
+                  g.y + g.h * 0.3,
+                  g.h * 0.34,
+                  lit > 0.5 ? P.accent : P.muted_text,
+                  lit > 0.5 ? e.t : undefined,
+                );
+                textOne(
+                  ctx,
+                  s.label,
+                  g.x0 + txOff,
+                  g.y + g.h * 0.28,
+                  g.w - txOff - e.u * 0.015,
+                  Math.min(e.u * 0.032, g.h * 0.3),
+                  700,
+                  P.text,
+                  "left",
+                );
+                if (s.note) {
+                  textFit(
+                    ctx,
+                    s.note,
+                    g.x0 + txOff,
+                    g.y + g.h * 0.62,
+                    g.w - txOff - e.u * 0.015,
+                    Math.min(e.u * 0.024, g.h * 0.21),
+                    400,
+                    P.muted_text,
+                    "left",
+                    2,
+                  );
+                }
+              }
+              if (lit > 0 && lit < 1) {
+                ctx.globalAlpha *= (1 - lit) * 0.8;
+                ctx.strokeStyle = P.accent;
+                ctx.lineWidth = 2;
+                rrPath(ctx, g.x0 - 4, g.y - 4, g.w + 8, g.h + 8, 18);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            const fbA = appear(e.p, 3.4, 0.1, 0.3);
+            if (fbA > 0) {
+              ctx.save();
+              fadeIn(ctx, fbA, 0);
+              const a = geom[3];
+              const b = geom[2];
+              ctx.setLineDash([5, 6]);
+              ctx.lineDashOffset = -e.t * 22;
+              ctx.strokeStyle = P.muted_text;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(a.x0 + a.w * 0.5, a.y - a.h * 0.72);
+              ctx.quadraticCurveTo(
+                (a.x0 + b.x0) / 2 + a.w * 0.2,
+                a.y - a.h * 1.35,
+                b.x0 + b.w * 0.5,
+                b.y - b.h * 0.72,
+              );
+              ctx.stroke();
+              ctx.setLineDash([]);
+              textOne(
+                ctx,
+                "уточнить запрос",
+                (a.x0 + a.w * 0.5 + b.x0 + b.w * 0.5) / 2,
+                a.y - a.h * 1.5,
+                e.u * 0.2,
+                Math.min(e.u * 0.024, 13),
+                600,
+                P.muted_text,
+              );
+              ctx.restore();
+            }
+          } else {
+            const humanZone = e.u * 0.12;
+            const chipW = e.x1 - e.x0 - humanZone;
+            const chipH = Math.min(
+              (bandH - (n - 1) * e.u * 0.022) / n,
+              e.u * 0.105,
+            );
+            const gapY = (bandH - n * chipH) / (n - 1);
+            const badgeX = e.x0 + chipW + humanZone / 2;
+            const ha = appear(e.p, 0.1, 0.1, 0.3);
+            if (ha > 0) {
+              ctx.save();
+              fadeIn(ctx, ha, 0);
+              ICON.target(
+                ctx,
+                badgeX,
+                bandY + chipH * 0.5,
+                e.u * 0.05,
+                P.accent,
+                e.t,
+              );
+              ICON.human(
+                ctx,
+                badgeX,
+                bandY + chipH * 0.5 + e.u * 0.105,
+                e.u * 0.075,
+                P.text,
+              );
+              ctx.restore();
+            }
+            let yy = bandY;
+            for (let i = 0; i < n; i += 1) {
+              const s = stages[i];
+              const ca = appear(e.p, 0.3 + i * 0.14, 0.1, 0.28);
+              if (ca > 0) {
+                ctx.save();
+                fadeIn(ctx, ca, e.u * 0.015);
+                const lit = litAt(i);
+                if (s.ai) {
+                  panel(ctx, e.x0, yy, chipW, chipH, 14, P, {
+                    fill: P.accent_soft,
+                    strokeColor: P.accent,
+                    lw: 2,
+                  });
+                  ICON.cpu(
+                    ctx,
+                    e.x0 + chipH * 0.5,
+                    yy + chipH / 2,
+                    chipH * 0.48,
+                    P.accent,
+                    e.t * 2.6,
+                  );
+                  textOne(
+                    ctx,
+                    s.label,
+                    e.x0 + chipH * 1.05,
+                    yy + chipH / 2 + 1,
+                    chipW - chipH * 1.2,
+                    Math.min(e.u * 0.034, chipH * 0.4),
+                    800,
+                    P.text,
+                    "left",
+                  );
+                } else {
+                  panel(ctx, e.x0, yy, chipW, chipH, 14, P, {
+                    fill: P.panel,
+                    strokeColor: lit > 0.5 ? P.accent : P.border,
+                    lw: lit > 0.5 ? 2 : 1.5,
+                  });
+                  const icon = GOAL_ICONS[s.rawIndex];
+                  icon(
+                    ctx,
+                    e.x0 + chipH * 0.5,
+                    yy + chipH / 2,
+                    chipH * 0.4,
+                    lit > 0.5 ? P.accent : P.muted_text,
+                    lit > 0.5 ? e.t : undefined,
+                  );
+                  textOne(
+                    ctx,
+                    s.label,
+                    e.x0 + chipH * 1.05,
+                    yy + chipH / 2 + 1,
+                    chipW * 0.4,
+                    Math.min(e.u * 0.031, chipH * 0.38),
+                    700,
+                    P.text,
+                    "left",
+                  );
+                  if (s.note) {
+                    const noteA = 0.3 + 0.7 * lit;
+                    const prev = ctx.globalAlpha;
+                    ctx.globalAlpha = prev * noteA;
+                    textOne(
+                      ctx,
+                      s.note,
+                      e.x0 + chipW - chipH * 0.4,
+                      yy + chipH / 2 + 1,
+                      chipW * 0.42,
+                      Math.min(e.u * 0.026, chipH * 0.3),
+                      400,
+                      P.muted_text,
+                      "right",
+                    );
+                    ctx.globalAlpha = prev;
+                  }
+                }
+                ctx.restore();
+              }
+              if (i < n - 1) {
+                const ar = appear(e.p, 0.5 + i * 0.14, 0.1, 0.2);
+                if (ar > 0) {
+                  ctx.save();
+                  fadeIn(ctx, ar, 0);
+                  arrow(
+                    ctx,
+                    e.x0 + chipW * 0.3,
+                    yy + chipH,
+                    e.x0 + chipW * 0.3,
+                    yy + chipH + gapY,
+                    P.accent,
+                    2,
+                  );
+                  ctx.restore();
+                }
+              }
+              yy += chipH + gapY;
+            }
+          }
+        }
+
+        // ---------- slide 3: AI in learning ----------
+        function drawLearning(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const supports = st.supports || [];
+          const bandY = e.y0 + e.u * 0.01;
+          const bandH = e.y1 - bandY;
+          const cardW = Math.min(
+            e.u * (e.vert ? 0.42 : 0.26),
+            (e.x1 - e.x0) * 0.34,
+          );
+          const cardH = Math.min(e.u * 0.15, bandH * 0.28, 110);
+          let ax, ay, sx, sy;
+          if (!e.vert) {
+            ax = e.x0 + cardW / 2 + e.u * 0.02;
+            sx = e.x1 - cardW / 2 - e.u * 0.02;
+            ay = sy = bandY + bandH * 0.56;
+          } else {
+            ax = sx = (e.x0 + e.x1) / 2;
+            ay = bandY + cardH / 2 + e.u * 0.005;
+            sy = e.y1 - cardH / 2 - e.u * 0.02;
+          }
+
+          const cardA = (i) => appear(e.p, i, 0.12, 0.3);
+
+          if (cardA(0) > 0) {
+            ctx.save();
+            fadeIn(ctx, cardA(0), e.u * 0.025);
+            panel(ctx, ax - cardW / 2, ay - cardH / 2, cardW, cardH, 16, P, {
+              fill: P.panel,
+              strokeColor: P.accent,
+              lw: 2,
+            });
+            ICON.robot(ctx, ax, ay - cardH * 0.14, cardH * 0.56, P.accent);
+            textOne(
+              ctx,
+              st.assistantLabel || "",
+              ax,
+              ay + cardH * 0.28,
+              cardW * 0.9,
+              Math.min(e.u * 0.03, cardH * 0.16),
+              700,
+              P.text,
+            );
+            ctx.restore();
+          }
+
+          const bulbOn = litDriver(e, 0, 0.85, 0);
+          const flowBase = (i) => litDriver(e, i, 0.35, 0.16);
+          if (cardA(1) > 0) {
+            ctx.save();
+            fadeIn(ctx, cardA(1), e.u * 0.025);
+            panel(ctx, sx - cardW / 2, sy - cardH / 2, cardW, cardH, 16, P, {
+              fill: P.panel,
+              strokeColor: bulbOn > 0.5 ? P.accent : P.border,
+              lw: bulbOn > 0.5 ? 2 : 1.5,
+            });
+            ICON.human(ctx, sx, sy - cardH * 0.14, cardH * 0.54, P.text);
+            textOne(
+              ctx,
+              st.studentLabel || "",
+              sx,
+              sy + cardH * 0.28,
+              cardW * 0.9,
+              Math.min(e.u * 0.03, cardH * 0.16),
+              700,
+              P.text,
+            );
+            ctx.restore();
+          }
+
+          // outcome: bulb + label above the student card
+          const bulbA = Math.max(cardA(1) * 0.9, bulbOn);
+          if (bulbA > 0) {
+            ctx.save();
+            fadeIn(ctx, bulbA, 0);
+            const sizeO = Math.min(e.u * 0.027, 14);
+            ctx.font = f(700, sizeO);
+            const tw = ctx.measureText(st.outcome || "").width;
+            const iconS = sizeO * 1.7;
+            const total = iconS * 1.5 + tw;
+            const gx = sx;
+            const gy = sy - cardH / 2 - e.u * (e.vert ? 0.05 : 0.055);
+            const ix = gx - total / 2 + iconS * 0.75;
+            glowOn(
+              ctx,
+              P.accent,
+              e.u * 0.02 * (0.6 + 0.4 * Math.sin(e.t * 2.6)),
+            );
+            ICON.bulb(ctx, ix, gy, iconS, P.accent, e.t);
+            glowOff(ctx);
+            ctx.fillStyle = P.accent;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(st.outcome || "", ix + iconS * 0.85, gy + 1);
+            ctx.restore();
+          }
+
+          for (let i = 0; i < supports.length; i += 1) {
+            const a = appear(e.p, 1.6 + i * 0.28, 0.1, 0.26);
+            const flow = flowBase(i);
+            if (a <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, a, 0);
+            const offs = supports.length === 3 ? [-1, 0, 1] : [-1, 1];
+            const off = offs[i];
+            ctx.strokeStyle = P.accent;
+            ctx.lineWidth = Math.max(1.8, e.u * 0.007);
+            ctx.setLineDash([8, 7]);
+            ctx.lineDashOffset = -e.t * 26;
+            ctx.globalAlpha *= 0.35 + 0.65 * flow;
+            let mx, my;
+            if (!e.vert) {
+              const y1 = ay + (off - 0.5) * cardH * 0.5;
+              const y2 = sy + (off - 0.5) * cardH * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(ax + cardW * 0.58, y1);
+              ctx.quadraticCurveTo(
+                (ax + sx) / 2,
+                (y1 + y2) / 2 + off * e.u * 0.045,
+                sx - cardW * 0.58,
+                y2,
+              );
+              ctx.stroke();
+              mx = (ax + sx) / 2;
+              my = (y1 + y2) / 2 + off * e.u * 0.045;
+            } else {
+              const x1 = ax + (off - 0.5) * cardW * 0.4;
+              const x2 = sx + (off - 0.5) * cardW * 0.4;
+              ctx.beginPath();
+              ctx.moveTo(x1, ay + cardH * 0.64);
+              ctx.quadraticCurveTo(
+                (x1 + x2) / 2 + off * e.u * 0.045,
+                (ay + sy) / 2,
+                x2,
+                sy - cardH * 0.64,
+              );
+              ctx.stroke();
+              mx = (x1 + x2) / 2 + off * e.u * 0.045;
+              my = (ay + sy) / 2;
+            }
+            ctx.setLineDash([]);
+            const sizeL = Math.min(e.u * 0.027, 14);
+            ctx.font = f(600, sizeL);
+            const tw = ctx.measureText(supports[i]).width;
+            let lx;
+            let ly;
+            if (!e.vert) {
+              lx = mx;
+              ly = my - sizeL * 1.15;
+            } else {
+              const frac = (i + 1) / (supports.length + 1);
+              ly = lerp(ay + cardH * 0.64, sy - cardH * 0.64, frac);
+              lx = mx + tw / 2 + sizeL * 0.8;
+            }
+            panel(
+              ctx,
+              lx - tw / 2 - sizeL * 0.5,
+              ly - sizeL * 0.85,
+              tw + sizeL,
+              sizeL * 1.7,
+              sizeL * 0.85,
+              P,
+              {
+                fill: P.background,
+                strokeColor: P.border,
+                lw: 1.2,
+              },
+            );
+            ctx.fillStyle = P.text;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(supports[i], lx, ly + 0.5);
+            ctx.restore();
+          }
+        }
+
+        // ---------- slide 4: where errors appear ----------
+        function drawRisks(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const items = st.items || [];
+          const bandY = e.y0 + e.u * 0.01;
+          const bandH = e.y1 - bandY;
+          const bubbleH = Math.min(
+            e.u * 0.2,
+            bandH * (e.vert ? 0.34 : 0.3),
+            150,
+          );
+          const bubbleW = Math.min(e.x1 - e.x0, e.u * 0.74);
+          const bx = (e.x0 + e.x1) / 2 - bubbleW / 2;
+          const by = bandY;
+
+          const ba = appear(e.p, 0, 0.1, 0.3);
+          if (ba > 0) {
+            ctx.save();
+            fadeIn(ctx, ba, e.u * 0.025);
+            const pulse = 0.5 + 0.5 * Math.sin(e.t * 2.2);
+            glowOn(ctx, P.danger, e.u * 0.018 * pulse);
+            panel(ctx, bx, by, bubbleW, bubbleH, 16, P, {
+              fill: P.panel,
+              strokeColor: P.danger,
+              lw: 2,
+            });
+            glowOff(ctx);
+            const sizeT = Math.min(e.u * 0.026, 13);
+            ctx.font = f(700, sizeT);
+            const lw2 =
+              ctx.measureText(st.bubbleLabel || "").width + e.u * 0.032;
+            const lh2 = Math.min(e.u * 0.042, 20);
+            panel(ctx, bx + e.u * 0.025, by - lh2 / 2, lw2, lh2, lh2 / 2, P, {
+              fill: P.background,
+              strokeColor: P.border,
+            });
+            ctx.fillStyle = P.muted_text;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              st.bubbleLabel || "",
+              bx + e.u * 0.025 + lw2 / 2,
+              by - lh2 / 2 + 1,
+            );
+            const barX = bx + bubbleW * 0.06;
+            const barMaxW = bubbleW * 0.6;
+            for (let i = 0; i < 3; i += 1) {
+              const g = clamp01(((e.t * 0.34 + i * 0.16) % 1) / 0.62);
+              const wBar = barMaxW * (i === 2 ? 0.55 : 0.85) * g;
+              const prev = ctx.globalAlpha;
+              ctx.globalAlpha = prev * 0.5;
+              ctx.fillStyle = P.muted_text;
+              rrPath(
+                ctx,
+                barX,
+                by + bubbleH * 0.26 + i * bubbleH * 0.22,
+                Math.max(4, wBar),
+                Math.max(3, bubbleH * 0.08),
+                bubbleH * 0.04,
+              );
+              ctx.fill();
+              ctx.globalAlpha = prev;
+            }
+            const badgeW = Math.min(e.u * 0.13, 100);
+            const badgeH = Math.min(e.u * 0.052, 27);
+            const bX = bx + bubbleW - badgeW - e.u * 0.028;
+            const bY = by + bubbleH - badgeH - e.u * 0.024;
+            panel(ctx, bX, bY, badgeW, badgeH, badgeH / 2, P, {
+              fill: withAlpha(P.danger, 0.14),
+              strokeColor: P.danger,
+              lw: 1.4,
+            });
+            textOne(
+              ctx,
+              st.badgeLabel || "",
+              bX + badgeW / 2,
+              bY + badgeH / 2 + 1,
+              badgeW * 0.86,
+              Math.min(e.u * 0.026, 13),
+              800,
+              P.danger,
+            );
+            ctx.restore();
+          }
+
+          const cardsTop = by + bubbleH + e.u * 0.05;
+          const cardsH = e.y1 - cardsTop;
+          if (cardsH < 60 || ba <= 0) return;
+          const wideRow = !e.vert && e.x1 - e.x0 > e.u * 1.55;
+          const cols = wideRow ? 4 : 2;
+          const rows = Math.ceil(items.length / cols);
+          const gapC = e.u * 0.026;
+          const cw = (e.x1 - e.x0 - (cols - 1) * gapC) / cols;
+          const chh = Math.min((cardsH - (rows - 1) * gapC) / rows, e.u * 0.26);
+          const yStart =
+            cardsTop +
+            Math.max(0, (cardsH - (rows * chh + (rows - 1) * gapC)) / 2);
+
+          for (let i = 0; i < items.length; i += 1) {
+            const row = Math.floor(i / cols);
+            const col = i % cols;
+            const x = e.x0 + col * (cw + gapC);
+            const y = yStart + row * (chh + gapC);
+            const ca = appear(e.p, 1 + i * 0.22, 0.1, 0.28);
+            const lit = litDriver(e, i, 0.3, 0.14);
+            if (ca <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, ca, e.u * 0.018);
+            panel(ctx, x, y, cw, chh, 14, P, {
+              fill: P.panel,
+              strokeColor: lit > 0.5 ? P.accent : P.border,
+              lw: lit > 0.5 ? 1.8 : 1.5,
+            });
+            ctx.save();
+            rrPath(ctx, x, y, cw, chh, 14);
+            ctx.clip();
+            sweepFill(
+              ctx,
+              x,
+              y,
+              cw,
+              chh,
+              P.accent,
+              (e.t * 0.14 + i * 0.25) % 1,
+              0.07,
+            );
+            ctx.restore();
+            const tSize = Math.min(e.u * 0.03, chh * 0.2);
+            const nSize = Math.min(e.u * 0.025, chh * 0.15);
+            if (wideRow) {
+              const iconS = Math.min(chh * 0.32, e.u * 0.045);
+              const iconX = x + iconS * 0.85;
+              const iconY = y + chh * 0.32;
+              RISK_ICONS[i](ctx, iconX, iconY, iconS, P.accent, e.t);
+              textOne(
+                ctx,
+                items[i].label,
+                iconX + iconS * 1.35,
+                iconY,
+                cw - iconS * 2.6 - e.u * 0.03,
+                tSize,
+                700,
+                P.text,
+                "left",
+              );
+              drawLines(
+                ctx,
+                items[i].note,
+                iconX + iconS * 1.35,
+                y + chh * 0.66,
+                cw - iconS * 2.6,
+                nSize * 1.3,
+                nSize,
+                400,
+                P.muted_text,
+                "left",
+                2,
+              );
+            } else {
+              const iconS = Math.min(chh * 0.26, e.u * 0.045);
+              RISK_ICONS[i](
+                ctx,
+                x + cw / 2,
+                y + chh * 0.24,
+                iconS,
+                P.accent,
+                e.t,
+              );
+              textOne(
+                ctx,
+                items[i].label,
+                x + cw / 2,
+                y + chh * 0.52,
+                cw * 0.9,
+                tSize,
+                700,
+                P.text,
+              );
+              drawLines(
+                ctx,
+                items[i].note,
+                x + cw / 2,
+                y + chh * 0.76,
+                cw * 0.92,
+                nSize * 1.3,
+                nSize,
+                400,
+                P.muted_text,
+                "center",
+                2,
+              );
+            }
+            ctx.restore();
+          }
+        }
+
+        // ---------- slide 5: work cycle ----------
+        function drawCycle(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const items = st.items || [];
+          const n = items.length;
+          const bandY = e.y0 + e.u * 0.01;
+          const bandH = e.y1 - bandY;
+          const centers = [];
+
+          if (!e.vert) {
+            const gap = Math.min(e.u * 0.05, 44);
+            const chipW = (e.x1 - e.x0 - (n - 1) * gap) / n;
+            const chipH = Math.min(e.u * 0.13, bandH * 0.3);
+            const totalW = chipW * n + gap * (n - 1);
+            const startX = (e.x0 + e.x1) / 2 - totalW / 2;
+            const rowY = bandY + bandH * 0.5 - chipH / 2;
+            for (let i = 0; i < n; i += 1) {
+              centers.push({
+                x0: startX + i * (chipW + gap),
+                w: chipW,
+                h: chipH,
+                x: startX + i * (chipW + gap) + chipW / 2,
+                y: rowY + chipH / 2,
+              });
+            }
+          } else {
+            const chipH = Math.min(
+              (bandH - (n - 1) * e.u * 0.02) / n,
+              e.u * 0.115,
+            );
+            const gapY = (bandH - n * chipH) / (n - 1);
+            const chipW = Math.min(e.x1 - e.x0, e.u * 0.72);
+            const startX = (e.x0 + e.x1) / 2 - chipW / 2;
+            for (let i = 0; i < n; i += 1) {
+              centers.push({
+                x0: startX,
+                w: chipW,
+                h: chipH,
+                gy: gapY,
+                x: startX + chipW / 2,
+                y: bandY + i * (chipH + gapY) + chipH / 2,
+              });
+            }
+          }
+
+          for (let i = 0; i < n - 1; i += 1) {
+            const ca = appear(e.p, 0.5 + i * 0.12, 0.1, 0.22);
+            if (ca <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, ca, 0);
+            const a = centers[i];
+            const b = centers[i + 1];
+            if (!e.vert)
+              arrow(ctx, a.x0 + a.w + 2, a.y, b.x0 - 2, b.y, P.accent, 2);
+            else
+              arrow(
+                ctx,
+                a.x,
+                a.y + a.h / 2 + 2,
+                b.x,
+                b.y - b.h / 2 - 2,
+                P.accent,
+                2,
+              );
+            ctx.restore();
+          }
+
+          for (let i = 0; i < n; i += 1) {
+            const it = items[i];
+            const c = centers[i];
+            const ca = appear(e.p, 0.15 + i * 0.13, 0.1, 0.26);
+            if (ca <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, ca, e.u * 0.018);
+            const lit = litDriver(e, i, 0.12, 0.13);
+            const isCheck = i === 3;
+            const isDecision = i === 4;
+            const strokeCol = lit > 0.5 || isCheck ? P.accent : P.border;
+            panel(ctx, c.x0, c.y - c.h / 2, c.w, c.h, 14, P, {
+              fill: isDecision && lit > 0.5 ? P.accent_soft : P.panel,
+              strokeColor: strokeCol,
+              lw: strokeCol === P.accent ? 2 : 1.5,
+            });
+            const icon = CYCLE_ICONS[i];
+            const iconS = c.h * 0.32;
+            const iconCol = lit > 0.5 || isCheck ? P.accent : P.muted_text;
+            if (!e.vert) {
+              icon(
+                ctx,
+                c.x0 + c.w * 0.32,
+                c.y - c.h * 0.16,
+                iconS,
+                iconCol,
+                isCheck ? e.t : undefined,
+              );
+              textOne(
+                ctx,
+                it.label,
+                c.x,
+                c.y + c.h * 0.24,
+                c.w * 0.88,
+                Math.min(e.u * 0.031, c.h * 0.24),
+                700,
+                P.text,
+              );
+              if (it.note && i === 3) {
+                textOne(
+                  ctx,
+                  it.note,
+                  c.x,
+                  c.y + c.h / 2 + e.u * 0.035,
+                  c.w * 1.15,
+                  Math.min(e.u * 0.024, 13),
+                  400,
+                  P.muted_text,
+                );
+              }
+            } else {
+              icon(
+                ctx,
+                c.x0 + c.h * 0.5,
+                c.y,
+                c.h * 0.4,
+                iconCol,
+                isCheck ? e.t : undefined,
+              );
+              textOne(
+                ctx,
+                it.label,
+                c.x0 + c.h * 1.02,
+                c.y + 1,
+                c.w * 0.36,
+                Math.min(e.u * 0.03, c.h * 0.36),
+                700,
+                P.text,
+                "left",
+              );
+              if (it.note && i === 3) {
+                textOne(
+                  ctx,
+                  it.note,
+                  c.x0 + c.w - c.h * 0.4,
+                  c.y + 1,
+                  c.w * 0.4,
+                  Math.min(e.u * 0.024, c.h * 0.26),
+                  400,
+                  P.muted_text,
+                  "right",
+                );
+              }
+            }
+            if (isDecision && lit > 0.5) {
+              ICON.check(
+                ctx,
+                !e.vert ? c.x0 + c.w - c.h * 0.3 : c.x0 + c.w - c.h * 0.42,
+                !e.vert ? c.y - c.h * 0.16 : c.y,
+                c.h * 0.26,
+                P.accent,
+                Math.max(2, c.h * 0.08),
+              );
+            }
+            if (isCheck) {
+              const pr = 0.5 + 0.5 * Math.sin(e.t * 2.4);
+              const prev = ctx.globalAlpha;
+              ctx.globalAlpha = prev * (0.35 + 0.45 * pr);
+              ctx.strokeStyle = P.accent;
+              ctx.lineWidth = 2;
+              rrPath(ctx, c.x0 - 5, c.y - c.h / 2 - 5, c.w + 10, c.h + 10, 18);
+              ctx.stroke();
+              ctx.globalAlpha = prev;
+            }
+            ctx.restore();
+          }
+
+          const lp = appear(e.p, 2.6, 0.1, 0.3);
+          if (lp > 0) {
+            ctx.save();
+            fadeIn(ctx, lp, 0);
+            const a = centers[3];
+            const b = centers[2];
+            ctx.setLineDash([5, 6]);
+            ctx.lineDashOffset = -e.t * 24;
+            ctx.strokeStyle = P.muted_text;
+            ctx.lineWidth = 1.7;
+            if (!e.vert) {
+              ctx.beginPath();
+              ctx.moveTo(a.x0 + a.w * 0.5, a.y - a.h * 0.75);
+              ctx.quadraticCurveTo(
+                (a.x0 + b.x0) / 2 + a.w * 0.15,
+                a.y - a.h * 1.4,
+                b.x0 + b.w * 0.5,
+                b.y - b.h * 0.75,
+              );
+              ctx.stroke();
+              ctx.setLineDash([]);
+              textOne(
+                ctx,
+                st.loopLabel || "",
+                (a.x0 + a.w * 0.5 + b.x0 + b.w * 0.5) / 2,
+                a.y - a.h * 1.5,
+                e.u * 0.18,
+                Math.min(e.u * 0.024, 13),
+                600,
+                P.muted_text,
+              );
+            } else {
+              const rx = a.x0 + a.w + e.u * 0.04;
+              ctx.beginPath();
+              ctx.moveTo(a.x0 + a.w * 0.38, a.y);
+              ctx.quadraticCurveTo(
+                rx + e.u * 0.05,
+                (a.y + b.y) / 2,
+                b.x0 + b.w * 0.38,
+                b.y,
+              );
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.save();
+              ctx.translate(rx + e.u * 0.015, (a.y + b.y) / 2);
+              ctx.rotate(Math.PI / 2);
+              textOne(
+                ctx,
+                st.loopLabel || "",
+                0,
+                0,
+                e.u * 0.2,
+                Math.min(e.u * 0.024, 13),
+                600,
+                P.muted_text,
+              );
+              ctx.restore();
+            }
+            ctx.restore();
+          }
+
+          const tk = appear(e.p, 2.2, 0.1, 0.3);
+          if (tk > 0) {
+            ctx.save();
+            fadeIn(ctx, tk, 0);
+            const frac = (e.t * 0.22) % 1;
+            const seg = frac * (n - 1);
+            const i0 = Math.min(n - 2, Math.floor(seg));
+            const ft = seg - i0;
+            const a = centers[i0];
+            const b = centers[i0 + 1];
+            const px = lerp(a.x, b.x, ft);
+            const py = lerp(a.y, b.y, ft);
+            glowOn(ctx, P.accent, e.u * 0.018);
+            ctx.fillStyle = P.accent;
+            ctx.beginPath();
+            ctx.arc(px, py, Math.max(3, e.u * 0.009), 0, TAU);
+            ctx.fill();
+            glowOff(ctx);
+            ctx.restore();
+          }
+        }
+
+        // ---------- slide 6: human advantage network ----------
+        function drawAdvantage(ctx, frame, e) {
+          const P = e.P;
+          const st = frame.step;
+          const items = st.items || [];
+          const bandY = e.y0 + e.u * 0.02;
+          const bandH = e.y1 - bandY;
+          const cx = (e.x0 + e.x1) / 2;
+          const cy = bandY + bandH / 2;
+          const showNotes = !e.vert;
+          const nodeH = Math.min(
+            e.u * (showNotes ? 0.115 : 0.08),
+            showNotes ? 92 : 46,
+          );
+          const nodeW = Math.min(
+            e.u * 0.3,
+            (e.x1 - e.x0) * (showNotes ? 0.3 : 0.52),
+          );
+          const outerLabelSize = Math.min(e.u * 0.024, 13);
+          ctx.font = f(600, outerLabelSize);
+          const outerW =
+            ctx.measureText(st.outerLabel || "").width + outerLabelSize * 1.8;
+          const outerH = outerLabelSize * 2;
+          const rx = Math.max(
+            (e.x1 - e.x0) / 2 - nodeW / 2 - e.u * 0.02,
+            nodeW * 0.7,
+          );
+          const ry = Math.max(
+            bandH / 2 - nodeH / 2 - outerH * 0.8 - e.u * 0.03,
+            nodeH,
+          );
+          const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+          const nodes = items.map((it, i) => {
+            const a = angles[i];
+            return {
+              x: cx + Math.cos(a) * rx,
+              y: cy + Math.sin(a) * ry,
+              label: it.label,
+              note: it.note || "",
+            };
+          });
+
+          const ra = appear(e.p, 3.2, 0.1, 0.3);
+          if (ra > 0) {
+            ctx.save();
+            fadeIn(ctx, ra, 0);
+            ctx.globalAlpha *= 0.5;
+            ctx.strokeStyle = P.border;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (let i = 0; i < nodes.length; i += 1) {
+            const sa = appear(e.p, 1 + i * 0.16, 0.1, 0.26);
+            if (sa <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, sa, 0);
+            ctx.globalAlpha *= 0.75;
+            ctx.strokeStyle = P.accent;
+            ctx.lineWidth = Math.max(1.6, e.u * 0.006);
+            ctx.setLineDash([7, 6]);
+            ctx.lineDashOffset = -e.t * 18;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(nodes[i].x, nodes[i].y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          const oa = appear(e.p, 3.6, 0.1, 0.3);
+          if (oa > 0) {
+            ctx.save();
+            fadeIn(ctx, oa, 0);
+            ctx.globalAlpha *= 0.55;
+            ctx.strokeStyle = P.muted_text;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 8]);
+            ctx.lineDashOffset = -e.t * 10;
+            ctx.beginPath();
+            ctx.ellipse(
+              cx,
+              cy,
+              Math.min(rx + nodeH * 0.7, (e.x1 - e.x0) / 2 - 2),
+              Math.min(ry + nodeH * 0.62 + outerH, bandH / 2 - 2),
+              0,
+              0,
+              TAU,
+            );
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha /= 0.55;
+            const oy = Math.min(
+              cy + ry + nodeH / 2 + outerH * 0.85,
+              bandY + bandH - outerH / 2 - 2,
+            );
+            panel(
+              ctx,
+              cx - outerW / 2,
+              oy - outerH / 2,
+              outerW,
+              outerH,
+              outerH / 2,
+              P,
+              {
+                fill: P.background,
+                strokeColor: P.border,
+              },
+            );
+            ctx.fillStyle = P.muted_text;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(st.outerLabel || "", cx, oy + 0.5);
+            ctx.restore();
+          }
+
+          const cA = appear(e.p, 0, 0.1, 0.3);
+          if (cA > 0) {
+            ctx.save();
+            fadeIn(ctx, cA, e.u * 0.02);
+            const r = Math.min(rx, ry) * 0.42;
+            const pulse = 0.5 + 0.5 * Math.sin(e.t * 2);
+            glowOn(ctx, P.accent, e.u * (0.015 + 0.02 * pulse));
+            ctx.fillStyle = P.accent;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, TAU);
+            ctx.fill();
+            glowOff(ctx);
+            const sizeC = Math.min(e.u * 0.034, r * 0.5);
+            textOne(
+              ctx,
+              st.centerLabel || "",
+              cx,
+              cy + 1,
+              r * 1.6,
+              sizeC,
+              800,
+              P.background,
+            );
+            ctx.restore();
+          }
+
+          for (let i = 0; i < nodes.length; i += 1) {
+            const nd = nodes[i];
+            const na = appear(e.p, 1.3 + i * 0.16, 0.1, 0.28);
+            if (na <= 0) continue;
+            ctx.save();
+            fadeIn(ctx, na, e.u * 0.02);
+            panel(
+              ctx,
+              nd.x - nodeW / 2,
+              nd.y - nodeH / 2,
+              nodeW,
+              nodeH,
+              Math.min(16, nodeH * 0.5),
+              P,
+              {
+                fill: P.panel,
+                strokeColor: P.accent,
+                lw: 1.8,
+              },
+            );
+            const iconS = nodeH * 0.34;
+            const iconX = nd.x - nodeW / 2 + iconS * 1.1;
+            if (showNotes) {
+              SKILL_ICONS[i](ctx, iconX, nd.y - nodeH * 0.06, iconS, P.accent);
+              textOne(
+                ctx,
+                nd.label,
+                iconX + iconS * 0.85,
+                nd.y - nodeH * 0.16,
+                nd.x + nodeW / 2 - iconX - iconS * 1.0,
+                Math.min(e.u * 0.028, nodeH * 0.22),
+                700,
+                P.text,
+                "left",
+              );
+              textOne(
+                ctx,
+                nd.note,
+                iconX + iconS * 0.85,
+                nd.y + nodeH * 0.2,
+                nd.x + nodeW / 2 - iconX - iconS * 1.0,
+                Math.min(e.u * 0.022, nodeH * 0.16),
+                400,
+                P.muted_text,
+                "left",
+              );
+            } else {
+              SKILL_ICONS[i](
+                ctx,
+                nd.x - nodeW / 2 + iconS * 1.0,
+                nd.y,
+                iconS,
+                P.accent,
+              );
+              textOne(
+                ctx,
+                nd.label,
+                nd.x - nodeW / 2 + iconS * 2.0,
+                nd.y + 1,
+                nodeW - iconS * 2.3,
+                Math.min(e.u * 0.028, nodeH * 0.36),
+                700,
+                P.text,
+                "left",
+              );
+            }
+            const breathe = 0.5 + 0.5 * Math.sin(e.t * 1.8 + i * 1.3);
+            const prev = ctx.globalAlpha;
+            ctx.globalAlpha = prev * (0.2 + 0.35 * breathe);
+            ctx.strokeStyle = P.accent_soft;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(nd.x, nd.y, Math.max(nodeW, nodeH) * 0.54, 0, TAU);
+            ctx.stroke();
+            ctx.globalAlpha = prev;
+            ctx.restore();
+          }
+        }
+
+        // ---------- scene ----------
+        const SLIDES = [
+          drawPipeline,
+          drawProfession,
+          drawGoal,
+          drawLearning,
+          drawRisks,
+          drawCycle,
+          drawAdvantage,
+        ];
+
+        window.AppScene = {
+          reset() {},
+
+          draw(ctx, frame) {
+            const w = frame.width;
+            const h = frame.height;
+            if (w <= 20 || h <= 20) return;
+
+            const entering = frame.stepIndex !== frame.fromStepIndex;
+            frame._entrance = entering ? easeOut(frame.transitionProgress) : 1;
+
+            const e = env(ctx, frame);
+            const renderer = SLIDES[frame.stepIndex] || drawPipeline;
+            ctx.save();
+            try {
+              renderer(ctx, frame, e);
+            } finally {
+              ctx.restore();
+            }
+          },
+        };
+      })();
+      (() => {
+        "use strict";
+
+        const scene = window.AppScene;
+        const steps = APP_CONFIG.steps;
+        const timing = APP_CONFIG.timing;
+
+        const get = (id) => document.getElementById(id);
+        const elements = {
+          appRoot: get("appRoot"),
+          stage: get("stage"),
+          visualFrame: get("visualFrame"),
+          canvas: get("sceneCanvas"),
+          sceneHost: get("sceneHost"),
+          mobileDetailsButton: get("mobileDetailsButton"),
+          desktopAdditionalText: get("desktopAdditionalText"),
+          detailsBackdrop: get("detailsBackdrop"),
+          detailsDialog: get("detailsDialog"),
+          detailsTitle: get("detailsTitle"),
+          detailsText: get("detailsText"),
+          closeDetailsButton: get("closeDetailsButton"),
+          mobileSubtitle: get("mobileSubtitle"),
+          desktopSubtitle: get("desktopSubtitle"),
+          modalStep: get("modalStepIndicator"),
+          playButton: get("playButton"),
+          playIcon: get("playIcon"),
+          settingsButton: get("settingsButton"),
+          backdrop: get("settingsBackdrop"),
+          dialog: get("settingsDialog"),
+          closeSettings: get("closeSettingsButton"),
+          autoMode: get("autoModeButton"),
+          stepMode: get("stepModeButton"),
+          nextStep: get("nextStepButton"),
+          speed: get("speedSelect"),
+          portrait: get("portraitToggle"),
+          reset: get("resetButton"),
+        };
+
+        function showFatalError(message) {
+          const panel = document.createElement("div");
+          panel.setAttribute("role", "alert");
+          panel.style.cssText =
+            "position:absolute;inset:16px;z-index:10;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:12px;background:var(--app-panel);color:var(--app-text);text-align:center;font:16px/1.5 system-ui";
+          panel.textContent = message;
+          elements.stage.appendChild(panel);
+          console.error("[app-generator]", message);
+        }
+
+        const hasCanvasScene = Boolean(
+          scene && typeof scene.draw === "function",
+        );
+        const hasDomScene = Boolean(
+          scene &&
+          typeof scene.mount === "function" &&
+          typeof scene.render === "function",
+        );
+
+        if (!hasCanvasScene && !hasDomScene) {
+          showFatalError(
+            "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
+          );
+          return;
+        }
+
+        const paletteCssVariables = {
+          background: "--app-bg",
+          panel: "--app-panel",
+          accent: "--app-accent",
+          accent_dark: "--app-accent-dark",
+          text: "--app-text",
+          muted_text: "--app-muted",
+          subtitle_background: "--app-subtitle-bg",
+          modal_scrim: "--app-modal-scrim",
+          border: "--app-border",
+          control_background: "--app-control-bg",
+          danger: "--app-danger",
+          accent_soft: "--app-accent-soft",
+          accent_glow: "--app-accent-glow",
+          control_hover: "--app-control-hover",
+          dialog_shadow: "--app-dialog-shadow",
+          keyboard_background: "--app-keyboard-bg",
+        };
+
+        for (const [key, variable] of Object.entries(paletteCssVariables)) {
+          const value = APP_CONFIG.palette[key];
+          if (typeof value === "string") {
+            document.documentElement.style.setProperty(variable, value);
+          }
+        }
+
+        const layoutProfile =
+          APP_CONFIG.layoutProfiles[APP_CONFIG.layoutProfile] ||
+          APP_CONFIG.layoutProfiles.shorts;
+        document.documentElement.style.setProperty(
+          "--right-reserved",
+          layoutProfile.right_reserved_px + "px",
+        );
+        document.documentElement.style.setProperty(
+          "--bottom-reserved",
+          layoutProfile.bottom_reserved_vh + "vh",
+        );
+
+        elements.canvas.hidden = !hasCanvasScene;
+        elements.sceneHost.hidden = !hasDomScene;
+        const sceneRoot = hasDomScene
+          ? elements.sceneHost.attachShadow({ mode: "open" })
+          : null;
+
+        if (
+          !Array.isArray(steps) ||
+          steps.length < timing.minSteps ||
+          steps.length > timing.maxSteps
+        ) {
+          showFatalError(
+            "Некорректная конфигурация шагов. Проверьте файл scene.json.",
+          );
+          return;
+        }
+
+        const ctx = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+        const previousCanvas = hasCanvasScene
+          ? document.createElement("canvas")
+          : null;
+        const currentCanvas = hasCanvasScene
+          ? document.createElement("canvas")
+          : null;
+        const previousCtx = hasCanvasScene
+          ? previousCanvas.getContext("2d")
+          : null;
+        const currentCtx = hasCanvasScene
+          ? currentCanvas.getContext("2d")
+          : null;
+
+        if (hasCanvasScene && (!ctx || !previousCtx || !currentCtx)) {
+          showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+          return;
+        }
+
+        const state = {
+          mode: timing.defaultMode,
+          isPlaying: false,
+          currentStep: 0,
+          speed: timing.defaultSpeed,
+          videoMode: timing.defaultVideoMode,
+          controlsHidden: false,
+          elapsedMs: 0,
+          waitElapsedMs: 0,
+          deltaMs: 0,
+          transition: null,
+        };
+
+        let cssWidth = 0;
+        let cssHeight = 0;
+        let pixelRatio = 1;
+        let lastTimestamp = 0;
+        let animationFrameId = 0;
+        let returnFocusTo = null;
+        let detailsReturnFocusTo = null;
+        let subtitleRevision = 0;
+        let sceneInitialized = false;
+
+        function setCanvasSize(canvas) {
+          if (!canvas) return;
+          canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+          canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+        }
+
+        function resizeCanvas() {
+          const rect = elements.visualFrame.getBoundingClientRect();
+          cssWidth = rect.width;
+          cssHeight = rect.height;
+          pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+          if (cssWidth <= 0 || cssHeight <= 0) return;
+
+          if (hasCanvasScene) {
+            setCanvasSize(elements.canvas);
+            setCanvasSize(previousCanvas);
+            setCanvasSize(currentCanvas);
+          }
+
+          if (!sceneInitialized) return;
+
+          if (typeof scene.resize === "function") {
+            scene.resize({ width: cssWidth, height: cssHeight, pixelRatio });
+          }
+
+          drawFrame();
+        }
+
+        function createFrame(
+          stepIndex,
+          transitionProgress,
+          fromStepIndex = stepIndex,
+        ) {
+          return {
+            stepIndex,
+            step: steps[stepIndex],
+            fromStepIndex,
+            fromStep: steps[fromStepIndex],
+            toStepIndex: stepIndex,
+            toStep: steps[stepIndex],
+            width: cssWidth,
+            height: cssHeight,
+            elapsedMs: state.elapsedMs,
+            deltaMs: state.deltaMs,
+            transitionProgress,
+            speed: state.speed,
+            videoMode: state.videoMode,
+            palette: APP_CONFIG.palette,
+            fit: APP_CONFIG.visualizationFit,
+          };
+        }
+
+        function drawTo(
+          targetContext,
+          stepIndex,
+          transitionProgress,
+          fromStepIndex = stepIndex,
+        ) {
+          if (!targetContext) return;
+          targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          targetContext.clearRect(0, 0, cssWidth, cssHeight);
+          targetContext.save();
+
+          try {
+            scene.draw(
+              targetContext,
+              createFrame(stepIndex, transitionProgress, fromStepIndex),
+            );
+          } finally {
+            targetContext.restore();
+          }
+        }
+
+        function drawFrame() {
+          if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+          const progress = state.transition
+            ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+            : 1;
+          const fromStepIndex = state.transition
+            ? state.transition.from
+            : state.currentStep;
+          const toStepIndex = state.transition
+            ? state.transition.to
+            : state.currentStep;
+
+          if (hasDomScene) {
+            scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+          }
+
+          if (!hasCanvasScene) return;
+
+          if (state.transition) {
+            const progress = Math.min(
+              1,
+              state.transition.elapsedMs / timing.transitionMs,
+            );
+            drawTo(
+              previousCtx,
+              state.transition.from,
+              progress,
+              state.transition.from,
+            );
+            drawTo(
+              currentCtx,
+              state.transition.to,
+              progress,
+              state.transition.from,
+            );
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+            ctx.globalAlpha = 1 - progress;
+            ctx.drawImage(previousCanvas, 0, 0);
+            ctx.globalAlpha = progress;
+            ctx.drawImage(currentCanvas, 0, 0);
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          drawTo(ctx, state.currentStep, 1);
+        }
+
+        function updateIndicators(animateSubtitle) {
+          const stepNumber = state.currentStep + 1;
+          const label = "Шаг " + stepNumber + " / " + steps.length;
+          elements.modalStep.textContent = label;
+
+          const currentStep = steps[state.currentStep];
+          const subtitle = currentStep.subtitle;
+          const additionalText = currentStep.additional_text || "";
+          const hasAdditionalText = Boolean(additionalText.trim());
+          elements.desktopAdditionalText.textContent = additionalText;
+          elements.desktopAdditionalText.hidden = !hasAdditionalText;
+          elements.mobileDetailsButton.hidden = !hasAdditionalText;
+          elements.detailsTitle.textContent = currentStep.heading;
+          elements.detailsText.textContent = additionalText;
+          const targets = [elements.mobileSubtitle, elements.desktopSubtitle];
+          const revision = ++subtitleRevision;
+
+          for (const target of targets) {
+            if (animateSubtitle) target.classList.add("updating");
+            target.textContent = subtitle;
+          }
+
+          if (animateSubtitle) {
+            requestAnimationFrame(() => {
+              if (revision !== subtitleRevision) return;
+              requestAnimationFrame(() => {
+                if (revision !== subtitleRevision) return;
+                for (const target of targets)
+                  target.classList.remove("updating");
+              });
+            });
+          } else {
+            for (const target of targets) target.classList.remove("updating");
+          }
+
+          updateControls();
+        }
+
+        function updateControls() {
+          const isAuto = state.mode === "auto";
+          elements.autoMode.setAttribute("aria-pressed", String(isAuto));
+          elements.stepMode.setAttribute("aria-pressed", String(!isAuto));
+          elements.nextStep.disabled =
+            isAuto ||
+            Boolean(state.transition) ||
+            state.currentStep >= steps.length - 1;
+
+          elements.playButton.setAttribute(
+            "aria-label",
+            state.isPlaying ? "Пауза" : "Продолжить воспроизведение",
+          );
+          elements.playIcon.innerHTML = state.isPlaying
+            ? '<path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/>'
+            : '<path d="m7 4 13 8-13 8z" fill="currentColor"/>';
+
+          elements.appRoot.classList.toggle("is-portrait", state.videoMode);
+          elements.appRoot.classList.toggle(
+            "controls-hidden",
+            state.controlsHidden,
+          );
+          elements.settingsButton.setAttribute(
+            "aria-expanded",
+            String(elements.backdrop.classList.contains("open")),
+          );
+          elements.portrait.checked = state.videoMode;
+          elements.speed.value = String(state.speed);
+        }
+
+        function startTransition(nextStep) {
+          if (state.transition || nextStep < 0 || nextStep >= steps.length)
+            return;
+
+          state.transition = {
+            from: state.currentStep,
+            to: nextStep,
+            elapsedMs: 0,
+          };
+          state.waitElapsedMs = 0;
+          updateControls();
+        }
+
+        function setMode(mode) {
+          if (mode !== "auto" && mode !== "step") return;
+          if (state.mode === mode) return;
+
+          if (mode === "step") {
+            if (state.transition) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+            }
+            state.mode = "step";
+            state.isPlaying = false;
+            state.waitElapsedMs = 0;
+          } else {
+            state.mode = "auto";
+            state.isPlaying = true;
+            state.waitElapsedMs = 0;
+          }
+
+          updateIndicators(false);
+          drawFrame();
+        }
+
+        function setPlaying(playing) {
+          state.isPlaying = Boolean(playing);
+          updateControls();
+        }
+
+        function nextStep() {
+          if (
+            state.mode !== "step" ||
+            state.transition ||
+            state.currentStep >= steps.length - 1
+          )
+            return;
+
+          state.isPlaying = true;
+          startTransition(state.currentStep + 1);
+          updateControls();
+        }
+
+        function setSpeed(value) {
+          const parsed = Number(value);
+          if (!timing.speeds.includes(parsed)) return;
+          state.speed = parsed;
+          updateControls();
+        }
+
+        function setVideoMode(enabled) {
+          state.videoMode = Boolean(enabled);
+          updateControls();
+          requestAnimationFrame(resizeCanvas);
+        }
+
+        function reset() {
+          state.mode = timing.defaultMode;
+          state.isPlaying = true;
+          state.currentStep = 0;
+          state.elapsedMs = 0;
+          state.waitElapsedMs = 0;
+          state.transition = null;
+
+          if (typeof scene.reset === "function") scene.reset();
+          updateIndicators(true);
+          drawFrame();
+        }
+
+        function openSettings() {
+          if (!elements.detailsBackdrop.hidden) closeDetails();
+          returnFocusTo = document.activeElement;
+          elements.backdrop.classList.add("open");
+          elements.backdrop.setAttribute("aria-hidden", "false");
+          elements.settingsButton.setAttribute("aria-expanded", "true");
+          elements.appRoot.inert = true;
+          elements.dialog.focus();
+        }
+
+        function closeSettings() {
+          elements.backdrop.classList.remove("open");
+          elements.backdrop.setAttribute("aria-hidden", "true");
+          elements.settingsButton.setAttribute("aria-expanded", "false");
+          elements.appRoot.inert = false;
+
+          if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+            returnFocusTo.focus();
+          }
+        }
+
+        function toggleSettings() {
+          if (elements.backdrop.classList.contains("open")) closeSettings();
+          else openSettings();
+        }
+
+        function openDetails() {
+          if (!elements.backdrop.classList.contains("open")) {
+            detailsReturnFocusTo = document.activeElement;
+            elements.detailsBackdrop.hidden = false;
+            elements.detailsBackdrop.setAttribute("aria-hidden", "false");
+            elements.appRoot.inert = true;
+            elements.detailsDialog.focus();
+          }
+        }
+
+        function closeDetails() {
+          elements.detailsBackdrop.hidden = true;
+          elements.detailsBackdrop.setAttribute("aria-hidden", "true");
+          elements.appRoot.inert = false;
+          if (
+            detailsReturnFocusTo &&
+            typeof detailsReturnFocusTo.focus === "function"
+          ) {
+            detailsReturnFocusTo.focus();
+          }
+        }
+
+        function update(dt) {
+          if (!state.isPlaying) return;
+
+          const scaledDelta = dt * state.speed;
+          state.elapsedMs += scaledDelta;
+
+          if (state.transition) {
+            state.transition.elapsedMs += scaledDelta;
+
+            if (state.transition.elapsedMs >= timing.transitionMs) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+              state.waitElapsedMs = 0;
+
+              if (state.mode === "step") state.isPlaying = false;
+              updateIndicators(true);
+            }
+            return;
+          }
+
+          if (state.mode === "auto") {
+            state.waitElapsedMs += scaledDelta;
+
+            if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+              startTransition((state.currentStep + 1) % steps.length);
+            }
+          }
+        }
+
+        function animationLoop(timestamp) {
+          const dt = lastTimestamp
+            ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+            : 0;
+          lastTimestamp = timestamp;
+          state.deltaMs = dt;
+
+          update(dt);
+          drawFrame();
+          animationFrameId = requestAnimationFrame(animationLoop);
+        }
+
+        function isInteractiveTarget(event) {
+          const path =
+            typeof event.composedPath === "function"
+              ? event.composedPath()
+              : [event.target];
+
+          return path.some((target) => {
+            if (!(target instanceof Element)) return false;
+            return (
+              (target instanceof HTMLElement && target.isContentEditable) ||
+              ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+              target.matches(
+                "button, a, [role='button'], [role='slider'], [role='switch']",
+              )
+            );
+          });
+        }
+
+        function handleKeyboard(event) {
+          if (event.isComposing) return;
+
+          const modalIsOpen = elements.backdrop.classList.contains("open");
+          const detailsIsOpen = !elements.detailsBackdrop.hidden;
+
+          if (event.key === "Escape") {
+            if (modalIsOpen || detailsIsOpen) {
+              event.preventDefault();
+              if (modalIsOpen) closeSettings();
+              else closeDetails();
+            }
+            return;
+          }
+
+          if (detailsIsOpen) {
+            if (event.key === "Tab") {
+              event.preventDefault();
+              elements.closeDetailsButton.focus();
+            }
+            return;
+          }
+
+          if (modalIsOpen) {
+            if (event.key === "Tab") {
+              const focusable = Array.from(
+                elements.dialog.querySelectorAll(
+                  'button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+                ),
+              ).filter((element) => !element.hasAttribute("hidden"));
+              const first = focusable[0];
+              const last = focusable.at(-1);
+
+              if (
+                first &&
+                last &&
+                event.shiftKey &&
+                (document.activeElement === first ||
+                  document.activeElement === elements.dialog)
+              ) {
+                event.preventDefault();
+                last.focus();
+              } else if (
+                first &&
+                last &&
+                !event.shiftKey &&
+                document.activeElement === last
+              ) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+            return;
+          }
+
+          if (isInteractiveTarget(event)) return;
+
+          if (
+            !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")
+              .matches
+          ) {
+            return;
+          }
+
+          if (event.code === "Space") {
+            event.preventDefault();
+            state.controlsHidden = !state.controlsHidden;
+            updateControls();
+            return;
+          }
+
+          if (event.key === "ArrowRight") {
+            if (
+              state.mode === "step" &&
+              !state.transition &&
+              state.currentStep < steps.length - 1
+            ) {
+              event.preventDefault();
+              nextStep();
+            }
+            return;
+          }
+
+          const key = event.key.toLowerCase();
+          if (key === "r") reset();
+          else if (key === "s")
+            setMode(state.mode === "auto" ? "step" : "auto");
+          else if (key === "v") setVideoMode(!state.videoMode);
+        }
+
+        function populateSpeedOptions() {
+          for (const value of timing.speeds) {
+            const option = document.createElement("option");
+            option.value = String(value);
+            option.textContent = value + "×";
+            elements.speed.appendChild(option);
+          }
+        }
+
+        elements.playButton.addEventListener("click", () => {
+          setPlaying(!state.isPlaying);
+        });
+        elements.settingsButton.addEventListener("click", toggleSettings);
+        elements.closeSettings.addEventListener("click", closeSettings);
+        elements.mobileDetailsButton.addEventListener("click", openDetails);
+        elements.closeDetailsButton.addEventListener("click", closeDetails);
+        elements.detailsBackdrop.addEventListener("click", (event) => {
+          if (event.target === elements.detailsBackdrop) closeDetails();
+        });
+        elements.backdrop.addEventListener("click", (event) => {
+          if (event.target === elements.backdrop) closeSettings();
+        });
+        elements.autoMode.addEventListener("click", () => setMode("auto"));
+        elements.stepMode.addEventListener("click", () => setMode("step"));
+        elements.nextStep.addEventListener("click", nextStep);
+        elements.speed.addEventListener("change", (event) =>
+          setSpeed(event.target.value),
+        );
+        elements.portrait.addEventListener("change", (event) =>
+          setVideoMode(event.target.checked),
+        );
+        elements.reset.addEventListener("click", reset);
+        window.addEventListener("keydown", handleKeyboard);
+        window.addEventListener("resize", resizeCanvas);
+        document.addEventListener("visibilitychange", () => {
+          lastTimestamp = 0;
+        });
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(resizeCanvas);
+          observer.observe(elements.visualFrame);
+        }
+
+        populateSpeedOptions();
+        updateIndicators(false);
+        resizeCanvas();
+
+        const sceneApi = Object.freeze({
+          get width() {
+            return cssWidth;
+          },
+          get height() {
+            return cssHeight;
+          },
+          steps,
+          getState() {
+            return Object.freeze({
+              mode: state.mode,
+              isPlaying: state.isPlaying,
+              stepIndex: state.currentStep,
+              speed: state.speed,
+              videoMode: state.videoMode,
+            });
+          },
+          setMode,
+          setPlaying,
+          setSpeed,
+          setVideoMode,
+          nextStep,
+          reset,
+        });
+
+        try {
+          if (typeof scene.init === "function") {
+            scene.init(sceneApi);
+          }
+          if (hasDomScene) {
+            scene.mount(sceneRoot, sceneApi);
+          }
+          sceneInitialized = true;
+          resizeCanvas();
+        } catch (error) {
+          console.error("[app-generator] Scene initialization failed:", error);
+          showFatalError(
+            "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
+          );
+          return;
+        }
+
+        animationFrameId = requestAnimationFrame(animationLoop);
+        window.setTimeout(() => {
+          if (!state.isPlaying && state.mode === timing.defaultMode)
+            setPlaying(true);
+        }, timing.autoStartDelayMs);
+
+        window.addEventListener(
+          "pagehide",
+          () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            if (typeof scene.destroy === "function") scene.destroy();
+          },
+          { once: true },
+        );
+      })();
+    </script>
+  </body>
+</html>

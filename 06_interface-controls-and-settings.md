@@ -12,8 +12,6 @@ The generator owns the application title, visualization area, HTML subtitles, de
 
 Do not create, duplicate, or override any of these shared elements in the topic scene. Scene-specific HTML, SVG, CSS, local controls, and event handlers are allowed only inside the supplied ShadowRoot. Do not add global CSS, replacement playback controls, application-level dialogs, or keyboard handlers for shared application behavior.
 
-
-
 The shared details presentation displays additional_text in the desktop sidebar and through a mobile details dialog. A topic scene may provide its own explanatory interaction inside its ShadowRoot, but must not remove or replace this standard content access.
 
 ## Settings Dialog and Accessibility

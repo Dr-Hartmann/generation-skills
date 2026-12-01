@@ -5,6 +5,7 @@
 The app-generator owns the shared runtime, outer DOM, application controls, step state, playback timers, transitions, settings, visualization dimensions, keyboard shortcuts, and the animation loop.
 
 For a specific topic, the agent prepares two logical inputs in memory:
+
 - Topic data: title, description, optional theme, optional layout_profile, ordered slides, supplementary text, subtitles, and optional topic-specific fields.
 - Scene renderer: a window.AppScene object using Canvas, an isolated DOM scene, or both.
 
@@ -40,6 +41,7 @@ At least one path is required: draw(ctx, frame), or both mount(root, api) and re
 ## Frame Contract
 
 The runtime supplies:
+
 - stepIndex, step — the destination/current slide.
 - fromStepIndex, fromStep — the origin slide during a transition.
 - toStepIndex, toStep — the destination slide during a transition.
@@ -63,6 +65,7 @@ The shared interface displays additional_text below the subtitle in the desktop 
 The runtime creates one ShadowRoot inside the scene host and passes it to mount(root, api). The scene may create HTML, SVG, style elements, local controls, and event handlers inside this root. Shadow DOM isolates topic styles and markup from the outer application.
 
 The agent must not:
+
 - Modify document-level html, head, body, metadata, shared shell, or template-owned elements.
 - Create replacement Play/Pause, settings, AUTO/STEP, Reset, subtitle, or step-indicator controls.
 - Register global keyboard handlers for application controls.

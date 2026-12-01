@@ -16,6 +16,7 @@ The agent must not generate or modify the shared application shell independently
 Do **not** create per-task `scene.json` or `scene.js` files. Build the topic data object and the JavaScript source for `window.AppScene` in memory, then pass both to the generator through its `--inline` standard-input mode. The only file produced for delivery is the final standalone HTML document.
 
 The topic data object contains the mini-video title, a concise description, optional theme and layout_profile settings, and the configured number of ordered slides. Every slide must contain:
+
 - `heading` — a short, non-empty heading that is unique within the mini-video.
 - `additional_text` — a string for supplementary slide text; use `""` when no additional text is needed.
 - `subtitle` — one concise subtitle synchronized with that slide.

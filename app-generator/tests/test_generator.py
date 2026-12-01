@@ -7,7 +7,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from generate_app import (
+from generate_app import (  # type: ignore
     SPEC_PATH,
     TEMPLATE_DIR,
     build_html,

@@ -49,8 +49,8 @@
   const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
   const hasDomScene = Boolean(
     scene &&
-      typeof scene.mount === "function" &&
-      typeof scene.render === "function",
+    typeof scene.mount === "function" &&
+    typeof scene.render === "function",
   );
 
   if (!hasCanvasScene && !hasDomScene) {
@@ -116,8 +116,12 @@
   }
 
   const ctx = hasCanvasScene ? elements.canvas.getContext("2d") : null;
-  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
-  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousCanvas = hasCanvasScene
+    ? document.createElement("canvas")
+    : null;
+  const currentCanvas = hasCanvasScene
+    ? document.createElement("canvas")
+    : null;
   const previousCtx = hasCanvasScene ? previousCanvas.getContext("2d") : null;
   const currentCtx = hasCanvasScene ? currentCanvas.getContext("2d") : null;
 
@@ -178,7 +182,11 @@
     drawFrame();
   }
 
-  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+  function createFrame(
+    stepIndex,
+    transitionProgress,
+    fromStepIndex = stepIndex,
+  ) {
     return {
       stepIndex,
       step: steps[stepIndex],
@@ -198,7 +206,12 @@
     };
   }
 
-  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+  function drawTo(
+    targetContext,
+    stepIndex,
+    transitionProgress,
+    fromStepIndex = stepIndex,
+  ) {
     if (!targetContext) return;
     targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     targetContext.clearRect(0, 0, cssWidth, cssHeight);
@@ -238,7 +251,12 @@
         1,
         state.transition.elapsedMs / timing.transitionMs,
       );
-      drawTo(previousCtx, state.transition.from, progress, state.transition.from);
+      drawTo(
+        previousCtx,
+        state.transition.from,
+        progress,
+        state.transition.from,
+      );
       drawTo(currentCtx, state.transition.to, progress, state.transition.from);
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -486,9 +504,10 @@
   }
 
   function isInteractiveTarget(event) {
-    const path = typeof event.composedPath === "function"
-      ? event.composedPath()
-      : [event.target];
+    const path =
+      typeof event.composedPath === "function"
+        ? event.composedPath()
+        : [event.target];
 
     return path.some((target) => {
       if (!(target instanceof Element)) return false;
@@ -639,8 +658,12 @@
   resizeCanvas();
 
   const sceneApi = Object.freeze({
-    get width() { return cssWidth; },
-    get height() { return cssHeight; },
+    get width() {
+      return cssWidth;
+    },
+    get height() {
+      return cssHeight;
+    },
     steps,
     getState() {
       return Object.freeze({

@@ -97,10 +97,9 @@
       aria-hidden="true"
       hidden
     >
-      <section
+      <dialog
         class="details-dialog"
         id="detailsDialog"
-        role="dialog"
         aria-modal="true"
         aria-labelledby="detailsTitle"
         tabindex="-1"
@@ -114,12 +113,18 @@
             aria-label="Закрыть пояснение"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
             </svg>
           </button>
         </header>
         <p class="details-text" id="detailsText"></p>
-      </section>
+      </dialog>
     </div>
 
     <div class="modal-backdrop" id="settingsBackdrop" aria-hidden="true">

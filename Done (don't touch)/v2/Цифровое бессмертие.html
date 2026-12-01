@@ -1,0 +1,2830 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0F0F13" />
+    <meta
+      name="description"
+      content="Чем цифровая память отличается от имитации личности, как работает реконструкция стиля общения и какие вопросы согласия, приватности и ответственности она поднимает."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Цифровое бессмертие: что останется от человека после смерти?</title>
+    <style>
+      :root {
+        --app-bg: #0f0f13;
+        --app-panel: #1a1a20;
+        --app-accent: #2eac65;
+        --app-accent-dark: #1e7a47;
+        --app-text: #ffffff;
+        --app-muted: #a0a0a0;
+        --app-subtitle-bg: #00000080;
+        --app-modal-scrim: rgba(0, 0, 0, 0.62);
+        --app-border: rgba(255, 255, 255, 0.12);
+        --app-control-bg: rgba(255, 255, 255, 0.07);
+        --app-danger: #e5484d;
+        --app-accent-soft: rgba(46, 172, 101, 0.15);
+        --app-accent-glow: rgba(46, 172, 101, 0.055);
+        --app-control-hover: rgba(255, 255, 255, 0.13);
+        --app-dialog-shadow: rgba(0, 0, 0, 0.4);
+        --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+        --font-family:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --subtitle-size: clamp(16px, 4.5vw, 22px);
+        --heading-weight: 800;
+        --body-weight: 400;
+        --subtitle-controls-gap: 24px;
+        --portrait-aspect-ratio: 9 / 16;
+        --right-reserved: 80px;
+        --left-padding: 16px;
+        --header-top-padding: 16px;
+        --bottom-reserved: 25vh;
+        --sidebar-width: clamp(320px, 30vw, 380px);
+        --touch-target: 48px;
+        --modal-max-height: 90dvh;
+        --subtitle-blur: 8px;
+        --settings-scale: 0.95;
+        --subtitle-duration: 300ms;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--app-bg);
+      }
+
+      body {
+        color: var(--app-text);
+        font-family: var(--font-family);
+        font-weight: var(--body-weight);
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--app-text);
+        outline-offset: 3px;
+      }
+
+      .app-root {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: calc(var(--header-top-padding) + env(safe-area-inset-top, 0px))
+          calc(var(--right-reserved) + env(safe-area-inset-right, 0px))
+          calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px))
+          calc(var(--left-padding) + env(safe-area-inset-left, 0px));
+        background: var(--app-bg);
+      }
+
+      .app-header {
+        min-width: 0;
+      }
+
+      .app-header h1 {
+        max-width: 100%;
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: clamp(18px, 2.2vw, 28px);
+        font-weight: var(--heading-weight);
+        line-height: 1.2;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        place-items: stretch;
+      }
+
+      .visual-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            ellipse at 50% 45%,
+            var(--app-accent-glow),
+            transparent 65%
+          ),
+          var(--app-bg);
+      }
+
+      #sceneCanvas {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .scene-host {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+      }
+
+      .details-button {
+        position: absolute;
+        z-index: 4;
+        top: 12px;
+        right: 12px;
+        min-height: var(--touch-target);
+        padding: 0 14px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-control-bg);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .details-button[hidden],
+      .additional-text[hidden],
+      .details-backdrop[hidden] {
+        display: none !important;
+      }
+
+      .subtitle {
+        z-index: 2;
+        max-width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-subtitle-bg);
+        -webkit-backdrop-filter: blur(var(--subtitle-blur));
+        backdrop-filter: blur(var(--subtitle-blur));
+        font-size: var(--subtitle-size);
+        font-weight: 700;
+        line-height: 1.35;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity var(--subtitle-duration) ease,
+          transform var(--subtitle-duration) ease;
+      }
+
+      .subtitle.updating {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      .subtitle-mobile {
+        position: absolute;
+        right: 12px;
+        bottom: calc(var(--touch-target) + 12px + var(--subtitle-controls-gap));
+        left: 12px;
+        display: block;
+      }
+
+      .subtitle-desktop {
+        display: none;
+      }
+
+      .control-bar {
+        position: absolute;
+        z-index: 3;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        transition:
+          opacity 0.2s ease,
+          visibility 0.2s ease;
+      }
+
+      .app-root.controls-hidden .control-bar {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .icon-button {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 12px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--app-control-bg);
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease;
+      }
+
+      .icon-button:hover {
+        background: var(--app-control-hover);
+      }
+
+      .icon-button svg,
+      .dialog-close svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .details-panel {
+        display: none;
+      }
+
+      .step-indicator {
+        color: var(--app-muted);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: max(16px, env(safe-area-inset-top, 0px)) 16px
+          max(16px, env(safe-area-inset-bottom, 0px))
+          max(16px, env(safe-area-inset-left, 0px));
+        background: var(--app-modal-scrim);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .additional-text {
+        color: var(--app-muted);
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .additional-text-desktop {
+        padding: 14px 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--app-panel);
+      }
+
+      .details-backdrop {
+        position: fixed;
+        z-index: 30;
+        inset: 0;
+        right: calc(var(--right-reserved) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--bottom-reserved) + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--app-modal-scrim);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+
+      .details-dialog {
+        width: min(100%, 520px);
+        max-height: min(80dvh, 680px);
+        overflow: auto;
+        padding: 20px;
+        border: 1px solid var(--app-border);
+        border-radius: 20px;
+        background: var(--app-panel);
+        box-shadow: 0 20px 80px var(--app-dialog-shadow);
+        outline: none;
+      }
+
+      .details-dialog .dialog-header {
+        margin-bottom: 16px;
+      }
+
+      .details-text {
+        margin: 0;
+        color: var(--app-text);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .settings-dialog {
+        display: block;
+        width: min(100%, 380px);
+        max-height: 90vh;
+        max-height: var(--modal-max-height);
+        overflow: auto;
+        padding: 20px;
+        border: 1px solid var(--app-border);
+        border-radius: 20px;
+        background: var(--app-panel);
+        box-shadow: 0 20px 80px var(--app-dialog-shadow);
+        animation: settings-enter 0.22s ease both;
+        outline: none;
+      }
+
+      @keyframes settings-enter {
+        from {
+          opacity: 0;
+          transform: scale(var(--settings-scale));
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .dialog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .dialog-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .dialog-close {
+        display: grid;
+        flex: 0 0 var(--touch-target);
+        width: var(--touch-target);
+        height: var(--touch-target);
+        padding: 14px;
+        place-items: center;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        background: var(--app-control-bg);
+      }
+
+      .segmented-control {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 16px 0 10px;
+      }
+
+      .segmented-control button,
+      .dialog-action {
+        min-height: var(--touch-target);
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        color: var(--app-text);
+        background: var(--app-control-bg);
+        font-weight: 800;
+      }
+
+      .segmented-control button[aria-pressed="true"] {
+        border-color: transparent;
+        background: linear-gradient(
+          135deg,
+          var(--app-accent),
+          var(--app-accent-dark)
+        );
+      }
+
+      .dialog-action {
+        width: 100%;
+        margin-bottom: 14px;
+        background: var(--app-accent-soft);
+      }
+
+      .dialog-action:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--touch-target);
+        margin: 8px 0;
+        color: var(--app-muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .setting-row select {
+        min-width: 100px;
+        min-height: var(--touch-target);
+        padding: 0 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        color: var(--app-text);
+        background: var(--app-panel);
+      }
+
+      .setting-row input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--app-accent);
+      }
+
+      .secondary-action {
+        margin-top: 12px;
+        background: var(--app-control-bg);
+      }
+
+      .keyboard-help {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--app-muted);
+        font-size: 12px;
+      }
+
+      .keyboard-help span {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      kbd {
+        min-width: 42px;
+        padding: 3px 6px;
+        border: 1px solid var(--app-border);
+        border-radius: 6px;
+        color: var(--app-text);
+        background: var(--app-keyboard-bg);
+        font: inherit;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      @media (min-width: 768px) {
+        .app-root {
+          padding: 20px;
+        }
+
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+          gap: 20px;
+        }
+
+        .details-panel {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 20px;
+          padding: 16px 4px;
+        }
+
+        .additional-text-desktop {
+          display: block;
+        }
+
+        .details-button {
+          display: none;
+        }
+
+        .subtitle-mobile {
+          display: none;
+        }
+
+        .subtitle-desktop {
+          display: block;
+        }
+
+        .modal-backdrop,
+        .details-backdrop {
+          right: 0;
+          bottom: 0;
+          padding: 20px;
+        }
+      }
+
+      .app-root.is-portrait .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .app-root.is-portrait .stage {
+        place-items: center;
+      }
+
+      .app-root.is-portrait .visual-frame {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: var(--portrait-aspect-ratio);
+      }
+
+      .app-root.is-portrait .details-panel {
+        display: none;
+      }
+
+      .app-root.is-portrait .subtitle-mobile {
+        display: block;
+      }
+
+      @media (max-width: 768px) {
+        .app-root.is-portrait .visual-frame {
+          max-height: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-root" id="appRoot">
+      <header class="app-header">
+        <h1 id="appTitle">
+          Цифровое бессмертие: что останется от человека после смерти?
+        </h1>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" id="stage" aria-label="Область визуализации">
+          <div class="visual-frame" id="visualFrame">
+            <canvas
+              id="sceneCanvas"
+              aria-label="Анимированная визуализация"
+            ></canvas>
+            <div class="scene-host" id="sceneHost" aria-live="off"></div>
+            <button
+              class="details-button"
+              id="mobileDetailsButton"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="detailsDialog"
+              hidden
+            >
+              Подробнее
+            </button>
+
+            <div
+              class="subtitle subtitle-mobile"
+              id="mobileSubtitle"
+              aria-live="polite"
+            ></div>
+
+            <div class="control-bar" id="controlBar">
+              <button
+                class="icon-button"
+                id="playButton"
+                type="button"
+                aria-label="Пауза"
+              >
+                <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor" />
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                id="settingsButton"
+                type="button"
+                aria-label="Открыть настройки"
+                aria-haspopup="dialog"
+                aria-controls="settingsDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9 4.9v-2.2l-2.1-.5a7.2 7.2 0 0 0-.7-1.7l1.1-1.8-1.6-1.6-1.8 1.1a7.2 7.2 0 0 0-1.7-.7L13.7 3h-2.2L11 5.1a7.2 7.2 0 0 0-1.7.7L7.5 4.7 5.9 6.3 7 8.1a7.2 7.2 0 0 0-.7 1.7l-2.1.5v2.2l2.1.5a7.2 7.2 0 0 0 .7 1.7l-1.1 1.8 1.6 1.6 1.8-1.1a7.2 7.2 0 0 0 1.7.7l.5 2.1h2.2l.5-2.1a7.2 7.2 0 0 0 1.7-.7l1.8 1.1 1.6-1.6-1.1-1.8a7.2 7.2 0 0 0 .7-1.7l2.1-.5Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="details-panel" id="detailsPanel">
+          <div
+            class="subtitle subtitle-desktop"
+            id="desktopSubtitle"
+            aria-live="polite"
+          ></div>
+          <section
+            class="additional-text additional-text-desktop"
+            id="desktopAdditionalText"
+            aria-live="polite"
+            hidden
+          ></section>
+        </aside>
+      </main>
+    </div>
+
+    <div
+      class="details-backdrop"
+      id="detailsBackdrop"
+      aria-hidden="true"
+      hidden
+    >
+      <dialog
+        class="details-dialog"
+        id="detailsDialog"
+        aria-modal="true"
+        aria-labelledby="detailsTitle"
+        tabindex="-1"
+      >
+        <header class="dialog-header">
+          <h2 id="detailsTitle">Подробнее</h2>
+          <button
+            class="dialog-close"
+            id="closeDetailsButton"
+            type="button"
+            aria-label="Закрыть пояснение"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <p class="details-text" id="detailsText"></p>
+      </dialog>
+    </div>
+
+    <div class="modal-backdrop" id="settingsBackdrop" aria-hidden="true">
+      <dialog
+        class="settings-dialog"
+        id="settingsDialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+        tabindex="-1"
+      >
+        <header class="dialog-header">
+          <h2 id="settingsTitle">Настройки</h2>
+          <button
+            class="dialog-close"
+            id="closeSettingsButton"
+            type="button"
+            aria-label="Закрыть настройки"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <div class="step-indicator" id="modalStepIndicator">Шаг 1 / 6</div>
+
+        <fieldset class="segmented-control">
+          <legend>Режим воспроизведения</legend>
+          <button id="autoModeButton" type="button" aria-pressed="true">
+            AUTO
+          </button>
+          <button id="stepModeButton" type="button" aria-pressed="false">
+            STEP
+          </button>
+        </fieldset>
+
+        <button
+          class="dialog-action"
+          id="nextStepButton"
+          type="button"
+          disabled
+        >
+          Следующий шаг →
+        </button>
+
+        <div class="setting-row">
+          <label for="speedSelect">Скорость</label>
+          <select
+            id="speedSelect"
+            aria-label="Скорость воспроизведения"
+          ></select>
+        </div>
+
+        <div class="setting-row">
+          <label for="portraitToggle">Вертикальная рамка 9:16</label>
+          <input id="portraitToggle" type="checkbox" />
+        </div>
+
+        <button
+          class="dialog-action secondary-action"
+          id="resetButton"
+          type="button"
+        >
+          Сбросить
+        </button>
+
+        <div class="keyboard-help" aria-label="Горячие клавиши">
+          <span><kbd>Space</kbd> Показать или скрыть контролы</span>
+          <span><kbd>→</kbd> Следующий шаг в STEP</span>
+          <span><kbd>R</kbd> Сброс</span>
+          <span><kbd>S</kbd> AUTO / STEP</span>
+          <span><kbd>V</kbd> Рамка 9:16</span>
+          <span><kbd>Esc</kbd> Закрыть настройки</span>
+        </div>
+      </dialog>
+    </div>
+
+    <script>
+      const APP_CONFIG = {
+        steps: [
+          {
+            heading: "Цифровая память",
+            additional_text:
+              "После человека могут остаться фотографии, записи, письма, публикации и другие цифровые материалы. Это фрагменты биографии, а не сохранённое сознание.",
+            subtitle: "Цифровой архив сохраняет данные, а не самого человека.",
+          },
+          {
+            heading: "Как работает имитация",
+            additional_text:
+              "Модель может анализировать доступные тексты и записи, а затем создавать новые ответы в похожем стиле. Это генерация по данным, а не возвращение исходного человека.",
+            subtitle:
+              "Похожий стиль общения не доказывает продолжение личности.",
+          },
+          {
+            heading: "Что называют цифровым двойником",
+            additional_text:
+              "Сервисы цифрового посмертного взаимодействия могут имитировать манеру речи или образ собеседника. Их возможности ограничены полнотой данных и устройством модели.",
+            subtitle:
+              "Имитация может выглядеть убедительно, оставаясь реконструкцией.",
+          },
+          {
+            heading: "Согласие и права на данные",
+            additional_text:
+              "Для создания и использования такой модели важны заранее выраженная воля человека, права на материалы и интересы живых людей, чьи данные попали в архив.",
+            subtitle:
+              "Наличие данных не означает согласия на их любое использование.",
+          },
+          {
+            heading: "Этические риски",
+            additional_text:
+              "Непрозрачная имитация может вводить в заблуждение, затруднять эмоциональные границы или коммерчески использовать чужой образ. Нужны понятные ограничения.",
+            subtitle:
+              "Прозрачность и добровольность важнее технологического эффекта.",
+          },
+          {
+            heading: "Правила цифрового наследия",
+            additional_text:
+              "Полезно заранее определить, какие аккаунты закрыть, какие материалы сохранить и кто сможет ими распорядиться. Правила сервисов и законы различаются.",
+            subtitle: "Цифровое наследие требует заранее понятных решений.",
+          },
+          {
+            heading: "Память не равна бессмертию",
+            additional_text:
+              "Технологии могут сохранить и переосмыслить цифровые следы, но не подтверждают перенос субъективного опыта или сознания.",
+            subtitle: "Архив продлевает доступ к материалам, а не жизнь.",
+          },
+        ],
+        palette: {
+          background: "#0F0F13",
+          panel: "#1A1A20",
+          accent: "#2EAC65",
+          accent_dark: "#1E7A47",
+          text: "#FFFFFF",
+          muted_text: "#A0A0A0",
+          subtitle_background: "#00000080",
+          modal_scrim: "rgba(0, 0, 0, .62)",
+          border: "rgba(255, 255, 255, .12)",
+          control_background: "rgba(255, 255, 255, .07)",
+          control_hover: "rgba(255, 255, 255, .13)",
+          keyboard_background: "rgba(255, 255, 255, .06)",
+          danger: "#E5484D",
+          accent_soft: "rgba(46, 172, 101, .15)",
+          accent_glow: "rgba(46, 172, 101, .055)",
+          dialog_shadow: "rgba(0, 0, 0, .4)",
+        },
+        layoutProfile: "shorts",
+        layoutProfiles: {
+          shorts: { right_reserved_px: 80, bottom_reserved_vh: 25 },
+          immersive: { right_reserved_px: 0, bottom_reserved_vh: 0 },
+        },
+        breakpointPx: 768,
+        visualizationFit: "contain",
+        timing: {
+          autoStartDelayMs: 500,
+          transitionMs: 900,
+          autoStepIntervalMs: 5000,
+          speeds: [0.5, 1, 2],
+          defaultSpeed: 1,
+          defaultMode: "auto",
+          defaultVideoMode: false,
+          targetFps: 60,
+          minSteps: 6,
+          maxSteps: 10,
+        },
+      };
+      window.AppScene = {
+        draw(ctx, frame) {
+          const w = frame.width;
+          const h = frame.height;
+          const P = frame.palette;
+          const t = frame.elapsedMs / 1000;
+          const idx = frame.stepIndex;
+          const step = frame.step;
+
+          ctx.clearRect(0, 0, w, h);
+          const mobile = overlaysActive();
+          const contentTop = drawHeading(ctx, w, h, P, step.heading, mobile);
+
+          const bottomLimit = mobile ? h * 0.58 : h * 0.97;
+          const R = {
+            x: w * 0.06,
+            y: contentTop + h * 0.02,
+            w: w * 0.88,
+            h: bottomLimit - contentTop - h * 0.02,
+            mobile: mobile,
+          };
+          if (R.h < 40) return;
+
+          switch (idx) {
+            case 0:
+              slideArchive(ctx, w, h, P, t, R);
+              break;
+            case 1:
+              slidePipeline(ctx, w, h, P, t, R);
+              break;
+            case 2:
+              slideTwin(ctx, w, h, P, t, R);
+              break;
+            case 3:
+              slideConsent(ctx, w, h, P, t, R);
+              break;
+            case 4:
+              slideRisks(ctx, w, h, P, t, R);
+              break;
+            case 5:
+              slidePlan(ctx, w, h, P, t, R);
+              break;
+            default:
+              slideNotImmortal(ctx, w, h, P, t, R);
+              break;
+          }
+        },
+      };
+
+      function overlaysActive() {
+        try {
+          return window.matchMedia("(max-width: 767px)").matches;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : Math.min(v, 1);
+      }
+
+      function ease(v) {
+        v = clamp01(v);
+        return v * v * (3 - 2 * v);
+      }
+
+      function withAlpha(color, a) {
+        if (
+          typeof color === "string" &&
+          color.charAt(0) === "#" &&
+          color.length === 7
+        ) {
+          const r = Number.parseInt(color.slice(1, 3), 16);
+          const g = Number.parseInt(color.slice(3, 5), 16);
+          const b = Number.parseInt(color.slice(5, 7), 16);
+          return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+        }
+        return color;
+      }
+
+      function rr(ctx, x, y, w, h, r) {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function wrapText(ctx, text, maxW) {
+        const words = String(text).split(" ");
+        const lines = [];
+        let cur = "";
+        for (const element of words) {
+          const test = cur ? cur + " " + element : element;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = element;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawHeading(ctx, w, h, P, heading, mobile) {
+        const fs = Math.max(16, Math.min(w, h) * 0.05);
+        ctx.font = "800 " + fs + "px system-ui, sans-serif";
+        ctx.fillStyle = P.text;
+        ctx.textBaseline = "top";
+        let y = h * 0.045;
+        let markX;
+        if (mobile) {
+          ctx.textAlign = "left";
+          const maxW = Math.max(150, w - 150);
+          const lines = wrapText(ctx, heading, maxW);
+          const lineH = fs * 1.16;
+          for (const element of lines) {
+            ctx.fillText(element, 14, y, maxW);
+            y += lineH;
+          }
+          markX = 14;
+        } else {
+          ctx.textAlign = "center";
+          const lines = wrapText(ctx, heading, w * 0.86);
+          const lineH = fs * 1.16;
+          for (const element of lines) {
+            ctx.fillText(element, w / 2, y, w * 0.9);
+            y += lineH;
+          }
+          markX = w / 2 - w * 0.055;
+        }
+        ctx.fillStyle = P.accent;
+        ctx.fillRect(markX, y + h * 0.008, w * 0.11, Math.max(2, h * 0.004));
+        return y + h * 0.02;
+      }
+
+      function setFont(ctx, size, weight) {
+        ctx.font =
+          (weight || 400) +
+          " " +
+          Math.max(8, size) +
+          "px system-ui, sans-serif";
+      }
+
+      function flowDot(ctx, x1, y1, x2, y2, t, period, offset, color, radius) {
+        const phase = (((t / period + offset) % 1) + 1) % 1;
+        const x = x1 + (x2 - x1) * phase;
+        const y = y1 + (y2 - y1) * phase;
+        const fade = Math.sin(phase * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.75 * fade;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function iconPhoto(ctx, x, y, s, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.2, s * 0.09);
+        rr(ctx, x - s / 2, y - s * 0.4, s, s * 0.8, s * 0.12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x - s * 0.22, y - s * 0.12, s * 0.1, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - s * 0.36, y + s * 0.34);
+        ctx.lineTo(x + s * 0.02, y - s * 0.02);
+        ctx.lineTo(x + s * 0.38, y + s * 0.34);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function iconText(ctx, x, y, s, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.2, s * 0.11);
+        ctx.lineCap = "round";
+        const widths = [0.8, 0.6, 0.72];
+        for (let i = 0; i < 3; i += 1) {
+          const yy = y - s * 0.24 + i * s * 0.24;
+          ctx.beginPath();
+          ctx.moveTo(x - s * 0.4, yy);
+          ctx.lineTo(x - s * 0.4 + s * widths[i], yy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function iconAudio(ctx, x, y, s, color, t) {
+        ctx.save();
+        ctx.fillStyle = color;
+        const n = 5;
+        for (let i = 0; i < n; i += 1) {
+          const phase = Math.sin(t * 3 + i * 1.7);
+          const bh = s * (0.22 + 0.5 * Math.abs(phase));
+          const xx = x - s * 0.4 + (i * s * 0.8) / (n - 1);
+          rr(ctx, xx - s * 0.05, y - bh / 2, s * 0.1, bh, s * 0.05);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function iconAccount(ctx, x, y, s, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.2, s * 0.09);
+        ctx.beginPath();
+        ctx.arc(x, y - s * 0.14, s * 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y + s * 0.3, s * 0.3, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function iconArchive(ctx, x, y, s, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.4, s * 0.08);
+        rr(ctx, x - s * 0.45, y - s * 0.28, s * 0.9, s * 0.6, s * 0.08);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - s * 0.45, y - s * 0.05);
+        ctx.lineTo(x + s * 0.45, y - s * 0.05);
+        ctx.stroke();
+        rr(ctx, x - s * 0.12, y + s * 0.05, s * 0.24, s * 0.14, s * 0.04);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function iconChip(ctx, x, y, s, color, t) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.4, s * 0.08);
+        rr(ctx, x - s * 0.3, y - s * 0.3, s * 0.6, s * 0.6, s * 0.1);
+        ctx.stroke();
+        for (let i = 0; i < 4; i += 1) {
+          const a = t * 0.9 + (Math.PI * i) / 2;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * s * 0.3, y + Math.sin(a) * s * 0.3);
+          ctx.lineTo(x + Math.cos(a) * s * 0.44, y + Math.sin(a) * s * 0.44);
+          ctx.stroke();
+        }
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, s * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function iconDoc(ctx, x, y, s, color, reveal) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.4, s * 0.08);
+        rr(ctx, x - s * 0.35, y - s * 0.42, s * 0.7, s * 0.84, s * 0.1);
+        ctx.stroke();
+        ctx.strokeStyle = withAlpha(color, 0.9);
+        ctx.lineWidth = Math.max(1, s * 0.09);
+        ctx.lineCap = "round";
+        const widths = [0.44, 0.3, 0.38];
+        for (let i = 0; i < 3; i += 1) {
+          if (reveal <= i) break;
+          const yy = y - s * 0.2 + i * s * 0.2;
+          ctx.beginPath();
+          ctx.moveTo(x - s * 0.22, yy);
+          ctx.lineTo(x - s * 0.22 + s * widths[i], yy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function card(ctx, P, x, y, w, h, highlighted) {
+        rr(ctx, x, y, w, h, Math.min(w, h) * 0.14);
+        ctx.fillStyle = highlighted ? withAlpha(P.accent, 0.14) : P.panel;
+        ctx.fill();
+        ctx.strokeStyle = highlighted ? P.accent : P.border;
+        ctx.lineWidth = highlighted ? 2 : 1.2;
+        ctx.stroke();
+      }
+
+      function label(ctx, text, x, y, size, color, weight, align, maxW) {
+        setFont(ctx, size, weight || 400);
+        ctx.fillStyle = color;
+        ctx.textAlign = align || "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x, y, maxW || undefined);
+      }
+
+      /* Slide 1: цифровой архив собирает материалы четырёх типов. */
+      function slideArchive(ctx, w, h, P, t, R) {
+        const items = [
+          {
+            title: "Фото и видео",
+            sub: "Визуальные воспоминания",
+            icon: iconPhoto,
+          },
+          { title: "Тексты", sub: "Письма и публикации", icon: iconText },
+          { title: "Аудио", sub: "Голосовые записи", icon: iconAudio },
+          { title: "Аккаунты", sub: "Профили и переписка", icon: iconAccount },
+        ];
+
+        const boxW = Math.min(R.w * 0.62, 260);
+        const boxH = Math.min(R.h * 0.26, 96);
+        const bx = R.x + R.w / 2 - boxW / 2;
+        const by = R.y + R.h - boxH;
+
+        const gridH = R.h - boxH - R.h * 0.06;
+        const gapX = R.w * 0.02;
+        const gapY = R.h * 0.03;
+        const cw = (R.w - gapX) / 2;
+        const ch = (gridH - gapY) / 2;
+
+        for (let i = 0; i < items.length; i += 1) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = R.x + col * (cw + gapX);
+          const y = R.y + row * (ch + gapY);
+          const appear = ease((t - i * 0.18) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = 0.25 + 0.75 * appear;
+          const lift = (1 - appear) * R.h * 0.03;
+          card(ctx, P, x, y + lift, cw, ch, false);
+          const contentW = Math.min(cw, 360);
+          const ix = x + (cw - contentW) / 2;
+          const iconSize = Math.min(ch * 0.42, 30);
+          const iconX = ix + contentW * 0.12;
+          const iconY = y + ch / 2;
+          items[i].icon(ctx, iconX, iconY, iconSize, P.accent, t);
+          const tx = ix + contentW * 0.26;
+          label(
+            ctx,
+            items[i].title,
+            tx,
+            y + ch * 0.4,
+            Math.min(cw * 0.085, 15),
+            P.text,
+            700,
+            "left",
+            contentW * 0.7,
+          );
+          label(
+            ctx,
+            items[i].sub,
+            tx,
+            y + ch * 0.62,
+            Math.min(cw * 0.068, 11.5),
+            P.muted_text,
+            400,
+            "left",
+            contentW * 0.7,
+          );
+          ctx.restore();
+
+          const startX = x + cw / 2;
+          const startY = y + ch;
+          const endX = bx + boxW / 2 + (startX - (R.x + R.w / 2)) * 0.4;
+          const endY = by;
+          ctx.save();
+          ctx.strokeStyle = withAlpha(P.accent, 0.35);
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          ctx.restore();
+          flowDot(
+            ctx,
+            startX,
+            startY,
+            endX,
+            endY,
+            t,
+            2.6 + i * 0.35,
+            i * 0.27,
+            P.accent,
+            Math.max(2, w * 0.007),
+          );
+        }
+
+        const appearBox = ease((t - 0.4) / 0.6);
+        ctx.save();
+        ctx.globalAlpha = 0.3 + 0.7 * appearBox;
+        card(ctx, P, bx, by, boxW, boxH, true);
+        iconArchive(
+          ctx,
+          bx + boxW * 0.16,
+          by + boxH * 0.42,
+          Math.min(boxH * 0.62, 34),
+          P.accent,
+        );
+        label(
+          ctx,
+          "Цифровой архив",
+          bx + boxW * 0.32,
+          by + boxH * 0.34,
+          Math.min(boxW * 0.105, 15),
+          P.text,
+          700,
+          "left",
+          boxW * 0.62,
+        );
+        label(
+          ctx,
+          "Данные, а не сознание",
+          bx + boxW * 0.32,
+          by + boxH * 0.66,
+          Math.min(boxW * 0.082, 11.5),
+          P.muted_text,
+          400,
+          "left",
+          boxW * 0.62,
+        );
+        ctx.restore();
+      }
+
+      /* Slide 2: конвейер «архив -> модель -> ответ». */
+      function slidePipeline(ctx, w, h, P, t, R) {
+        const vertical = R.w < R.h * 1.1;
+        const nodes = [
+          { title: "Архив", sub: "Доступные материалы", icon: iconArchive },
+          { title: "Модель", sub: "Выявление закономерностей", icon: iconChip },
+          { title: "Ответ", sub: "Сгенерированный текст", icon: iconDoc },
+        ];
+        const n = nodes.length;
+        const r = vertical
+          ? Math.min(R.h * 0.085, R.w * 0.11, 34)
+          : Math.min(R.w * 0.11, R.h * 0.14, 44);
+        const pts = [];
+        for (let i = 0; i < n; i += 1) {
+          const f = n === 1 ? 0.5 : i / (n - 1);
+          if (vertical) {
+            const rowH = (R.h - 2 * r) / (n - 1);
+            pts.push({ x: R.x + r + R.w * 0.03, y: R.y + r + f * rowH * 0.92 });
+          } else {
+            pts.push({ x: R.x + r + f * (R.w - 2 * r), y: R.y + R.h * 0.36 });
+          }
+        }
+
+        for (let i = 0; i < n - 1; i += 1) {
+          const x1 = pts[i].x + (vertical ? 0 : r);
+          const y1 = pts[i].y + (vertical ? r : 0);
+          const x2 = pts[i + 1].x - (vertical ? 0 : r);
+          const y2 = pts[i + 1].y - (vertical ? r : 0);
+          ctx.save();
+          ctx.strokeStyle = withAlpha(P.accent, 0.5);
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+          flowDot(
+            ctx,
+            x1,
+            y1,
+            x2,
+            y2,
+            t,
+            2.2,
+            i * 0.5,
+            P.accent,
+            Math.max(2.4, w * 0.008),
+          );
+          flowDot(
+            ctx,
+            x1,
+            y1,
+            x2,
+            y2,
+            t,
+            2.2,
+            i * 0.5 + 0.5,
+            P.accent,
+            Math.max(2.4, w * 0.008),
+          );
+        }
+
+        for (let i = 0; i < n; i += 1) {
+          const p = pts[i];
+          const appear = ease((t - i * 0.3) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = appear;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = withAlpha(P.accent, 0.12);
+          ctx.fill();
+          ctx.strokeStyle = P.accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          const s = r * 0.9;
+          if (i === 2) {
+            const cycle = (t % 4) / 4;
+            iconDoc(ctx, p.x, p.y, s, P.accent, Math.ceil(cycle * 3.999));
+          } else {
+            nodes[i].icon(ctx, p.x, p.y, s, P.accent, t);
+          }
+          if (vertical) {
+            const tx = p.x + r + R.w * 0.04;
+            label(
+              ctx,
+              nodes[i].title,
+              tx,
+              p.y - Math.min(R.h * 0.035, 12),
+              Math.min(R.w * 0.09, 14),
+              P.text,
+              700,
+              "left",
+              R.w * 0.6,
+            );
+            label(
+              ctx,
+              nodes[i].sub,
+              tx,
+              p.y + Math.min(R.h * 0.045, 15),
+              Math.min(R.w * 0.07, 10.5),
+              P.muted_text,
+              400,
+              "left",
+              R.w * 0.6,
+            );
+          } else {
+            const labelDy = r + Math.min(R.h * 0.05, 20);
+            label(
+              ctx,
+              nodes[i].title,
+              p.x,
+              p.y + labelDy,
+              Math.min(R.w * 0.09, 15),
+              P.text,
+              700,
+              "center",
+              R.w * 0.4,
+            );
+            label(
+              ctx,
+              nodes[i].sub,
+              p.x,
+              p.y + labelDy + Math.min(R.h * 0.045, 17),
+              Math.min(R.w * 0.07, 11),
+              P.muted_text,
+              400,
+              "center",
+              R.w * 0.46,
+            );
+          }
+          ctx.restore();
+        }
+
+        if (!vertical) {
+          const stripW = Math.min(R.w * 0.74, 340);
+          const stripH = Math.min(R.h * 0.24, 64);
+          const sx = R.x + R.w / 2 - stripW / 2;
+          const sy = R.y + R.h - stripH;
+          rr(ctx, sx, sy, stripW, stripH, stripH * 0.18);
+          ctx.fillStyle = P.panel;
+          ctx.fill();
+          ctx.strokeStyle = P.border;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          const cycle = (t % 4) / 4;
+          const reveal = Math.ceil(cycle * 3.999);
+          setFont(ctx, Math.min(stripH * 0.2, 11), 400);
+          ctx.fillStyle = P.muted_text;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const lines = [
+            "Новый ответ в похожем стиле...",
+            "Сгенерировано по данным архива.",
+            "Это не слова самого человека.",
+          ];
+          for (let i = 0; i < reveal; i += 1) {
+            ctx.save();
+            ctx.globalAlpha =
+              i === reveal - 1 ? clamp01(((cycle * 4) % 1) / 0.3) : 1;
+            ctx.fillText(
+              lines[i],
+              sx + stripW * 0.06,
+              sy + stripH * (0.24 + i * 0.26),
+              stripW * 0.88,
+            );
+            ctx.restore();
+          }
+        }
+      }
+
+      /* Slide 3: человек и вероятностная реконструкция. */
+      function slideTwin(ctx, w, h, P, t, R) {
+        const cx = R.x + R.w / 2;
+        ctx.save();
+        ctx.strokeStyle = P.border;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(cx, R.y);
+        ctx.lineTo(cx, R.y + R.h);
+        ctx.stroke();
+        ctx.restore();
+
+        drawPerson(
+          ctx,
+          P,
+          R.x + R.w * 0.25,
+          R.y + R.h * 0.45,
+          Math.min(R.h * 0.32, R.w * 0.16, 110),
+          t,
+          true,
+        );
+        drawPerson(
+          ctx,
+          P,
+          R.x + R.w * 0.75,
+          R.y + R.h * 0.45,
+          Math.min(R.h * 0.32, R.w * 0.16, 110),
+          t,
+          false,
+        );
+
+        label(
+          ctx,
+          "Человек",
+          R.x + R.w * 0.25,
+          R.y + R.h * 0.74,
+          Math.min(R.w * 0.1, 16),
+          P.text,
+          700,
+          "center",
+          R.w * 0.44,
+        );
+        label(
+          ctx,
+          "Уникальный жизненный опыт",
+          R.x + R.w * 0.25,
+          R.y + R.h * 0.86,
+          Math.min(R.w * 0.07, 12),
+          P.muted_text,
+          400,
+          "center",
+          R.w * 0.46,
+        );
+        label(
+          ctx,
+          "Модель",
+          R.x + R.w * 0.75,
+          R.y + R.h * 0.74,
+          Math.min(R.w * 0.1, 16),
+          P.text,
+          700,
+          "center",
+          R.w * 0.44,
+        );
+        label(
+          ctx,
+          "Вероятностная реконструкция",
+          R.x + R.w * 0.75,
+          R.y + R.h * 0.86,
+          Math.min(R.w * 0.07, 12),
+          P.muted_text,
+          400,
+          "center",
+          R.w * 0.46,
+        );
+      }
+
+      function drawPerson(ctx, P, cx, cy, s, t, isHuman) {
+        ctx.save();
+        const headR = s * 0.26;
+        const headY = cy - s * 0.34;
+        if (isHuman) {
+          ctx.strokeStyle = P.accent;
+          ctx.lineWidth = Math.max(2, s * 0.07);
+          ctx.beginPath();
+          ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy + s * 0.42, s * 0.52, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+          const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+          ctx.strokeStyle = withAlpha(P.accent, 0.4 + 0.6 * pulse);
+          ctx.lineWidth = Math.max(1.4, s * 0.05);
+          ctx.beginPath();
+          const beatY = cy + s * 0.12;
+          ctx.moveTo(cx - s * 0.34, beatY);
+          ctx.lineTo(cx - s * 0.12, beatY);
+          ctx.lineTo(cx - s * 0.05, beatY - s * 0.14);
+          ctx.lineTo(cx + s * 0.04, beatY + s * 0.12);
+          ctx.lineTo(cx + s * 0.1, beatY);
+          ctx.lineTo(cx + s * 0.34, beatY);
+          ctx.stroke();
+        } else {
+          const cols = 5;
+          const rows = 6;
+          const cell = (s * 1.04) / cols;
+          const originX = cx - (cols * cell) / 2;
+          const originY = headY - headR - cell * 0.2;
+          for (let i = 0; i < cols; i += 1) {
+            for (let j = 0; j < rows; j += 1) {
+              const seed = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
+              const rand = seed - Math.floor(seed);
+              const flicker =
+                0.35 +
+                0.65 * Math.abs(Math.sin(rand * 20 + t * (1.2 + rand * 1.6)));
+              const gap = rand < 0.18;
+              ctx.save();
+              ctx.globalAlpha = gap ? 0.08 : 0.3 + 0.6 * flicker;
+              ctx.fillStyle = P.accent;
+              rr(
+                ctx,
+                originX + i * cell + cell * 0.12,
+                originY + j * cell + cell * 0.12,
+                cell * 0.76,
+                cell * 0.76,
+                cell * 0.16,
+              );
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          ctx.save();
+          ctx.strokeStyle = withAlpha(P.accent, 0.7 + 0.3 * Math.sin(t * 2));
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.6;
+          rr(
+            ctx,
+            originX,
+            originY,
+            cols * cell,
+            rows * cell + s * 0.42,
+            cell * 0.3,
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      /* Slide 4: кого затрагивает цифровая копия. */
+      function slideConsent(ctx, w, h, P, t, R) {
+        const parties = [
+          { title: "Автор данных", sub: "Воля и согласие" },
+          { title: "Близкие", sub: "Границы взаимодействия" },
+          { title: "Платформа", sub: "Правила и хранение" },
+          { title: "Пользователь", sub: "Понимание имитации" },
+        ];
+        const narrow = R.w < R.h * 1.35;
+        const hubR = narrow
+          ? Math.min(R.h * 0.26, R.w * 0.2, 50)
+          : Math.min(R.w * 0.15, R.h * 0.15, 52);
+
+        let hub;
+        let anchors = [];
+        const cardW = Math.min(R.w * 0.42, 190);
+        const cardH = Math.min(R.h * 0.24, 58);
+        if (narrow) {
+          hub = { x: R.x + R.w / 2, y: R.y + hubR + R.h * 0.02 };
+          const gap = R.w * 0.03;
+          const gridTop = hub.y + hubR + R.h * 0.05;
+          const gridH = R.y + R.h - gridTop;
+          const cw2 = (R.w - gap) / 2;
+          const rowStep = gridH / 2;
+          const ch2 = Math.min(rowStep - gap, cardH);
+          for (let i = 0; i < 4; i += 1) {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            anchors.push({
+              x: R.x + col * (cw2 + gap) + cw2 / 2,
+              y: gridTop + row * rowStep + rowStep / 2 - ch2 / 2,
+              cw: cw2,
+              ch: ch2,
+            });
+          }
+        } else {
+          hub = { x: R.x + R.w / 2, y: R.y + R.h * 0.44 };
+          const spots = [
+            { fx: 0.2, fy: 0.14 },
+            { fx: 0.8, fy: 0.14 },
+            { fx: 0.2, fy: 0.9 },
+            { fx: 0.8, fy: 0.9 },
+          ];
+          for (let i = 0; i < 4; i += 1) {
+            const px = R.x + R.w * spots[i].fx;
+            const py = R.y + R.h * spots[i].fy;
+            const x = Math.max(
+              R.x + 4,
+              Math.min(px - cardW - R.w * 0.015, R.x + R.w - cardW - 4),
+            );
+            const y = Math.max(
+              R.y + 2,
+              Math.min(py - cardH / 2, R.y + R.h - cardH - 2),
+            );
+            anchors.push({
+              x: x + cardW / 2,
+              y: y + cardH / 2,
+              cw: cardW,
+              ch: cardH,
+            });
+          }
+        }
+
+        for (let i = 0; i < 4; i += 1) {
+          const a = anchors[i];
+          ctx.save();
+          ctx.strokeStyle = withAlpha(P.accent, 0.45);
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.moveTo(hub.x, hub.y);
+          ctx.lineTo(a.x, a.y);
+          ctx.stroke();
+          ctx.restore();
+          flowDot(
+            ctx,
+            hub.x,
+            hub.y,
+            a.x,
+            a.y,
+            t,
+            3,
+            i * 0.25,
+            P.accent,
+            Math.max(2.2, w * 0.007),
+          );
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, hubR, 0, Math.PI * 2);
+        ctx.fillStyle = withAlpha(P.accent, 0.14);
+        ctx.fill();
+        ctx.strokeStyle = P.accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const ringPulse = 0.5 + 0.5 * Math.sin(t * 1.6);
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, hubR * (1.1 + 0.14 * ringPulse), 0, Math.PI * 2);
+        ctx.strokeStyle = withAlpha(P.accent, 0.35 - 0.25 * ringPulse);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        label(
+          ctx,
+          "Цифровая",
+          hub.x,
+          hub.y - hubR * 0.22,
+          Math.min(hubR * 0.4, 14),
+          P.text,
+          700,
+          "center",
+          hubR * 2.1,
+        );
+        label(
+          ctx,
+          "копия",
+          hub.x,
+          hub.y + hubR * 0.26,
+          Math.min(hubR * 0.4, 14),
+          P.text,
+          700,
+          "center",
+          hubR * 2.1,
+        );
+        ctx.restore();
+
+        for (let i = 0; i < 4; i += 1) {
+          const a = anchors[i];
+          const x = a.x - a.cw / 2;
+          const y = a.y - a.ch / 2;
+          const appear = ease((t - i * 0.2) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = appear;
+          card(ctx, P, x, y, a.cw, a.ch, false);
+          label(
+            ctx,
+            parties[i].title,
+            x + a.cw * 0.08,
+            y + a.ch * 0.34,
+            Math.min(a.cw * 0.095, 13),
+            P.text,
+            700,
+            "left",
+            a.cw * 0.84,
+          );
+          label(
+            ctx,
+            parties[i].sub,
+            x + a.cw * 0.08,
+            y + a.ch * 0.68,
+            Math.min(a.cw * 0.078, 10.5),
+            P.muted_text,
+            400,
+            "left",
+            a.cw * 0.84,
+          );
+          ctx.restore();
+        }
+      }
+
+      /* Slide 5: четыре вопроса ответственности. */
+      function slideRisks(ctx, w, h, P, t, R) {
+        const items = [
+          { title: "Прозрачность", q: "Понятно ли, что это ИИ?" },
+          { title: "Приватность", q: "Защищены ли материалы?" },
+          { title: "Согласие", q: "Разрешено ли использование?" },
+          { title: "Отключение", q: "Можно ли завершить сервис?" },
+        ];
+        const gap = Math.min(R.w, R.h) * 0.04;
+        const cw = (R.w - gap) / 2;
+        const ch = (R.h - gap) / 2;
+        const active = Math.floor((t % 6) / 1.5);
+
+        for (let i = 0; i < 4; i += 1) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = R.x + col * (cw + gap);
+          const y = R.y + row * (ch + gap);
+          const highlighted = i === active;
+          const appear = ease((t - i * 0.15) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = appear;
+          card(ctx, P, x, y, cw, ch, highlighted);
+          const badgeR = Math.min(ch * 0.16, 12);
+          const bx = x + cw - badgeR * 1.9;
+          const by = y + badgeR * 1.9;
+          ctx.beginPath();
+          ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = highlighted ? P.accent : withAlpha(P.accent, 0.2);
+          ctx.fill();
+          setFont(ctx, badgeR * 1.3, 700);
+          ctx.fillStyle = highlighted ? "#0F0F13" : P.accent;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("?", bx, by + badgeR * 0.05);
+          const tx = x + cw * 0.08;
+          label(
+            ctx,
+            items[i].title,
+            tx,
+            y + ch * 0.3,
+            Math.min(cw * 0.095, 13.5),
+            P.text,
+            700,
+            "left",
+            cw * 0.62,
+          );
+          setFont(ctx, Math.min(cw * 0.078, 11), 400);
+          ctx.fillStyle = highlighted ? P.text : P.muted_text;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          const qLines = wrapText(ctx, items[i].q, cw * 0.84);
+          for (let l = 0; l < qLines.length; l += 1) {
+            ctx.fillText(
+              qLines[l],
+              tx,
+              y + ch * 0.52 + l * Math.min(cw * 0.098, 14),
+              cw * 0.84,
+            );
+          }
+          ctx.restore();
+        }
+      }
+
+      /* Slide 6: план цифрового наследия. */
+      function slidePlan(ctx, w, h, P, t, R) {
+        const items = [
+          { title: "Инвентаризация", sub: "Какие данные существуют" },
+          { title: "Выбор", sub: "Что сохранить или закрыть" },
+          { title: "Полномочия", sub: "Кто может действовать" },
+          { title: "Контроль", sub: "Как исполнить решение" },
+        ];
+        const n = items.length;
+        const vertical = R.mobile || R.w < R.h * 0.95;
+        const period = 7;
+        const phase = (t % period) / period;
+        const progress = phase * (n + 0.6);
+        const dotR = Math.min(vertical ? R.w * 0.055 : R.h * 0.075, 15);
+
+        ctx.save();
+        ctx.strokeStyle = withAlpha(P.accent, 0.4);
+        ctx.lineWidth = Math.max(2, dotR * 0.24);
+        ctx.beginPath();
+        if (vertical) {
+          ctx.moveTo(R.x + R.w * 0.1, R.y + R.h * 0.1);
+          ctx.lineTo(R.x + R.w * 0.1, R.y + R.h * 0.9);
+        } else {
+          ctx.moveTo(R.x + R.w * 0.08, R.y + R.h * 0.3);
+          ctx.lineTo(R.x + R.w * 0.92, R.y + R.h * 0.3);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < n; i += 1) {
+          const f = n === 1 ? 0.5 : i / (n - 1);
+          const x = vertical
+            ? R.x + R.w * 0.1
+            : R.x + R.w * 0.08 + f * R.w * 0.84;
+          const y = vertical
+            ? R.y + R.h * 0.1 + f * R.h * 0.8
+            : R.y + R.h * 0.3;
+          const done = progress >= i + 1;
+          const current = !done && progress > i;
+          const appear = ease((t - i * 0.2) / 0.5);
+          ctx.save();
+          ctx.globalAlpha = appear;
+          ctx.beginPath();
+          ctx.arc(x, y, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = done ? P.accent : P.panel;
+          ctx.fill();
+          ctx.strokeStyle = done || current ? P.accent : P.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          if (current) {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+            ctx.beginPath();
+            ctx.arc(x, y, dotR * (1.25 + 0.3 * pulse), 0, Math.PI * 2);
+            ctx.strokeStyle = withAlpha(P.accent, 0.45 - 0.3 * pulse);
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+          if (done) {
+            ctx.strokeStyle = "#0F0F13";
+            ctx.lineWidth = Math.max(1.6, dotR * 0.18);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x - dotR * 0.42, y + dotR * 0.02);
+            ctx.lineTo(x - dotR * 0.1, y + dotR * 0.36);
+            ctx.lineTo(x + dotR * 0.44, y - dotR * 0.3);
+            ctx.stroke();
+          }
+          const tx = vertical ? x + dotR * 2 : x;
+          const ty = vertical ? y : y + dotR * 2.4;
+          const align = vertical ? "left" : "center";
+          const maxW = vertical ? R.w * 0.78 : R.w * 0.26;
+          label(
+            ctx,
+            items[i].title,
+            tx,
+            ty,
+            Math.min(R.w * 0.088, 14),
+            P.text,
+            700,
+            align,
+            maxW,
+          );
+          label(
+            ctx,
+            items[i].sub,
+            tx,
+            ty + Math.min(R.h * 0.05, 18),
+            Math.min(R.w * 0.07, 11),
+            P.muted_text,
+            400,
+            align,
+            maxW * 1.1,
+          );
+          ctx.restore();
+        }
+
+        if (!vertical) {
+          label(
+            ctx,
+            "Правила сервисов и законы различаются",
+            R.x + R.w / 2,
+            R.y + R.h * 0.86,
+            Math.min(R.w * 0.07, 11.5),
+            P.muted_text,
+            400,
+            "center",
+            R.w * 0.86,
+          );
+        }
+      }
+
+      /* Slide 7: след продолжается, жизнь — нет. */
+      function slideNotImmortal(ctx, w, h, P, t, R) {
+        const laneTop = R.y + R.h * 0.3;
+        const laneBottom = R.y + R.h * 0.72;
+        const stopX = R.x + R.w * 0.58;
+
+        label(
+          ctx,
+          "Личность",
+          R.x + R.w * 0.02,
+          laneTop - R.h * 0.12,
+          Math.min(R.w * 0.09, 14),
+          P.text,
+          700,
+          "left",
+          R.w * 0.4,
+        );
+        label(
+          ctx,
+          "Субъективный опыт",
+          R.x + R.w * 0.02,
+          laneTop + R.h * 0.1,
+          Math.min(R.w * 0.07, 11),
+          P.muted_text,
+          400,
+          "left",
+          R.w * 0.5,
+        );
+
+        ctx.save();
+        ctx.strokeStyle = P.text;
+        ctx.lineWidth = Math.max(2, w * 0.005);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(R.x + R.w * 0.02, laneTop);
+        ctx.lineTo(stopX, laneTop);
+        ctx.stroke();
+        const fade = 0.5 + 0.5 * Math.sin(t * 1.8);
+        ctx.beginPath();
+        ctx.arc(
+          stopX,
+          laneTop,
+          Math.max(5, w * 0.016) * (1 + 0.5 * fade),
+          0,
+          Math.PI * 2,
+        );
+        ctx.strokeStyle = withAlpha(P.danger, 0.75 - 0.45 * fade);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(stopX, laneTop, Math.max(2.4, w * 0.008), 0, Math.PI * 2);
+        ctx.fillStyle = P.danger;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.setLineDash([3, 6]);
+        ctx.strokeStyle = withAlpha(P.muted_text, 0.5);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(stopX, laneTop + Math.max(6, w * 0.018));
+        ctx.lineTo(stopX, laneBottom - Math.max(6, w * 0.018));
+        ctx.stroke();
+        ctx.restore();
+
+        label(
+          ctx,
+          "Цифровой след",
+          R.x + R.w * 0.02,
+          laneBottom - R.h * 0.12,
+          Math.min(R.w * 0.09, 14),
+          P.text,
+          700,
+          "left",
+          R.w * 0.4,
+        );
+        label(
+          ctx,
+          "Записи и реконструкции",
+          R.x + R.w * 0.02,
+          laneBottom + R.h * 0.12,
+          Math.min(R.w * 0.07, 11),
+          P.muted_text,
+          400,
+          "left",
+          R.w * 0.5,
+        );
+
+        ctx.save();
+        ctx.strokeStyle = P.accent;
+        ctx.lineWidth = Math.max(2, w * 0.005);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(R.x + R.w * 0.02, laneBottom);
+        ctx.lineTo(R.x + R.w * 0.92, laneBottom);
+        ctx.stroke();
+        const segW = R.w * 0.075;
+        const count = Math.floor(((t % 5) / 5) * 8) + 4;
+        for (let i = 0; i < count; i += 1) {
+          const x = R.x + R.w * 0.06 + i * segW;
+          if (x > R.x + R.w * 0.9) break;
+          ctx.fillStyle = withAlpha(P.accent, 0.28);
+          rr(
+            ctx,
+            x,
+            laneBottom - Math.max(3, w * 0.009),
+            segW * 0.62,
+            Math.max(6, w * 0.018),
+            Math.max(1.5, w * 0.004),
+          );
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(R.x + R.w * 0.92 - w * 0.02, laneBottom - w * 0.016);
+        ctx.lineTo(R.x + R.w * 0.94, laneBottom);
+        ctx.lineTo(R.x + R.w * 0.92 - w * 0.02, laneBottom + w * 0.016);
+        ctx.stroke();
+        ctx.restore();
+
+        label(
+          ctx,
+          "Архив продолжается — это не жизнь",
+          R.x + R.w / 2,
+          R.y + R.h * 0.96,
+          Math.min(R.w * 0.075, 12.5),
+          P.muted_text,
+          400,
+          "center",
+          R.w * 0.9,
+        );
+      }
+      (() => {
+        "use strict";
+
+        const scene = window.AppScene;
+        const steps = APP_CONFIG.steps;
+        const timing = APP_CONFIG.timing;
+
+        const get = (id) => document.getElementById(id);
+        const elements = {
+          appRoot: get("appRoot"),
+          stage: get("stage"),
+          visualFrame: get("visualFrame"),
+          canvas: get("sceneCanvas"),
+          sceneHost: get("sceneHost"),
+          mobileDetailsButton: get("mobileDetailsButton"),
+          desktopAdditionalText: get("desktopAdditionalText"),
+          detailsBackdrop: get("detailsBackdrop"),
+          detailsDialog: get("detailsDialog"),
+          detailsTitle: get("detailsTitle"),
+          detailsText: get("detailsText"),
+          closeDetailsButton: get("closeDetailsButton"),
+          mobileSubtitle: get("mobileSubtitle"),
+          desktopSubtitle: get("desktopSubtitle"),
+          modalStep: get("modalStepIndicator"),
+          playButton: get("playButton"),
+          playIcon: get("playIcon"),
+          settingsButton: get("settingsButton"),
+          backdrop: get("settingsBackdrop"),
+          dialog: get("settingsDialog"),
+          closeSettings: get("closeSettingsButton"),
+          autoMode: get("autoModeButton"),
+          stepMode: get("stepModeButton"),
+          nextStep: get("nextStepButton"),
+          speed: get("speedSelect"),
+          portrait: get("portraitToggle"),
+          reset: get("resetButton"),
+        };
+
+        function showFatalError(message) {
+          const panel = document.createElement("div");
+          panel.setAttribute("role", "alert");
+          panel.style.cssText =
+            "position:absolute;inset:16px;z-index:10;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:12px;background:var(--app-panel);color:var(--app-text);text-align:center;font:16px/1.5 system-ui";
+          panel.textContent = message;
+          elements.stage.appendChild(panel);
+          console.error("[app-generator]", message);
+        }
+
+        const hasCanvasScene = Boolean(
+          scene && typeof scene.draw === "function",
+        );
+        const hasDomScene = Boolean(
+          scene &&
+          typeof scene.mount === "function" &&
+          typeof scene.render === "function",
+        );
+
+        if (!hasCanvasScene && !hasDomScene) {
+          showFatalError(
+            "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
+          );
+          return;
+        }
+
+        const paletteCssVariables = {
+          background: "--app-bg",
+          panel: "--app-panel",
+          accent: "--app-accent",
+          accent_dark: "--app-accent-dark",
+          text: "--app-text",
+          muted_text: "--app-muted",
+          subtitle_background: "--app-subtitle-bg",
+          modal_scrim: "--app-modal-scrim",
+          border: "--app-border",
+          control_background: "--app-control-bg",
+          danger: "--app-danger",
+          accent_soft: "--app-accent-soft",
+          accent_glow: "--app-accent-glow",
+          control_hover: "--app-control-hover",
+          dialog_shadow: "--app-dialog-shadow",
+          keyboard_background: "--app-keyboard-bg",
+        };
+
+        for (const [key, variable] of Object.entries(paletteCssVariables)) {
+          const value = APP_CONFIG.palette[key];
+          if (typeof value === "string") {
+            document.documentElement.style.setProperty(variable, value);
+          }
+        }
+
+        const layoutProfile =
+          APP_CONFIG.layoutProfiles[APP_CONFIG.layoutProfile] ||
+          APP_CONFIG.layoutProfiles.shorts;
+        document.documentElement.style.setProperty(
+          "--right-reserved",
+          layoutProfile.right_reserved_px + "px",
+        );
+        document.documentElement.style.setProperty(
+          "--bottom-reserved",
+          layoutProfile.bottom_reserved_vh + "vh",
+        );
+
+        elements.canvas.hidden = !hasCanvasScene;
+        elements.sceneHost.hidden = !hasDomScene;
+        const sceneRoot = hasDomScene
+          ? elements.sceneHost.attachShadow({ mode: "open" })
+          : null;
+
+        if (
+          !Array.isArray(steps) ||
+          steps.length < timing.minSteps ||
+          steps.length > timing.maxSteps
+        ) {
+          showFatalError(
+            "Некорректная конфигурация шагов. Проверьте файл scene.json.",
+          );
+          return;
+        }
+
+        const ctx = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+        const previousCanvas = hasCanvasScene
+          ? document.createElement("canvas")
+          : null;
+        const currentCanvas = hasCanvasScene
+          ? document.createElement("canvas")
+          : null;
+        const previousCtx = hasCanvasScene
+          ? previousCanvas.getContext("2d")
+          : null;
+        const currentCtx = hasCanvasScene
+          ? currentCanvas.getContext("2d")
+          : null;
+
+        if (hasCanvasScene && (!ctx || !previousCtx || !currentCtx)) {
+          showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+          return;
+        }
+
+        const state = {
+          mode: timing.defaultMode,
+          isPlaying: false,
+          currentStep: 0,
+          speed: timing.defaultSpeed,
+          videoMode: timing.defaultVideoMode,
+          controlsHidden: false,
+          elapsedMs: 0,
+          waitElapsedMs: 0,
+          deltaMs: 0,
+          transition: null,
+        };
+
+        let cssWidth = 0;
+        let cssHeight = 0;
+        let pixelRatio = 1;
+        let lastTimestamp = 0;
+        let animationFrameId = 0;
+        let returnFocusTo = null;
+        let detailsReturnFocusTo = null;
+        let subtitleRevision = 0;
+        let sceneInitialized = false;
+
+        function setCanvasSize(canvas) {
+          if (!canvas) return;
+          canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+          canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+        }
+
+        function resizeCanvas() {
+          const rect = elements.visualFrame.getBoundingClientRect();
+          cssWidth = rect.width;
+          cssHeight = rect.height;
+          pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+          if (cssWidth <= 0 || cssHeight <= 0) return;
+
+          if (hasCanvasScene) {
+            setCanvasSize(elements.canvas);
+            setCanvasSize(previousCanvas);
+            setCanvasSize(currentCanvas);
+          }
+
+          if (!sceneInitialized) return;
+
+          if (typeof scene.resize === "function") {
+            scene.resize({ width: cssWidth, height: cssHeight, pixelRatio });
+          }
+
+          drawFrame();
+        }
+
+        function createFrame(
+          stepIndex,
+          transitionProgress,
+          fromStepIndex = stepIndex,
+        ) {
+          return {
+            stepIndex,
+            step: steps[stepIndex],
+            fromStepIndex,
+            fromStep: steps[fromStepIndex],
+            toStepIndex: stepIndex,
+            toStep: steps[stepIndex],
+            width: cssWidth,
+            height: cssHeight,
+            elapsedMs: state.elapsedMs,
+            deltaMs: state.deltaMs,
+            transitionProgress,
+            speed: state.speed,
+            videoMode: state.videoMode,
+            palette: APP_CONFIG.palette,
+            fit: APP_CONFIG.visualizationFit,
+          };
+        }
+
+        function drawTo(
+          targetContext,
+          stepIndex,
+          transitionProgress,
+          fromStepIndex = stepIndex,
+        ) {
+          if (!targetContext) return;
+          targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          targetContext.clearRect(0, 0, cssWidth, cssHeight);
+          targetContext.save();
+
+          try {
+            scene.draw(
+              targetContext,
+              createFrame(stepIndex, transitionProgress, fromStepIndex),
+            );
+          } finally {
+            targetContext.restore();
+          }
+        }
+
+        function drawFrame() {
+          if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+          const progress = state.transition
+            ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+            : 1;
+          const fromStepIndex = state.transition
+            ? state.transition.from
+            : state.currentStep;
+          const toStepIndex = state.transition
+            ? state.transition.to
+            : state.currentStep;
+
+          if (hasDomScene) {
+            scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+          }
+
+          if (!hasCanvasScene) return;
+
+          if (state.transition) {
+            const progress = Math.min(
+              1,
+              state.transition.elapsedMs / timing.transitionMs,
+            );
+            drawTo(
+              previousCtx,
+              state.transition.from,
+              progress,
+              state.transition.from,
+            );
+            drawTo(
+              currentCtx,
+              state.transition.to,
+              progress,
+              state.transition.from,
+            );
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+            ctx.globalAlpha = 1 - progress;
+            ctx.drawImage(previousCanvas, 0, 0);
+            ctx.globalAlpha = progress;
+            ctx.drawImage(currentCanvas, 0, 0);
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          drawTo(ctx, state.currentStep, 1);
+        }
+
+        function updateIndicators(animateSubtitle) {
+          const stepNumber = state.currentStep + 1;
+          const label = "Шаг " + stepNumber + " / " + steps.length;
+          elements.modalStep.textContent = label;
+
+          const currentStep = steps[state.currentStep];
+          const subtitle = currentStep.subtitle;
+          const additionalText = currentStep.additional_text || "";
+          const hasAdditionalText = Boolean(additionalText.trim());
+          elements.desktopAdditionalText.textContent = additionalText;
+          elements.desktopAdditionalText.hidden = !hasAdditionalText;
+          elements.mobileDetailsButton.hidden = !hasAdditionalText;
+          elements.detailsTitle.textContent = currentStep.heading;
+          elements.detailsText.textContent = additionalText;
+          const targets = [elements.mobileSubtitle, elements.desktopSubtitle];
+          const revision = ++subtitleRevision;
+
+          for (const target of targets) {
+            if (animateSubtitle) target.classList.add("updating");
+            target.textContent = subtitle;
+          }
+
+          if (animateSubtitle) {
+            requestAnimationFrame(() => {
+              if (revision !== subtitleRevision) return;
+              requestAnimationFrame(() => {
+                if (revision !== subtitleRevision) return;
+                for (const target of targets)
+                  target.classList.remove("updating");
+              });
+            });
+          } else {
+            for (const target of targets) target.classList.remove("updating");
+          }
+
+          updateControls();
+        }
+
+        function updateControls() {
+          const isAuto = state.mode === "auto";
+          elements.autoMode.setAttribute("aria-pressed", String(isAuto));
+          elements.stepMode.setAttribute("aria-pressed", String(!isAuto));
+          elements.nextStep.disabled =
+            isAuto ||
+            Boolean(state.transition) ||
+            state.currentStep >= steps.length - 1;
+
+          elements.playButton.setAttribute(
+            "aria-label",
+            state.isPlaying ? "Пауза" : "Продолжить воспроизведение",
+          );
+          elements.playIcon.innerHTML = state.isPlaying
+            ? '<path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/>'
+            : '<path d="m7 4 13 8-13 8z" fill="currentColor"/>';
+
+          elements.appRoot.classList.toggle("is-portrait", state.videoMode);
+          elements.appRoot.classList.toggle(
+            "controls-hidden",
+            state.controlsHidden,
+          );
+          elements.settingsButton.setAttribute(
+            "aria-expanded",
+            String(elements.backdrop.classList.contains("open")),
+          );
+          elements.portrait.checked = state.videoMode;
+          elements.speed.value = String(state.speed);
+        }
+
+        function startTransition(nextStep) {
+          if (state.transition || nextStep < 0 || nextStep >= steps.length)
+            return;
+
+          state.transition = {
+            from: state.currentStep,
+            to: nextStep,
+            elapsedMs: 0,
+          };
+          state.waitElapsedMs = 0;
+          updateControls();
+        }
+
+        function setMode(mode) {
+          if (mode !== "auto" && mode !== "step") return;
+          if (state.mode === mode) return;
+
+          if (mode === "step") {
+            if (state.transition) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+            }
+            state.mode = "step";
+            state.isPlaying = false;
+            state.waitElapsedMs = 0;
+          } else {
+            state.mode = "auto";
+            state.isPlaying = true;
+            state.waitElapsedMs = 0;
+          }
+
+          updateIndicators(false);
+          drawFrame();
+        }
+
+        function setPlaying(playing) {
+          state.isPlaying = Boolean(playing);
+          updateControls();
+        }
+
+        function nextStep() {
+          if (
+            state.mode !== "step" ||
+            state.transition ||
+            state.currentStep >= steps.length - 1
+          )
+            return;
+
+          state.isPlaying = true;
+          startTransition(state.currentStep + 1);
+          updateControls();
+        }
+
+        function setSpeed(value) {
+          const parsed = Number(value);
+          if (!timing.speeds.includes(parsed)) return;
+          state.speed = parsed;
+          updateControls();
+        }
+
+        function setVideoMode(enabled) {
+          state.videoMode = Boolean(enabled);
+          updateControls();
+          requestAnimationFrame(resizeCanvas);
+        }
+
+        function reset() {
+          state.mode = timing.defaultMode;
+          state.isPlaying = true;
+          state.currentStep = 0;
+          state.elapsedMs = 0;
+          state.waitElapsedMs = 0;
+          state.transition = null;
+
+          if (typeof scene.reset === "function") scene.reset();
+          updateIndicators(true);
+          drawFrame();
+        }
+
+        function openSettings() {
+          if (!elements.detailsBackdrop.hidden) closeDetails();
+          returnFocusTo = document.activeElement;
+          elements.backdrop.classList.add("open");
+          elements.backdrop.setAttribute("aria-hidden", "false");
+          elements.settingsButton.setAttribute("aria-expanded", "true");
+          elements.appRoot.inert = true;
+          elements.dialog.focus();
+        }
+
+        function closeSettings() {
+          elements.backdrop.classList.remove("open");
+          elements.backdrop.setAttribute("aria-hidden", "true");
+          elements.settingsButton.setAttribute("aria-expanded", "false");
+          elements.appRoot.inert = false;
+
+          if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+            returnFocusTo.focus();
+          }
+        }
+
+        function toggleSettings() {
+          if (elements.backdrop.classList.contains("open")) closeSettings();
+          else openSettings();
+        }
+
+        function openDetails() {
+          if (!elements.backdrop.classList.contains("open")) {
+            detailsReturnFocusTo = document.activeElement;
+            elements.detailsBackdrop.hidden = false;
+            elements.detailsBackdrop.setAttribute("aria-hidden", "false");
+            elements.appRoot.inert = true;
+            elements.detailsDialog.focus();
+          }
+        }
+
+        function closeDetails() {
+          elements.detailsBackdrop.hidden = true;
+          elements.detailsBackdrop.setAttribute("aria-hidden", "true");
+          elements.appRoot.inert = false;
+          if (
+            detailsReturnFocusTo &&
+            typeof detailsReturnFocusTo.focus === "function"
+          ) {
+            detailsReturnFocusTo.focus();
+          }
+        }
+
+        function update(dt) {
+          if (!state.isPlaying) return;
+
+          const scaledDelta = dt * state.speed;
+          state.elapsedMs += scaledDelta;
+
+          if (state.transition) {
+            state.transition.elapsedMs += scaledDelta;
+
+            if (state.transition.elapsedMs >= timing.transitionMs) {
+              state.currentStep = state.transition.to;
+              state.transition = null;
+              state.waitElapsedMs = 0;
+
+              if (state.mode === "step") state.isPlaying = false;
+              updateIndicators(true);
+            }
+            return;
+          }
+
+          if (state.mode === "auto") {
+            state.waitElapsedMs += scaledDelta;
+
+            if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+              startTransition((state.currentStep + 1) % steps.length);
+            }
+          }
+        }
+
+        function animationLoop(timestamp) {
+          const dt = lastTimestamp
+            ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+            : 0;
+          lastTimestamp = timestamp;
+          state.deltaMs = dt;
+
+          update(dt);
+          drawFrame();
+          animationFrameId = requestAnimationFrame(animationLoop);
+        }
+
+        function isInteractiveTarget(event) {
+          const path =
+            typeof event.composedPath === "function"
+              ? event.composedPath()
+              : [event.target];
+
+          return path.some((target) => {
+            if (!(target instanceof Element)) return false;
+            return (
+              (target instanceof HTMLElement && target.isContentEditable) ||
+              ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+              target.matches(
+                "button, a, [role='button'], [role='slider'], [role='switch']",
+              )
+            );
+          });
+        }
+
+        function handleKeyboard(event) {
+          if (event.isComposing) return;
+
+          const modalIsOpen = elements.backdrop.classList.contains("open");
+          const detailsIsOpen = !elements.detailsBackdrop.hidden;
+
+          if (event.key === "Escape") {
+            if (modalIsOpen || detailsIsOpen) {
+              event.preventDefault();
+              if (modalIsOpen) closeSettings();
+              else closeDetails();
+            }
+            return;
+          }
+
+          if (detailsIsOpen) {
+            if (event.key === "Tab") {
+              event.preventDefault();
+              elements.closeDetailsButton.focus();
+            }
+            return;
+          }
+
+          if (modalIsOpen) {
+            if (event.key === "Tab") {
+              const focusable = Array.from(
+                elements.dialog.querySelectorAll(
+                  'button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+                ),
+              ).filter((element) => !element.hasAttribute("hidden"));
+              const first = focusable[0];
+              const last = focusable.at(-1);
+
+              if (
+                first &&
+                last &&
+                event.shiftKey &&
+                (document.activeElement === first ||
+                  document.activeElement === elements.dialog)
+              ) {
+                event.preventDefault();
+                last.focus();
+              } else if (
+                first &&
+                last &&
+                !event.shiftKey &&
+                document.activeElement === last
+              ) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+            return;
+          }
+
+          if (isInteractiveTarget(event)) return;
+
+          if (
+            !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")
+              .matches
+          ) {
+            return;
+          }
+
+          if (event.code === "Space") {
+            event.preventDefault();
+            state.controlsHidden = !state.controlsHidden;
+            updateControls();
+            return;
+          }
+
+          if (event.key === "ArrowRight") {
+            if (
+              state.mode === "step" &&
+              !state.transition &&
+              state.currentStep < steps.length - 1
+            ) {
+              event.preventDefault();
+              nextStep();
+            }
+            return;
+          }
+
+          const key = event.key.toLowerCase();
+          if (key === "r") reset();
+          else if (key === "s")
+            setMode(state.mode === "auto" ? "step" : "auto");
+          else if (key === "v") setVideoMode(!state.videoMode);
+        }
+
+        function populateSpeedOptions() {
+          for (const value of timing.speeds) {
+            const option = document.createElement("option");
+            option.value = String(value);
+            option.textContent = value + "×";
+            elements.speed.appendChild(option);
+          }
+        }
+
+        elements.playButton.addEventListener("click", () => {
+          setPlaying(!state.isPlaying);
+        });
+        elements.settingsButton.addEventListener("click", toggleSettings);
+        elements.closeSettings.addEventListener("click", closeSettings);
+        elements.mobileDetailsButton.addEventListener("click", openDetails);
+        elements.closeDetailsButton.addEventListener("click", closeDetails);
+        elements.detailsBackdrop.addEventListener("click", (event) => {
+          if (event.target === elements.detailsBackdrop) closeDetails();
+        });
+        elements.backdrop.addEventListener("click", (event) => {
+          if (event.target === elements.backdrop) closeSettings();
+        });
+        elements.autoMode.addEventListener("click", () => setMode("auto"));
+        elements.stepMode.addEventListener("click", () => setMode("step"));
+        elements.nextStep.addEventListener("click", nextStep);
+        elements.speed.addEventListener("change", (event) =>
+          setSpeed(event.target.value),
+        );
+        elements.portrait.addEventListener("change", (event) =>
+          setVideoMode(event.target.checked),
+        );
+        elements.reset.addEventListener("click", reset);
+        window.addEventListener("keydown", handleKeyboard);
+        window.addEventListener("resize", resizeCanvas);
+        document.addEventListener("visibilitychange", () => {
+          lastTimestamp = 0;
+        });
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(resizeCanvas);
+          observer.observe(elements.visualFrame);
+        }
+
+        populateSpeedOptions();
+        updateIndicators(false);
+        resizeCanvas();
+
+        const sceneApi = Object.freeze({
+          get width() {
+            return cssWidth;
+          },
+          get height() {
+            return cssHeight;
+          },
+          steps,
+          getState() {
+            return Object.freeze({
+              mode: state.mode,
+              isPlaying: state.isPlaying,
+              stepIndex: state.currentStep,
+              speed: state.speed,
+              videoMode: state.videoMode,
+            });
+          },
+          setMode,
+          setPlaying,
+          setSpeed,
+          setVideoMode,
+          nextStep,
+          reset,
+        });
+
+        try {
+          if (typeof scene.init === "function") {
+            scene.init(sceneApi);
+          }
+          if (hasDomScene) {
+            scene.mount(sceneRoot, sceneApi);
+          }
+          sceneInitialized = true;
+          resizeCanvas();
+        } catch (error) {
+          console.error("[app-generator] Scene initialization failed:", error);
+          showFatalError(
+            "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
+          );
+          return;
+        }
+
+        animationFrameId = requestAnimationFrame(animationLoop);
+        window.setTimeout(() => {
+          if (!state.isPlaying && state.mode === timing.defaultMode)
+            setPlaying(true);
+        }, timing.autoStartDelayMs);
+
+        window.addEventListener(
+          "pagehide",
+          () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            if (typeof scene.destroy === "function") scene.destroy();
+          },
+          { once: true },
+        );
+      })();
+    </script>
+  </body>
+</html>
