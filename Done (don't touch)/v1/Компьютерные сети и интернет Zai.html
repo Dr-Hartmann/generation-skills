@@ -1952,7 +1952,11 @@
           break;
         }
         const style = window.getComputedStyle(node);
-        if (style.display === "none" || style.visibility === "hidden") {
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          style.pointerEvents === "none"
+        ) {
           hidden = true;
           break;
         }
@@ -1970,6 +1974,7 @@
       return (
         style.display !== "none" &&
         style.visibility !== "hidden" &&
+        style.pointerEvents !== "none" &&
         element.getClientRects().length > 0
       );
     });
