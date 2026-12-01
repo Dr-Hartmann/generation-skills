@@ -66,9 +66,13 @@ class GeneratorTests(unittest.TestCase):
 
     def test_additional_text_is_rendered_in_standard_details_ui(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
-        self.assertIn("elements.desktopAdditionalText.textContent = additionalText;", runtime)
+        self.assertIn(
+            "elements.desktopAdditionalText.textContent = additionalText;", runtime
+        )
         self.assertIn("elements.detailsText.textContent = additionalText;", runtime)
-        self.assertIn("elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime)
+        self.assertIn(
+            "elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime
+        )
 
     def test_output_filename_uses_original_topic_title(self) -> None:
         self.assertEqual(
