@@ -73,7 +73,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and commands.
 ## Terminology
 
 - **Main screen** — the application screen when the settings dialog is closed.
-- **Canvas** — the topic visualization area.
+- **Visualization area** — the shared region in which the scene renderer presents topic content through Canvas, isolated DOM, or both.
+- **Canvas** — one supported rendering target for topic visuals.
 - **Slide** — one logical visualization state with a unique heading, supplementary additional_text, and one corresponding subtitle.
 - **Scene root** — a topic-owned ShadowRoot where the agent may create scoped DOM, SVG, CSS, and interactions.
 - **Layout profile** — `shorts` or `immersive`; selected per mini-app while the shared runtime retains layout ownership.
@@ -86,6 +87,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and commands.
 
 The generator standardizes application infrastructure, not the artistic direction of individual scenes. Do not prescribe a fixed diagram type or visual grammar for every topic. Each slide should use the representation that best communicates its idea; a coherent mini-app may combine very different scene compositions and interactions.
 
-The shared shell remains generator-owned. Topic-specific content and interaction belong inside the isolated scene root or Canvas renderer.
+The shared shell remains generator-owned. Topic-specific content and interaction belong inside the scene renderer: Canvas, isolated DOM inside the supplied ShadowRoot, or a hybrid of both.
 
 When a canonical parameter changes, update app-spec.json and the relevant templates. When implementation behavior changes, update the relevant tests and root documentation. Regenerate and validate the example output after generator changes.

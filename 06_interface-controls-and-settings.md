@@ -30,7 +30,7 @@ Do not implement a second focus manager or modal lifecycle inside the topic scen
 
 ## Keyboard Shortcuts
 
-The current runtime enables the application shortcuts only at desktop viewport widths, using the breakpoint configured in app-spec.json. Shortcuts are ignored while the user is interacting with an editable or interactive element. While the settings dialog is open, application shortcuts are suppressed; Escape closes the dialog and Tab navigation remains available.
+Playback shortcuts are enabled only at desktop viewport widths, using the breakpoint configured in app-spec.json. They are ignored while the user is interacting with an editable or interactive element. While either dialog is open, playback shortcuts are suppressed; Escape closes the open dialog and Tab navigation remains available. Escape works at mobile and desktop viewport widths.
 
 | Key         | Behavior                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------- |
@@ -39,9 +39,9 @@ The current runtime enables the application shortcuts only at desktop viewport w
 | R           | Reset the sequence.                                                                       |
 | S           | Toggle between AUTO and STEP.                                                             |
 | V           | Toggle portrait-frame mode.                                                               |
-| Escape      | Close the settings dialog when it is open.                                                |
+| Escape      | Close the open settings or details dialog.                                                |
 
-Do not assume these shortcuts are available on mobile layouts. Do not reimplement their behavior in scene.js.
+Do not assume playback shortcuts are available on mobile layouts; Escape remains available while a settings or details dialog is open. Do not reimplement their behavior in the scene renderer.
 
 ## Canonical Parameters
 

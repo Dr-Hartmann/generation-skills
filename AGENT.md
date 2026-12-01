@@ -4,7 +4,7 @@
 
 **generation-skills** is a collection of subject-matter briefs, specifications, and tools for creating interactive HTML mini-apps that accompany short educational and explanatory videos.
 
-The core idea is to turn a topic into a compact sequence of visual states. A learner sees a Canvas visualization synchronized with a short subtitle and can explore the sequence automatically or step by step.
+The core idea is to turn a topic into a compact sequence of visual states. A learner sees a scene rendered through Canvas, isolated DOM, or a hybrid, synchronized with a short subtitle, and can explore the sequence automatically or step by step.
 
 Subject briefs live in **Tasks/**. Current topics include software development, web development, databases, artificial intelligence and machine learning, data science, computer networks, cybersecurity, mobile development, game development, robotics, and safety-related topics.
 
@@ -124,7 +124,7 @@ The input object must contain:
 - **steps[].additional_text** — a string containing optional supplementary slide text. Use an empty string when no additional text is needed.
 - **steps[].subtitle** — one non-empty subtitle string synchronized with the current slide.
 
-The generator validates the slide count, non-empty headings, heading uniqueness, additional_text type, and maximum subtitle word count using app-spec.json. The current configuration requires 6–10 slides and allows at most 12 whitespace-separated words per subtitle. These are current configuration values, not values to duplicate in other documents.
+The generator validates the slide count, non-empty headings, heading uniqueness, additional_text type, and maximum subtitle word count using app-spec.json. Read the current slide-count and subtitle-length limits from app-spec.json; do not duplicate numeric configuration values in topic instructions.
 
 A slide may contain topic-specific data needed by the in-memory scene renderer. The runtime passes the complete slide object through frame.step, including heading, additional_text, subtitle, and any topic-specific fields. The shared interface displays additional_text in the desktop details panel and the mobile details dialog; do not create a duplicate explanation panel or subtitle mechanism.
 
@@ -167,18 +167,19 @@ The runtime supplies frame with:
 - **transitionProgress** — transition progress from 0 to 1.
 - **speed** — selected playback-speed multiplier.
 - **videoMode** — whether the 9:16 portrait-frame mode is enabled.
-- **palette** — canonical color tokens from app-spec.json.
+- **palette** — resolved color tokens from app-spec.json, including any topic theme overrides.
 - **fit** — configured visualization fitting rule.
 
 Optional scene methods:
 
-- **init(api)** — initialize topic-specific scene state after the DOM and Canvas have been prepared and measured.
+- **init(api)** — initialize topic-specific scene state after the visualization has been measured. The API exposes live width and height getters, the steps array, read-only getState(), and shared control actions.
 - **resize(viewport)** — respond to a visualization size change. The viewport object contains width, height, and pixelRatio.
 - **reset()** — clear or reset topic-specific scene state when the application is reset.
+- **destroy()** — release scene-owned resources when the document is unloaded.
 
 The runtime calls init before the first draw. It then calls resize with the initial measured viewport before rendering. Subsequent size changes also invoke resize before the next draw.
 
-The init API exposes the initial width and height, the steps array, and the shared methods setMode, setPlaying, setSpeed, setVideoMode, nextStep, and reset. Use these methods only when topic-specific initialization genuinely needs to invoke shared application controls.
+The scene API exposes live width and height getters, the steps array, read-only getState(), and the shared methods setMode, setPlaying, setSpeed, setVideoMode, nextStep, and reset. Use these methods only when topic-specific initialization genuinely needs to invoke shared application controls.
 
 ### Scene responsibilities and restrictions
 

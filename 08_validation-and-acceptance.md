@@ -98,14 +98,14 @@ Before accepting generated content, verify that:
 
 - The topic title identifies the mini-video as a whole.
 - The final HTML filename uses the original topic title as its filename stem.
-- The configured 6–10 slide range is satisfied.
+- The slide count satisfies the limits configured in `app-spec.json`.
 - Every slide has a non-empty heading.
 - No two slide headings repeat, including differences limited to case or surrounding whitespace.
 - Every slide has an `additional_text` string; an empty string is valid.
 - Each slide has one non-empty synchronized subtitle within the configured word limit.
 - Each slide communicates one complete thought, and the heading sequence develops the topic from general to specific.
 
-The additional_text field is currently stored and passed through to the topic scene but is not displayed by the shared interface yet.
+The `additional_text` field is displayed by the shared interface in the desktop details panel and the mobile **Подробнее** dialog; verify that both presentations show the current slide's text.
 
 ## Acceptance Criteria
 
@@ -118,8 +118,8 @@ An application is ready when:
 - Responsive layout passes the configured viewport checks.
 - Mobile right and bottom reserved areas remain empty.
 - AUTO and STEP have distinct and correct behavior.
-- Slide headings are available to the Canvas scene and subtitles remain synchronized with logical step changes.
-- Additional slide text is preserved in the slide data, including empty values.
+- Slide data is available to the scene renderer through the documented frame contract, whether the scene uses Canvas, isolated DOM, or both.
+- Additional slide text is displayed by the standard desktop and mobile details interfaces; an empty string correctly hides the details affordance.
 - Play/Pause, Reset, speed selection, portrait-frame mode, and supported shortcuts work.
 - The settings dialog supports the documented closing and focus behavior.
 - The browser console contains no errors that prevent correct operation.

@@ -6,7 +6,7 @@ A deterministic generator for standalone HTML mini-apps. It provides the shared 
 
 - Python 3.10 or later.
 - No third-party Python packages.
-- A browser with Canvas 2D and requestAnimationFrame support. ResizeObserver is used when available, with window resize handling as a fallback.
+- A browser with requestAnimationFrame support. Canvas 2D is required only for Canvas scenes. ResizeObserver is used when available, with window resize handling as a fallback.
 
 ## Topic Input
 
@@ -30,7 +30,7 @@ The following is a shortened schema illustration; the complete input must contai
 }
 ```
 
-The current configuration requires 6–10 slides. Every heading must be non-empty and unique within the mini-video. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the topic scene; `additional_text` is stored for future slide-text support and is not rendered by the shared interface yet. Existing synchronized subtitles remain a separate field.
+The slide count is controlled by `config/app-spec.json`. Every heading must be non-empty and unique within the mini-video; read the current limits from that file rather than hardcoding them in task instructions. The shared runtime passes the complete slide object to `frame.step`. It uses `heading` as topic data for the scene; `additional_text` is rendered by the standard desktop details panel and mobile **Подробнее** dialog. Synchronized subtitles remain a separate field.
 
 ## Generation
 
@@ -70,7 +70,7 @@ The frame object contains:
 
 - **stepIndex** — zero-based index of the step being drawn.
 - **step** — complete data object for the current slide, including `heading`, `additional_text`, and `subtitle`.
-- **width**, **height** — Canvas dimensions in CSS pixels.
+- **width**, **height** — available visualization dimensions in CSS pixels. For Canvas scenes, these are the Canvas drawing-area dimensions.
 - **elapsedMs**, **deltaMs** — runtime animation time and frame delta.
 - **transitionProgress** — transition progress from 0 to 1.
 - **speed**, **videoMode** — current playback and display settings.
