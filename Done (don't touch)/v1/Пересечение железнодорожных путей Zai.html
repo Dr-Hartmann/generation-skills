@@ -831,6 +831,10 @@
       }
       function handleInput(e) {
         const k = e.key;
+        if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) {
+          if (k === "Escape") closeSettings();
+          return;
+        }
         if (e.code === "Space") {
           e.preventDefault();
           document.body.classList.toggle("ui-hidden");

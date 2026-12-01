@@ -937,6 +937,10 @@
             (e.target && e.target.isContentEditable)
           )
             return;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) {
+            if (e.key === "Escape") closeSettings();
+            return;
+          }
           switch (e.key) {
             case " ":
             case "Spacebar":

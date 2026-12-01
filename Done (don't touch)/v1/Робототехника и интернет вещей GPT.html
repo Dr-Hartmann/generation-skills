@@ -2503,7 +2503,13 @@
             (target.isContentEditable ||
               /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
           if (isEditable) return;
-          if (target instanceof HTMLElement && target.closest("button")) return;
+          if (
+            target instanceof HTMLElement &&
+            target.closest("button") &&
+            (event.code === "Space" || event.key === " " || event.key === "Enter")
+          )
+            return;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) return;
 
           const key = event.key;
           if (key === " " || key === "Spacebar") {
@@ -2519,11 +2525,11 @@
               event.preventDefault();
               onStep();
             }
-          } else if (key.toLowerCase() === "r") {
+          } else if (key.toLowerCase() === "r" || event.code === "KeyR") {
             reset();
-          } else if (key.toLowerCase() === "s") {
+          } else if (key.toLowerCase() === "s" || event.code === "KeyS") {
             setMode(state.mode === "auto" ? "step" : "auto");
-          } else if (key.toLowerCase() === "v") {
+          } else if (key.toLowerCase() === "v" || event.code === "KeyV") {
             toggleVideoMode();
           }
         }

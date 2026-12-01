@@ -2597,6 +2597,12 @@
                 'input, textarea, select, [contenteditable="true"]',
               ));
           if (editing) return;
+          if (
+            window.__archiveModalA11y &&
+            window.__archiveModalA11y.isOpen() &&
+            event.key !== "Escape"
+          )
+            return;
           if (event.key === "Escape") {
             closeSettings();
             return;
@@ -2612,11 +2618,11 @@
               event.preventDefault();
               nextStep();
             }
-          } else if (key === "r") {
+          } else if ((key === "r" || event.code === "KeyR")) {
             reset();
-          } else if (key === "s") {
+          } else if ((key === "s" || event.code === "KeyS")) {
             setMode(state.mode === "auto" ? "step" : "auto");
-          } else if (key === "v") {
+          } else if ((key === "v" || event.code === "KeyV")) {
             toggleVideoMode();
           }
         }

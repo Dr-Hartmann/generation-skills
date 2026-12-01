@@ -264,6 +264,13 @@ window.AppScene = {
         self.assertIn("event.composedPath()", runtime)
         self.assertIn("isInteractiveTarget(event)", runtime)
 
+    def test_hotkeys_ignore_keyboard_layout_and_keep_button_focus_usable(self) -> None:
+        runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
+        for code in ("KeyR", "KeyS", "KeyV"):
+            self.assertIn('event.code === "' + code + '"', runtime)
+        self.assertIn("const activationKey =", runtime)
+        self.assertIn('control.matches("[role=\'slider\']")', runtime)
+
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
         self.assertEqual(parsed["version"], 1)

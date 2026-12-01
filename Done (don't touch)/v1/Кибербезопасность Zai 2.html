@@ -727,6 +727,7 @@
             closeSettings();
             return;
           }
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) return;
           if (k === " ") {
             e.preventDefault();
             toggleControlsVisibility();

@@ -978,6 +978,7 @@
               if (state.settingsOpen) closeSettings();
               return;
             }
+            if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) return;
             if (e.code === "Space") {
               e.preventDefault();
               state.isPlaying = !state.isPlaying;

@@ -1365,6 +1365,7 @@
               t.isContentEditable)
           )
             return;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) return;
           if (e.code === "Space") {
             if (t && t.tagName === "BUTTON") return;
             e.preventDefault();

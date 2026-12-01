@@ -1374,10 +1374,27 @@
             target &&
             (target.isContentEditable ||
               /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
-              target.closest('button, [role="button"]'))
+              (target.closest('button, [role="button"]') &&
+                (event.code === "Space" || event.key === " " || event.key === "Enter")))
           )
             return;
           if (event.key === "Escape") return;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) return;
+          if (event.code === "KeyR") {
+            event.preventDefault();
+            reset();
+            return;
+          }
+          if (event.code === "KeyS") {
+            event.preventDefault();
+            if (settingsModal) settingsModal.setMode(state.mode === "AUTO" ? "step" : "auto");
+            return;
+          }
+          if (event.code === "KeyV") {
+            event.preventDefault();
+            if (settingsModal) settingsModal.setVideoMode(!state.videoMode);
+            return;
+          }
           if (event.code === "Space") {
             event.preventDefault();
             state.controlsHidden = !state.controlsHidden;

@@ -3067,6 +3067,10 @@
         function handleInput(event) {
           if (isEditableTarget(event.target)) return;
           const key = event.key;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) {
+            if (key === "Escape") return;
+            return;
+          }
           if (key === "Escape") return;
           if (key === " " || key === "Spacebar") {
             event.preventDefault();
@@ -3083,15 +3087,15 @@
           ) {
             event.preventDefault();
             nextStep();
-          } else if (key.toLowerCase() === "r") {
+          } else if ((key.toLowerCase() === "r" || event.code === "KeyR")) {
             event.preventDefault();
             reset();
-          } else if (key.toLowerCase() === "s") {
+          } else if ((key.toLowerCase() === "s" || event.code === "KeyS")) {
             event.preventDefault();
             setMode(state.mode === "AUTO" ? "STEP" : "AUTO");
             if (modalController)
               modalController.setMode(state.mode.toLowerCase());
-          } else if (key.toLowerCase() === "v") {
+          } else if ((key.toLowerCase() === "v" || event.code === "KeyV")) {
             event.preventDefault();
             if (modalController) modalController.setVideoMode(!state.videoMode);
             else setVideoMode(!state.videoMode);

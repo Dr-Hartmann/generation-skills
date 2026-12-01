@@ -2511,6 +2511,10 @@
           )
             return;
           const key = event.key;
+          if (window.__archiveModalA11y && window.__archiveModalA11y.isOpen()) {
+            if (key === "Escape") closeSettings();
+            return;
+          }
           if (key === " " || event.code === "Space") {
             toggleControls();
             event.preventDefault();

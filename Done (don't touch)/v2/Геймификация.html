@@ -2448,14 +2448,41 @@
           animationFrameId = requestAnimationFrame(animationLoop);
         }
 
-        function isInteractiveTarget(target) {
-          if (!(target instanceof Element)) return false;
+        function isInteractiveTarget(event) {
+          const path =
+            typeof event.composedPath === "function"
+              ? event.composedPath()
+              : [event.target];
+
+          const editable = path.some(
+            (target) =>
+              target instanceof Element &&
+              ((target instanceof HTMLElement && target.isContentEditable) ||
+                ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)),
+          );
+          if (editable) return true;
+
+          const control = path.find(
+            (target) =>
+              target instanceof Element &&
+              target.matches(
+                "button, a, [role='button'], [role='slider'], [role='switch']",
+              ),
+          );
+          if (!control) return false;
+
+          const activationKey =
+            event.key === " " ||
+            event.key === "Spacebar" ||
+            event.code === "Space" ||
+            event.key === "Enter";
+          if (activationKey) return true;
+
           return (
-            (target instanceof HTMLElement && target.isContentEditable) ||
-            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-            target.closest(
-              "button, a, [role='button'], [role='slider'], [role='switch']",
-            ) !== null
+            control.matches("[role='slider']") &&
+            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(
+              event.key,
+            )
           );
         }
 
@@ -2504,7 +2531,7 @@
             return;
           }
 
-          if (isInteractiveTarget(event.target)) return;
+          if (isInteractiveTarget(event)) return;
 
           if (
             !window.matchMedia("(min-width: " + APP_CONFIG.breakpointPx + "px)")
@@ -2533,10 +2560,10 @@
           }
 
           const key = event.key.toLowerCase();
-          if (key === "r") reset();
-          else if (key === "s")
+          if (key === "r" || event.code === "KeyR") reset();
+          else if (key === "s" || event.code === "KeyS")
             setMode(state.mode === "auto" ? "step" : "auto");
-          else if (key === "v") setVideoMode(!state.videoMode);
+          else if (key === "v" || event.code === "KeyV") setVideoMode(!state.videoMode);
         }
 
         function populateSpeedOptions() {
