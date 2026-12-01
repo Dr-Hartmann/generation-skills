@@ -2,14 +2,13 @@
 
 ## Runtime Responsibilities
 
-The shared application runtime is implemented in **app-generator/templates/runtime.js**. It owns playback state, the current step, transitions, playback speed, AUTO/STEP behavior, Play/Pause, Reset, subtitle synchronization, and the requestAnimationFrame loop.
+The shared application runtime is implemented in **app-generator/templates/runtime.js**. It owns playback state, the current step, transitions, playback speed, AUTO/STEP behavior, Play/Pause, Reset, subtitle synchronization, and the requestAnimationFrame loop. Frame scheduling follows the browser’s requestAnimationFrame cadence; there is no separate target-FPS throttle.
 
-Do not implement these mechanisms in scene.js. Do not create independent transition timers, step counters, playback state machines, or requestAnimationFrame loops.
+Do not implement these mechanisms in the scene renderer. Do not create independent transition timers, step counters, playback state machines, or requestAnimationFrame loops.
 
 Canonical timing parameters are defined in **app-generator/config/app-spec.json**:
 
 - **ANI-01** — automatic-start delay.
-- **ANI-02** — target rendering rate.
 - **ANI-03** — available playback speeds.
 - **ANI-04** — settings-dialog entry scale.
 - **ANI-05** — automatic step interval.
@@ -18,20 +17,22 @@ Canonical timing parameters are defined in **app-generator/config/app-spec.json*
 
 ## Frame Contract
 
-The runtime calls AppScene.draw(ctx, frame) on each animation frame. The frame object contains:
+The runtime renders the scene on each animation frame through Canvas `draw(ctx, frame)`, DOM `render(frame)`, or both. Both paths receive the same frame object:
 
-- **stepIndex** — zero-based index of the logical step being drawn.
-- **step** — current step data from the in-memory topic data.
+- **stepIndex** — zero-based destination step during a transition; otherwise the current step.
+- **step** — complete data object for the destination/current slide.
+- **fromStepIndex**, **fromStep** — index and data for the transition's origin slide.
+- **toStepIndex**, **toStep** — index and data for the transition's destination slide.
 - **width**, **height** — available visualization dimensions in CSS pixels.
 - **elapsedMs** — playback time accumulated using the selected speed.
-- **deltaMs** — elapsed time between runtime frames, before speed scaling.
+- **deltaMs** — elapsed time between runtime frames, before playback-speed scaling.
 - **transitionProgress** — transition progress from 0 to 1.
 - **speed** — current playback-speed multiplier.
 - **videoMode** — whether portrait-frame mode is enabled.
-- **palette** — canonical color tokens.
+- **palette** — resolved canonical color tokens, including any topic theme overrides.
 - **fit** — configured visualization fitting rule.
 
-Render only the state supplied by the runtime. draw must be synchronous and must not change the logical step, switch playback modes, or control playback.
+Render only the state supplied by the runtime. Canvas `draw` must be synchronous; DOM `render` must derive its visual state from the supplied frame. Neither path may change the logical step, switch playback modes, or control shared playback.
 
 ## AUTO Mode
 
@@ -57,6 +58,6 @@ The runtime synchronizes the step indicator and HTML subtitle with the current l
 
 ## Scene Animation Requirements
 
-A scene may use frame.elapsedMs and frame.transitionProgress to animate objects in sync with the runtime. Do not start an independent animation loop.
+A Canvas or DOM scene may use `frame.elapsedMs` and `frame.transitionProgress` to animate objects in sync with the runtime. Do not start an independent animation loop.
 
 The same frame values should produce the same rendered state. Any time-dependent visual movement must derive from values supplied in frame.

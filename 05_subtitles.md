@@ -2,7 +2,7 @@
 
 ## Canonical Content Structure
 
-The topic content is stored in `scene.json`. The top-level `title` is the single topic name for the mini-video. The ordered `steps` array represents its slides.
+The topic data is a JSON object passed to the generator in memory. Files under `app-generator/examples/` are maintainer and CI fixtures only; do not create per-task `scene.json` files. The top-level `title` is the single topic name for the mini-video. The ordered `steps` array represents its slides.
 
 Every slide object must contain:
 
@@ -10,7 +10,7 @@ Every slide object must contain:
 - `additional_text` — a string for supplementary text on the slide. It may be empty; use `""` when no additional text is needed.
 - `subtitle` — one non-empty subtitle string synchronized with the slide.
 
-Abbreviated schema example (a complete mini-video must contain the configured 6–10 slides):
+Abbreviated schema example (a complete mini-video must satisfy the slide-count limits in `app-spec.json`):
 
 ```json
 {
@@ -31,14 +31,14 @@ Abbreviated schema example (a complete mini-video must contain the configured 6�
 }
 ```
 
-The current configuration requires 6–10 slides. The generator validates the configured slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length.
+The generator validates the configured slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length. Read the current limits from `app-spec.json` rather than duplicating them here.
 
 ## Rules for Forming Slide Content
 
 1. **Topic** — use one title that accurately describes the content of the entire mini-video.
 2. **Slide headings** — create a sequence of short thematic headings that develops the topic from general to specific.
 3. **Additional text** — provide independent supplementary content that explains or expands the slide heading. It may be an empty string when no additional information is required.
-4. **Slide count** — use the range configured in `app-spec.json`; the current recommended and configured range is 6–10 slides.
+4. **Slide count** — use the range configured in `app-spec.json`.
 5. **One idea per slide** — every slide must communicate one complete thought. Do not repeat headings or use headings that express the same point.
 
 Keep headings concise. Do not use one heading to carry several unrelated ideas. Arrange the slides in a logical order and preserve definitions, dependencies, cause-and-effect relationships, and relevant limitations.
@@ -71,7 +71,7 @@ The generator displays the subtitle for the current logical slide, updates the s
 
 Do not update subtitles manually or keep a duplicate copy in the scene's JavaScript state.
 
-Use `frame.step` and `frame.stepIndex` in `AppScene.draw(ctx, frame)` so that the visualization corresponds to the current slide and subtitle.
+Use `frame.step` and `frame.stepIndex` in Canvas `draw(ctx, frame)` or DOM `render(frame)` so that the visualization corresponds to the current slide and subtitle.
 
 ## Styling
 

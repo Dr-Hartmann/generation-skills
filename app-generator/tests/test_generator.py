@@ -51,6 +51,29 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one ---APP-SCENE-JS--- separator"):
             read_inline_input(json.dumps(self.scene_data, ensure_ascii=False))
 
+    def test_inline_input_requires_non_empty_scene_source(self) -> None:
+        payload = (
+            json.dumps(self.scene_data, ensure_ascii=False)
+            + chr(10)
+            + "---APP-SCENE-JS---"
+            + chr(10)
+            + "   "
+        )
+        with self.assertRaisesRegex(
+            ValueError, "Inline scene renderer source must not be empty"
+        ):
+            read_inline_input(payload)
+
+    def test_additional_text_is_rendered_in_standard_details_ui(self) -> None:
+        runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
+        self.assertIn(
+            "elements.desktopAdditionalText.textContent = additionalText;", runtime
+        )
+        self.assertIn("elements.detailsText.textContent = additionalText;", runtime)
+        self.assertIn(
+            "elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime
+        )
+
     def test_output_filename_uses_original_topic_title(self) -> None:
         self.assertEqual(
             output_filename("Карьера и старт в IT"),
@@ -244,6 +267,7 @@ window.AppScene = {
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
         self.assertEqual(parsed["version"], 1)
+        self.assertNotIn("target_fps", parsed["animation"])
 
 
 if __name__ == "__main__":

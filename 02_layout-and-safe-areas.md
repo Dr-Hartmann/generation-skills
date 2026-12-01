@@ -2,7 +2,7 @@
 
 ## Generator Responsibilities
 
-The shared HTML layout, document dimensions, mobile and desktop columns, reserved safe areas, portrait-frame mode, subtitles, controls, and Canvas sizing are implemented by app-generator. Do not recreate or override these features in scene.js or topic-specific CSS.
+The shared HTML layout, document dimensions, mobile and desktop columns, reserved safe areas, portrait-frame mode, subtitles, controls, and Canvas sizing are implemented by app-generator. Do not recreate or override these features in the scene renderer or by changing the generator-owned page styles. Scene-specific styles are allowed inside the supplied ShadowRoot.
 
 Canonical layout parameters are defined in **app-generator/config/app-spec.json**:
 
@@ -17,18 +17,18 @@ Canonical layout parameters are defined in **app-generator/config/app-spec.json*
 
 ## Scene Requirements
 
-AppScene.draw(ctx, frame) receives the current visualization dimensions in CSS pixels through frame.width and frame.height. The scene is responsible only for Canvas content.
+The runtime passes visualization dimensions in CSS pixels through `frame.width` and `frame.height` to both supported render paths: Canvas `draw(ctx, frame)` and isolated DOM `render(frame)`.
 
 The scene must:
 
-- Calculate coordinates relative to frame.width and frame.height.
-- Preserve the proportions of important visual objects.
-- Respect frame.fit and avoid clipping essential content.
-- Avoid drawing application UI, HTML subtitles, or controls.
-- Avoid changing Canvas dimensions or creating its own resize handlers.
-- Avoid adding DOM layers, page backgrounds, or visual content outside the Canvas.
+- Calculate Canvas coordinates relative to `frame.width` and `frame.height`.
+- Preserve the proportions of important visual objects in both Canvas and DOM layouts.
+- Respect `frame.fit` and avoid clipping essential content.
+- Avoid duplicating application-level UI, HTML subtitles, or shared controls. Topic-specific interactions are allowed inside the supplied ShadowRoot.
+- Never change Canvas dimensions, shared application geometry, or the generator-owned resize behavior.
+- Keep all scene-owned DOM inside the supplied ShadowRoot and all visual content inside the visualization area.
 
-The generator manages devicePixelRatio, the Canvas backing buffer, and resize observation. When the viewport or device orientation changes, the scene receives updated dimensions through its resize(viewport) method and subsequent frame values.
+The generator manages devicePixelRatio, the Canvas backing buffer, and resize observation. When the viewport or device orientation changes, the scene receives updated dimensions through its `resize(viewport)` method and subsequent frame values.
 
 ## Reserved Safe Areas and Layout Profiles
 
@@ -44,10 +44,10 @@ When portrait-frame mode is enabled, the generator changes the available visuali
 
 ## Prohibited Scene Implementations
 
-In scene.js, do not:
+In the scene renderer, do not:
 
 - Create a custom ResizeObserver or window resize handler.
 - Change canvas.width, canvas.height, Canvas CSS dimensions, or container geometry.
 - Create a requestAnimationFrame loop.
 - Position subtitles or application controls.
-- Draw essential content outside the logical Canvas area.
+- Draw Canvas content outside the logical Canvas area or place DOM content outside the supplied ShadowRoot.

@@ -72,7 +72,7 @@ def read_inline_input(source: str) -> tuple[dict[str, Any], str]:
     if not isinstance(data, dict):
         raise TypeError("Inline topic data must be a JSON object.")
     if not scene_source.strip():
-        raise ValueError("Inline Canvas renderer source must not be empty.")
+        raise ValueError("Inline scene renderer source must not be empty.")
 
     return data, scene_source.strip()
 
@@ -398,7 +398,6 @@ def build_html(
             "defaultSpeed": timing["default_speed"],
             "defaultMode": spec["behavior"]["default_mode"],
             "defaultVideoMode": spec["behavior"]["default_video_mode"],
-            "targetFps": timing["target_fps"],
             "minSteps": spec["subtitles"]["min_steps"],
             "maxSteps": spec["subtitles"]["max_steps"],
         },
@@ -435,7 +434,7 @@ def main() -> int:
     parser.add_argument(
         "--inline",
         action="store_true",
-        help="Read topic JSON and Canvas renderer source from standard input.",
+        help="Read topic JSON and window.AppScene renderer source from standard input (Canvas and/or isolated DOM).",
     )
     parser.add_argument(
         "--config",
@@ -447,7 +446,7 @@ def main() -> int:
         "--scene",
         type=Path,
         default=None,
-        help="JavaScript file defining window.AppScene.draw() (file-based mode).",
+        help="JavaScript file defining window.AppScene (Canvas and/or isolated DOM) (file-based mode).",
     )
     parser.add_argument(
         "--output",

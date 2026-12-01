@@ -29,7 +29,6 @@ This file is an index of parameter identifiers. Canonical values are stored only
 | VIS-07  | Font family                    | typography.font_family                                   |
 | VIS-08  | Heading weight                 | typography.heading_weight                                |
 | ANI-01  | Automatic-start delay          | animation.auto_start_delay_ms                            |
-| ANI-02  | Target rendering rate          | animation.target_fps                                     |
 | ANI-03  | Playback speeds                | animation.speeds                                         |
 | ANI-04  | Settings-dialog entry scale    | animation.settings_entry_scale                           |
 | ANI-05  | AUTO step interval             | animation.auto_step_interval_ms                          |
