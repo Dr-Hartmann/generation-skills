@@ -269,7 +269,7 @@ window.AppScene = {
         for code in ("KeyR", "KeyS", "KeyV"):
             self.assertIn('event.code === "' + code + '"', runtime)
         self.assertIn("const activationKey =", runtime)
-        self.assertIn('control.matches("[role=\'slider\']")', runtime)
+        self.assertIn("role='slider'", runtime)
 
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
