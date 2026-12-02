@@ -76,6 +76,18 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .app-root {
   position: fixed;
   inset: 0;
@@ -452,10 +464,20 @@ input:focus-visible {
 
 .keyboard-help {
   display: grid;
+  min-width: 0;
   gap: 8px;
+  padding: 0;
+  border: 0;
   margin-top: 8px;
   color: var(--app-muted);
   font-size: 12px;
+}
+
+.keyboard-help legend {
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .keyboard-help span {
