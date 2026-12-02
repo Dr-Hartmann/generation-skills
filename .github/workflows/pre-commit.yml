@@ -40,3 +40,9 @@ jobs:
 
       - name: Run all hooks
         run: pre-commit run --all-files
+
+      - name: Show formatter diff for diagnosis
+        if: always()
+        run: |
+          git status --short
+          git diff -- app-generator/scripts/check_html_a11y.py
