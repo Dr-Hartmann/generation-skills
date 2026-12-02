@@ -20,9 +20,9 @@ Run the complete set of checks manually:
 npm run lint:all
 pre-commit run --all-files
 python -m unittest discover -s app-generator/tests -v
-python app-generator/scripts/generate_app.py \\
-  --config app-generator/examples/scene.json \\
-  --scene app-generator/examples/scene.js \\
+python app-generator/scripts/generate_app.py \
+  --config app-generator/examples/scene.json \
+  --scene app-generator/examples/scene.js \
   --output /tmp/generator-example.html
 python app-generator/scripts/validate_app.py /tmp/generator-example.html
 python app-generator/scripts/check_html_a11y.py /tmp/generator-example.html
