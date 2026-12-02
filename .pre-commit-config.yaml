@@ -1,7 +1,7 @@
 minimum_pre_commit_version: "3.2.0"
 
 # Archived generated applications are historical reference material.
-exclude: ^Done \\(don't touch\\)/
+exclude: ^Done \(don't touch\)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -29,7 +29,7 @@ repos:
         entry: npm run lint:all
         language: system
         pass_filenames: false
-        files: ^(app-generator/|scripts/|package\\.json$|eslint\\.config\\.js$|\\.htmlvalidate\\.json$|\\.nvmrc$|\\.pre-commit-config\\.yaml$|\\.github/workflows/pre-commit\\.yml$|CONTRIBUTING\\.md$|SELF-CHECK\\.md$)
+        files: ^(app-generator/|scripts/|package\.json$|eslint\.config\.js$|\.htmlvalidate\.json$|\.nvmrc$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
 
       - id: html-validate
         name: Validate changed HTML documents
