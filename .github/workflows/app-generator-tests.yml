@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - fix/**
+      - "fix/**"
     paths:
       - "app-generator/**"
       - ".pre-commit-config.yaml"
@@ -37,7 +37,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Run generator unit tests
         run: python -m unittest discover -s app-generator/tests -v
       - name: Build example app

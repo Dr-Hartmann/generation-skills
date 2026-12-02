@@ -1,0 +1,22 @@
+{
+  "extends": [
+    "html-validate:recommended",
+    "html-validate:a11y",
+    "html-validate:document"
+  ],
+  "rules": {
+    "no-dup-id": "error",
+    "input-missing-label": "error",
+    "prefer-native-element": [
+      "error",
+      {
+        "mapping": {
+          "img": "img",
+          "dialog": "dialog",
+          "group": "fieldset",
+          "status": "output"
+        }
+      }
+    ]
+  }
+}

@@ -452,10 +452,20 @@ input:focus-visible {
 
 .keyboard-help {
   display: grid;
+  min-width: 0;
   gap: 8px;
+  padding: 0;
+  border: 0;
   margin-top: 8px;
   color: var(--app-muted);
   font-size: 12px;
+}
+
+.keyboard-help legend {
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .keyboard-help span {
