@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="{{LANGUAGE}}">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8">
     {{VIEWPORT_META}}
-    <meta name="theme-color" content="{{THEME_COLOR}}" />
-    <meta name="description" content="{{DESCRIPTION}}" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="{{THEME_COLOR}}">
+    <meta name="description" content="{{DESCRIPTION}}">
+    <meta name="color-scheme" content="dark">
     <title>{{TITLE}}</title>
     <style>
       {{CSS}}
@@ -13,16 +13,19 @@
   </head>
   <body>
     <div class="app-root" id="appRoot">
-      <header class="app-header">
+      <header class="app-header" aria-label="Заголовок приложения">
         <h1 id="appTitle">{{TITLE}}</h1>
       </header>
 
       <main class="workspace">
         <section class="stage" id="stage" aria-label="Область визуализации">
           <div class="visual-frame" id="visualFrame">
+            <span class="visually-hidden" id="sceneCanvasLabel">
+              Анимированная визуализация
+            </span>
             <canvas
               id="sceneCanvas"
-              aria-label="Анимированная визуализация"
+              aria-labelledby="sceneCanvasLabel"
             ></canvas>
             <div class="scene-host" id="sceneHost" aria-live="off"></div>
             <button
@@ -94,7 +97,6 @@
     <div
       class="details-backdrop"
       id="detailsBackdrop"
-      aria-hidden="true"
       hidden
     >
       <dialog
@@ -104,7 +106,7 @@
         aria-labelledby="detailsTitle"
         tabindex="-1"
       >
-        <header class="dialog-header">
+        <div class="dialog-header">
           <h2 id="detailsTitle">Подробнее</h2>
           <button
             class="dialog-close"
@@ -122,12 +124,12 @@
               />
             </svg>
           </button>
-        </header>
+        </div>
         <p class="details-text" id="detailsText"></p>
       </dialog>
     </div>
 
-    <div class="modal-backdrop" id="settingsBackdrop" aria-hidden="true">
+    <div class="modal-backdrop" id="settingsBackdrop" hidden>
       <dialog
         class="settings-dialog"
         id="settingsDialog"
@@ -135,7 +137,7 @@
         aria-labelledby="settingsTitle"
         tabindex="-1"
       >
-        <header class="dialog-header">
+        <div class="dialog-header">
           <h2 id="settingsTitle">Настройки</h2>
           <button
             class="dialog-close"
@@ -153,7 +155,7 @@
               />
             </svg>
           </button>
-        </header>
+        </div>
 
         <div class="step-indicator" id="modalStepIndicator">Шаг 1 / 6</div>
 
@@ -197,14 +199,15 @@
           Сбросить
         </button>
 
-        <div class="keyboard-help" aria-label="Горячие клавиши">
+        <fieldset class="keyboard-help">
+          <legend>Горячие клавиши</legend>
           <span><kbd>Space</kbd> Показать или скрыть контролы</span>
           <span><kbd>→</kbd> Следующий шаг в STEP</span>
           <span><kbd>R</kbd> Сброс</span>
           <span><kbd>S</kbd> AUTO / STEP</span>
           <span><kbd>V</kbd> Рамка 9:16</span>
           <span><kbd>Esc</kbd> Закрыть настройки</span>
-        </div>
+        </fieldset>
       </dialog>
     </div>
 
