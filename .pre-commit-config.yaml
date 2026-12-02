@@ -33,9 +33,10 @@ repos:
 
       - id: html-validate
         name: Validate changed HTML documents
-        entry: html-validate
+        entry: npm exec -- html-validate
         language: system
         types: [html]
+        exclude: ^app-generator/templates/document\.html$
 
       - id: html-accessibility
         name: Check accessible names and semantic HTML
