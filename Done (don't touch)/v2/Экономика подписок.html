@@ -1825,7 +1825,6 @@
           // Total stack: one wave of four segments every 420 ms.
           const segH = S * (compact ? 0.028 : 0.033);
           const bottom = compact ? bd.bot : h * 0.8;
-          let fullRows = 0;
           let topY = bottom;
           for (let k = 0; k < 40; k += 1) {
             const spawnAt = Math.floor(k / 4) * 420 + (k % 4) * 90;
@@ -1848,7 +1847,6 @@
             );
             ctx.fill();
             ctx.restore();
-            fullRows = row + 1;
             topY = y;
           }
 
@@ -2637,9 +2635,14 @@
 
           return (
             control.matches("[role='slider']") &&
-            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(
-              event.key,
-            )
+            [
+              "ArrowLeft",
+              "ArrowRight",
+              "ArrowUp",
+              "ArrowDown",
+              "Home",
+              "End",
+            ].includes(event.key)
           );
         }
 
@@ -2730,7 +2733,8 @@
           if (key === "r" || event.code === "KeyR") reset();
           else if (key === "s" || event.code === "KeyS")
             setMode(state.mode === "auto" ? "step" : "auto");
-          else if (key === "v" || event.code === "KeyV") setVideoMode(!state.videoMode);
+          else if (key === "v" || event.code === "KeyV")
+            setVideoMode(!state.videoMode);
         }
 
         function populateSpeedOptions() {

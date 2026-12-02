@@ -3483,9 +3483,14 @@
 
           return (
             control.matches("[role='slider']") &&
-            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(
-              event.key,
-            )
+            [
+              "ArrowLeft",
+              "ArrowRight",
+              "ArrowUp",
+              "ArrowDown",
+              "Home",
+              "End",
+            ].includes(event.key)
           );
         }
 
@@ -3576,7 +3581,8 @@
           if (key === "r" || event.code === "KeyR") reset();
           else if (key === "s" || event.code === "KeyS")
             setMode(state.mode === "auto" ? "step" : "auto");
-          else if (key === "v" || event.code === "KeyV") setVideoMode(!state.videoMode);
+          else if (key === "v" || event.code === "KeyV")
+            setVideoMode(!state.videoMode);
         }
 
         function populateSpeedOptions() {
