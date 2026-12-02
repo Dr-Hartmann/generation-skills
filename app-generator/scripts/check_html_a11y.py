@@ -205,17 +205,6 @@ def check_accessibility(source: str) -> list[str]:
                         "accessible name must contain the associated visible label "
                         f"{label_text!r}.",
                     )
-            if label_text:
-                explicit_name = (
-                    (element.attrs.get("aria-label") or "").strip()
-                    or aria_labelledby_text
-                )
-                if explicit_name and label_text.casefold() not in explicit_name.casefold():
-                    report(
-                        element,
-                        "accessible name must contain the associated visible label "
-                        f"{label_text!r}.",
-                    )
 
         visible_label = visible_text(element)
         if element.tag in INTERACTIVE_TAGS and visible_label:
