@@ -127,11 +127,7 @@ def associated_labels(
 ) -> list[Element]:
     element_id = control.attrs.get("id")
     labels = [
-        item
-        for item in elements
-        if item.tag == "label"
-        and element_id
-        and item.attrs.get("for") == element_id
+        item for item in elements if item.tag == "label" and element_id and item.attrs.get("for") == element_id
     ]
     parent = control.parent
     while parent is not None:
@@ -142,9 +138,7 @@ def associated_labels(
     return labels
 
 
-def referenced_text(
-    element: Element, elements_by_id: dict[str, Element]
-) -> str:
+def referenced_text(element: Element, elements_by_id: dict[str, Element]) -> str:
     label_ids = (element.attrs.get("aria-labelledby") or "").split()
     return " ".join(
         visible_text(elements_by_id[item])
@@ -183,7 +177,11 @@ def check_accessibility(source: str) -> list[str]:
                 f"role={role!r} should use a native element ({allowed}).",
             )
 
-        labels = associated_labels(element, parser.elements) if is_form_control(element) else []
+        labels = (
+            associated_labels(element, parser.elements)
+            if is_form_control(element)
+            else []
+        )
         label_texts = [visible_text(label) for label in labels]
         label_text = " ".join(text for text in label_texts if text).strip()
 
@@ -191,15 +189,19 @@ def check_accessibility(source: str) -> list[str]:
             has_aria_label = bool((element.attrs.get("aria-label") or "").strip())
             aria_labelledby_text = referenced_text(element, elements_by_id)
             if not label_text and not has_aria_label and not aria_labelledby_text:
-                report(element, "form control has no associated label or accessible name.")
+                report(
+                    element, "form control has no associated label or accessible name."
+                )
             if labels and not label_text:
                 report(element, "associated form label has no accessible text.")
             if label_text:
                 explicit_name = (
-                    (element.attrs.get("aria-label") or "").strip()
-                    or aria_labelledby_text
-                )
-                if explicit_name and label_text.casefold() not in explicit_name.casefold():
+                    element.attrs.get("aria-label") or ""
+                ).strip() or aria_labelledby_text
+                if (
+                    explicit_name
+                    and label_text.casefold() not in explicit_name.casefold()
+                ):
                     report(
                         element,
                         "accessible name must contain the associated visible label "
@@ -211,7 +213,10 @@ def check_accessibility(source: str) -> list[str]:
             aria_name = (element.attrs.get("aria-label") or "").strip()
             labelledby_name = referenced_text(element, elements_by_id)
             explicit_name = aria_name or labelledby_name
-            if explicit_name and visible_label.casefold() not in explicit_name.casefold():
+            if (
+                explicit_name
+                and visible_label.casefold() not in explicit_name.casefold()
+            ):
                 report(
                     element,
                     "accessible name must contain the visible label "
@@ -227,9 +232,14 @@ def check_accessibility(source: str) -> list[str]:
         if target_id:
             target = elements_by_id.get(target_id)
             if target is None or not is_form_control(target):
-                report(label, f"label for={target_id!r} is not associated with a form control.")
+                report(
+                    label,
+                    f"label for={target_id!r} is not associated with a form control.",
+                )
         elif not any(is_form_control(item) for item in descendants(label)):
-            report(label, "label must contain a form control or reference one with for.")
+            report(
+                label, "label must contain a form control or reference one with for."
+            )
 
     return errors
 
