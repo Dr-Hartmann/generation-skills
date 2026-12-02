@@ -1,7 +1,7 @@
 minimum_pre_commit_version: "3.2.0"
 
 # Archived generated applications are historical reference material.
-exclude: ^Done \(don't touch\)/
+exclude: ^Done \\(don't touch\\)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -16,8 +16,29 @@ repos:
       - id: check-added-large-files
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: frontend-static-analysis
+        name: ESLint, Stylelint and generated HTML checks
+        entry: npm run lint:all
+        language: system
+        pass_filenames: false
+        files: ^(app-generator/|scripts/|package\\.json$|eslint\\.config\\.js$|\\.htmlvalidate\\.json$|\\.nvmrc$|\\.pre-commit-config\\.yaml$|\\.github/workflows/pre-commit\\.yml$|CONTRIBUTING\\.md$|SELF-CHECK\\.md$)
+
+      - id: html-validate
+        name: Validate changed HTML documents
+        entry: html-validate
+        language: system
+        types: [html]
+
+      - id: html-accessibility
+        name: Check accessible names and semantic HTML
+        entry: python app-generator/scripts/check_html_a11y.py
+        language: system
+        types: [html]
