@@ -90,7 +90,7 @@ class ElementTreeParser(HTMLParser):
 def is_hidden(element: Element) -> bool:
     return (
         "hidden" in element.attrs
-        or element.attrs.get("aria-hidden", "").lower() == "true"
+        or (element.attrs.get("aria-hidden") or "").lower() == "true"
     )
 
 
@@ -194,6 +194,17 @@ def check_accessibility(source: str) -> list[str]:
                 report(element, "form control has no associated label or accessible name.")
             if labels and not label_text:
                 report(element, "associated form label has no accessible text.")
+            if label_text:
+                explicit_name = (
+                    (element.attrs.get("aria-label") or "").strip()
+                    or aria_labelledby_text
+                )
+                if explicit_name and label_text.casefold() not in explicit_name.casefold():
+                    report(
+                        element,
+                        "accessible name must contain the associated visible label "
+                        f"{label_text!r}.",
+                    )
 
         visible_label = visible_text(element)
         if element.tag in INTERACTIVE_TAGS and visible_label:
