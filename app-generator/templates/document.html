@@ -20,13 +20,9 @@
       <main class="workspace">
         <section class="stage" id="stage" aria-label="Область визуализации">
           <div class="visual-frame" id="visualFrame">
-            <span class="visually-hidden" id="sceneCanvasLabel">
+            <canvas id="sceneCanvas">
               Анимированная визуализация
-            </span>
-            <canvas
-              id="sceneCanvas"
-              aria-labelledby="sceneCanvasLabel"
-            ></canvas>
+            </canvas>
             <div class="scene-host" id="sceneHost" aria-live="off"></div>
             <button
               class="details-button"
@@ -190,7 +186,7 @@
 
         <div class="setting-row">
           <label for="portraitToggle">Вертикальная рамка 9:16</label>
-          <input id="portraitToggle" type="checkbox" />
+          <input id="portraitToggle" type="checkbox">
         </div>
 
         <button
