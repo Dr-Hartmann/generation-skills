@@ -417,8 +417,8 @@
   function openSettings() {
     if (!elements.detailsBackdrop.hidden) closeDetails();
     returnFocusTo = document.activeElement;
+    elements.backdrop.hidden = false;
     elements.backdrop.classList.add("open");
-    elements.backdrop.setAttribute("aria-hidden", "false");
     elements.settingsButton.setAttribute("aria-expanded", "true");
     elements.appRoot.inert = true;
     elements.dialog.focus();
@@ -426,7 +426,7 @@
 
   function closeSettings() {
     elements.backdrop.classList.remove("open");
-    elements.backdrop.setAttribute("aria-hidden", "true");
+    elements.backdrop.hidden = true;
     elements.settingsButton.setAttribute("aria-expanded", "false");
     elements.appRoot.inert = false;
 
@@ -444,7 +444,6 @@
     if (!elements.backdrop.classList.contains("open")) {
       detailsReturnFocusTo = document.activeElement;
       elements.detailsBackdrop.hidden = false;
-      elements.detailsBackdrop.setAttribute("aria-hidden", "false");
       elements.appRoot.inert = true;
       elements.detailsDialog.focus();
     }
@@ -452,7 +451,6 @@
 
   function closeDetails() {
     elements.detailsBackdrop.hidden = true;
-    elements.detailsBackdrop.setAttribute("aria-hidden", "true");
     elements.appRoot.inert = false;
     if (
       detailsReturnFocusTo &&
