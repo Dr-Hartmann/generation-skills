@@ -39,6 +39,6 @@ The findings above are enforced for active source code and new or modified HTML 
 
 Install dependencies once with `npm install` and install the Git hook with `pre-commit install`. Run `npm run lint:all` and `pre-commit run --all-files` to validate the repository manually.
 
-GitHub Actions runs the same checks for pushes and pull requests. A failed check causes CI to fail; to make this a merge requirement, enable branch protection for `main` and require the **Pre-commit / Static checks** status.
+GitHub Actions runs the same checks for pushes and pull requests. A failed check causes CI to fail; to make this a merge requirement, enable branch protection for `main` and require the **Static checks** status.
 
 The findings in archived files under `Done (don't touch)/` are retained as historical reference material and are not rewritten by this change. The archive is excluded from linting, while active generator sources and new or modified HTML files are checked.
