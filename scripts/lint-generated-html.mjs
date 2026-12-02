@@ -18,8 +18,7 @@ function run(command, args) {
     console.error("Could not run " + command + ": " + result.error.message);
     return false;
   }
-  if (result.status !== 0) return false;
-  return true;
+  return result.status === 0;
 }
 
 try {
