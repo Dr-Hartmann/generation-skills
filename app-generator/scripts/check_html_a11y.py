@@ -10,23 +10,75 @@ from pathlib import Path
 
 
 VOID_ELEMENTS = {
-    "area", "base", "br", "col", "embed", "hr", "img", "input",
-    "link", "meta", "param", "source", "track", "wbr",
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
 }
 FORM_CONTROLS = {"input", "select", "textarea"}
 NON_LABEL_INPUT_TYPES = {"hidden", "button", "submit", "reset", "image"}
 INTERACTIVE_TAGS = {
-    "a", "button", "input", "select", "textarea", "summary",
+    "a",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "summary",
 }
 NON_INTERACTIVE_ROLES = {
-    "article", "banner", "blockquote", "caption", "cell", "code",
-    "columnheader", "complementary", "contentinfo", "definition",
-    "deletion", "directory", "document", "emphasis", "feed", "figure",
-    "generic", "group", "heading", "img", "insertion", "list",
-    "listitem", "log", "main", "marquee", "math", "navigation", "none",
-    "note", "paragraph", "presentation", "region", "row", "rowgroup",
-    "separator", "status", "strong", "subscript", "superscript", "table",
-    "term", "timer",
+    "article",
+    "banner",
+    "blockquote",
+    "caption",
+    "cell",
+    "code",
+    "columnheader",
+    "complementary",
+    "contentinfo",
+    "definition",
+    "deletion",
+    "directory",
+    "document",
+    "emphasis",
+    "feed",
+    "figure",
+    "generic",
+    "group",
+    "heading",
+    "img",
+    "insertion",
+    "list",
+    "listitem",
+    "log",
+    "main",
+    "marquee",
+    "math",
+    "navigation",
+    "none",
+    "note",
+    "paragraph",
+    "presentation",
+    "region",
+    "row",
+    "rowgroup",
+    "separator",
+    "status",
+    "strong",
+    "subscript",
+    "superscript",
+    "table",
+    "term",
+    "timer",
 }
 NATIVE_ROLE_TAGS = {
     "img": {"img", "svg"},
@@ -66,14 +118,10 @@ class ElementTreeParser(HTMLParser):
         if push and node.tag not in VOID_ELEMENTS:
             self.stack.append(node)
 
-    def handle_starttag(
-        self, tag: str, attrs: list[tuple[str, str | None]]
-    ) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self._add_element(tag, attrs, push=True)
 
-    def handle_startendtag(
-        self, tag: str, attrs: list[tuple[str, str | None]]
-    ) -> None:
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self._add_element(tag, attrs, push=False)
 
     def handle_endtag(self, tag: str) -> None:
@@ -122,12 +170,12 @@ def is_form_control(element: Element) -> bool:
     return True
 
 
-def associated_labels(
-    control: Element, elements: list[Element]
-) -> list[Element]:
+def associated_labels(control: Element, elements: list[Element]) -> list[Element]:
     element_id = control.attrs.get("id")
     labels = [
-        item for item in elements if item.tag == "label" and element_id and item.attrs.get("for") == element_id
+        item
+        for item in elements
+        if item.tag == "label" and element_id and item.attrs.get("for") == element_id
     ]
     parent = control.parent
     while parent is not None:
