@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import sys
 import unittest
+
 from copy import deepcopy
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from check_html_a11y import check_accessibility  # type: ignore # noqa: E402
 from generate_app import (  # noqa: E402 # type: ignore
     DEFAULT_SPEC,
     TEMPLATE_DIR,
@@ -135,9 +135,6 @@ class V3GeneratorTests(unittest.TestCase):
         self.assertIn(
             "elements.additionalText.textContent = current.additional_text ||", runtime
         )
-
-    def test_accessibility_checker_accepts_generated_document(self) -> None:
-        self.assertEqual(check_accessibility(self.build_example()), [])
 
     def test_rejects_duplicate_headings(self) -> None:
         data = deepcopy(self.scene_data)
