@@ -50,7 +50,7 @@ if (!reducedMotion) {
   motionErrors.push("Missing @media (prefers-reduced-motion: reduce) block.");
 } else {
   for (const property of ["animation-duration", "transition-duration"]) {
-    if (!new RegExp(property + "\\s*:").test(reducedMotion[1])) {
+    if (!new RegExp(property + String.raw`\s*:`).test(reducedMotion[1])) {
       motionErrors.push("Reduced-motion block must set " + property + ".");
     }
   }
@@ -68,7 +68,7 @@ const result = await stylelint.lint({
     rules: {
       "no-duplicate-selectors": true,
       "declaration-property-value-disallowed-list": {
-        transition: ["/\\ball\\b/i"],
+        transition: [String.raw`/\ball\b/i`],
       },
     },
   },

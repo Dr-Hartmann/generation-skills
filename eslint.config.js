@@ -1,53 +1,61 @@
-import sonarjs from "eslint-plugin-sonarjs";
-import unicorn from "eslint-plugin-unicorn";
+import js from "@eslint/js";
+import globals from "globals";
+import json from "@eslint/json";
+import markdown from "@eslint/markdown";
+import css from "@eslint/css";
+import shell from "@eslint/shell";
+import { defineConfig } from "eslint/config";
 
-export default [
+export default defineConfig([
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "Done (don't touch)/**"],
+    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "package-lock.json", "app-generator/templates/app.css"],
   },
   {
-    files: ["app-generator/**/*.js"],
+    files: ["**/*.{js,mjs,cjs}"],
+    plugins: { js },
+    extends: [
+      "js/recommended",
+      sonarjs.configs.recommended,
+      eslintPluginUnicorn.configs.recommended,
+    ],
     languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "script",
-      globals: {
-        APP_CONFIG: "readonly",
-        Element: "readonly",
-        HTMLElement: "readonly",
-        ResizeObserver: "readonly",
-        cancelAnimationFrame: "readonly",
-        console: "readonly",
-        document: "readonly",
-        requestAnimationFrame: "readonly",
-        setTimeout: "readonly",
-        window: "readonly",
-      },
-    },
-    plugins: {
-      sonarjs,
-      unicorn,
-    },
-    rules: {
-      "no-undef": "error",
-      "no-unused-vars": ["error", { args: "none", caughtErrors: "none" }],
-      "no-void": "error",
-      "no-nested-ternary": "error",
-      "no-useless-return": "error",
-      "prefer-object-spread": "error",
-      "sonarjs/no-nested-functions": "error",
-      "unicorn/no-for-loop": "error",
-      "unicorn/prefer-dom-node-dataset": "error",
-      "unicorn/prefer-dom-node-remove": "error",
-      "unicorn/prefer-includes": "error",
-      "unicorn/prefer-number-properties": "error",
+      globals: { ...globals.browser, ...globals.node },
     },
   },
   {
-    // The runtime deliberately closes over the app state inside its IIFE.
-    // The no-nested-functions rule is for scene code, not this event-driven runtime.
-    files: ["app-generator/templates/runtime.js"],
-    rules: {
-      "sonarjs/no-nested-functions": "off",
-    },
+    files: ["**/*.json"],
+    plugins: { json },
+    language: "json/json",
+    extends: ["json/recommended"],
   },
-];
+  {
+    files: ["**/*.jsonc"],
+    plugins: { json },
+    language: "json/jsonc",
+    extends: ["json/recommended"],
+  },
+  {
+    files: ["**/*.json5"],
+    plugins: { json },
+    language: "json/json5",
+    extends: ["json/recommended"],
+  },
+  {
+    files: ["**/*.md"],
+    plugins: { markdown },
+    language: "markdown/gfm",
+    extends: ["markdown/recommended"],
+  },
+  {
+    files: ["**/*.css"],
+    plugins: { css },
+    language: "css/css",
+    extends: ["css/recommended"],
+  },
+  {
+    files: ["**/*.sh", "**/*.bash"],
+    plugins: { shell },
+    language: "shell/bash",
+    extends: ["shell/recommended"],
+  },
+]);
