@@ -15,7 +15,9 @@ SPEC_PATH = ROOT / "config" / "app-spec.json"
 try:
     DEFAULT_SPEC = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError) as error:
-    raise RuntimeError(f"Cannot load generator configuration {SPEC_PATH}: {error}") from error
+    raise RuntimeError(
+        f"Cannot load generator configuration {SPEC_PATH}: {error}"
+    ) from error
 
 if not isinstance(DEFAULT_SPEC, dict):
     raise TypeError(f"{SPEC_PATH} must contain a JSON object.")
