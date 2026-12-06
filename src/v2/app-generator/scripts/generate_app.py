@@ -57,7 +57,9 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def validate_scene_data(data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC) -> None:
+def validate_scene_data(
+    data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC
+) -> None:
     title = data.get("title")
     description = data.get("description", "")
 
@@ -230,7 +232,9 @@ def js_json(value: Any) -> str:
     )
 
 
-def validate_html(source: str, expected_viewport: str | None = DEFAULT_SPEC["meta"]["viewport"]) -> None:
+def validate_html(
+    source: str, expected_viewport: str | None = DEFAULT_SPEC["meta"]["viewport"]
+) -> None:
     class DocumentCheck(HTMLParser):
         def __init__(self) -> None:
             super().__init__(convert_charrefs=True)
