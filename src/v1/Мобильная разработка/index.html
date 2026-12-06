@@ -1041,8 +1041,7 @@
         if (!subtitlesEl) return;
         const data = SUBTITLES.find((s) => s.step === step);
         if (!data) return;
-        while (subtitlesEl.firstChild)
-          subtitlesEl.removeChild(subtitlesEl.firstChild);
+        while (subtitlesEl.firstChild) subtitlesEl.firstChild.remove();
         const box = document.createElement("div");
         box.className = "subtitles__text";
         for (const seg of data.segments) {
@@ -1118,8 +1117,7 @@
       }
       function onStep(direction = 1) {
         if (state.mode !== "STEP" || state.transitionT >= 0) return;
-        const next =
-          ((state.currentStep - 1 + direction + TOTAL) % TOTAL) + 1;
+        const next = ((state.currentStep - 1 + direction + TOTAL) % TOTAL) + 1;
         state.isPlaying = true;
         beginTransition(next);
       }
@@ -1163,7 +1161,6 @@
         state.settingsOpen = true;
         window.clearTimeout(closeTimer);
         backdrop.hidden = false;
-        void backdrop.offsetWidth;
         backdrop.classList.add("open");
         renderControls();
         modal.focus({ preventScroll: true });

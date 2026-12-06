@@ -6,17 +6,17 @@
     <title>Беспилотная опасность</title>
     <style>
       :root {
-        --ui-bg: #F4F6F2;
-        --ui-bg-gradient: #E9EFE8;
-        --ui-panel: #FFFFFF;
+        --ui-bg: #f4f6f2;
+        --ui-bg-gradient: #e9efe8;
+        --ui-panel: #ffffff;
         --ui-panel-glass: rgba(255, 255, 255, 0.86);
         --ui-modal-bg: rgba(255, 255, 255, 0.97);
         --ui-modal-scrim: rgba(26, 42, 30, 0.28);
-        --ui-text: #23352A;
-        --ui-muted: #69796D;
-        --ui-label: #43564A;
-        --ui-accent: #218A50;
-        --ui-accent-dark: #17683B;
+        --ui-text: #23352a;
+        --ui-muted: #69796d;
+        --ui-label: #43564a;
+        --ui-accent: #218a50;
+        --ui-accent-dark: #17683b;
         --ui-accent-soft: rgba(33, 138, 80, 0.12);
         --ui-accent-soft-hover: rgba(33, 138, 80, 0.2);
         --ui-accent-border: rgba(33, 138, 80, 0.38);
@@ -906,8 +906,7 @@
           STEP_DUR = 5.2,
           TRANS = 0.5,
           SETTLE = 1.0,
-          AUTO_DELAY = 500,
-          LAST = STEP_COUNT - 1;
+          AUTO_DELAY = 500;
         var PAL = {
           bg: "#F4F6F2",
           accent: "#218A50",
@@ -1020,7 +1019,7 @@
         var mqDesktop = null;
         var nextDisabledCache = null;
         function clamp01(v) {
-          return v < 0 ? 0 : v > 1 ? 1 : v;
+          return v < 0 ? 0 : Math.min(v, 1);
         }
         function easeOut(v) {
           var x = clamp01(v);
@@ -1237,7 +1236,7 @@
         }
         function updateSubtitles(n) {
           var box = els.subtitle;
-          while (box.firstChild) box.removeChild(box.firstChild);
+          while (box.firstChild) box.firstChild.remove();
           var data = SUBTITLES[n - 1];
           if (!data) return;
           var inner = document.createElement("span");
@@ -1254,7 +1253,6 @@
           });
           box.appendChild(inner);
           box.classList.remove("show");
-          void box.offsetWidth;
           box.classList.add("show");
         }
         function renderControls() {
@@ -1323,9 +1321,7 @@
         function onStep(direction = 1) {
           if (state.mode !== "step" || !state.started) return;
           state.isPlaying = true;
-          goToStep(
-            (state.currentStep + direction + STEP_COUNT) % STEP_COUNT,
-          );
+          goToStep((state.currentStep + direction + STEP_COUNT) % STEP_COUNT);
         }
         function setSpeed(v) {
           if (v !== 0.5 && v !== 1 && v !== 2) return;
@@ -1799,13 +1795,11 @@
             var blink = Math.sin(k * (o.danger ? 9 : 4)) > 0;
             c.beginPath();
             c.arc(0, -12, 3, 0, 6.283);
-            c.fillStyle = o.danger
-              ? blink
-                ? PAL.redBright
-                : "rgba(229,72,77,.35)"
-              : blink
-                ? PAL.successGlow
-                : "rgba(127,224,168,.3)";
+            if (o.danger) {
+              c.fillStyle = blink ? PAL.redBright : "rgba(229,72,77,.35)";
+            } else {
+              c.fillStyle = blink ? PAL.successGlow : "rgba(127,224,168,.3)";
+            }
             c.fill();
             c.restore();
           });

@@ -913,9 +913,6 @@
         function eio(p) {
           return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         }
-        function eoc(p) {
-          return 1 - Math.pow(1 - p, 3);
-        }
         function eob(p) {
           const c = 1.70158;
           return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);
@@ -937,7 +934,7 @@
         function rgba(hex, a) {
           let h = hex.replace("#", "");
           if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-          const n = parseInt(h, 16);
+          const n = Number.parseInt(h, 16);
           return (
             "rgba(" +
             ((n >> 16) & 255) +
@@ -1066,7 +1063,6 @@
             }
           });
           els.subtitle.classList.remove("show");
-          void els.subtitle.offsetWidth;
           els.subtitle.classList.add("show");
         }
         function renderControls() {
@@ -1084,11 +1080,9 @@
             "aria-pressed",
             String(state.mode === "step"),
           );
-          els.mNext.disabled = !(
-            state.mode === "step" && !state.transActive
-          );
+          els.mNext.disabled = !(state.mode === "step" && !state.transActive);
           els.speedBtns.forEach((b) => {
-            const val = parseFloat(b.getAttribute("data-speed"));
+            const val = Number.parseFloat(b.dataset.speed);
             const on = Math.abs(val - state.speed) < 1e-9;
             b.classList.toggle("active", on);
             b.setAttribute("aria-pressed", String(on));

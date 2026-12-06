@@ -757,15 +757,13 @@
         "use strict";
 
         function initSettingsModal(options) {
-          const config = Object.assign(
-            {
-              overlaySelector: "#modalWrap",
-              dialogSelector: "#modal",
-              openSelector: ".js-gear",
-              closeSelector: "[data-modal-close]",
-            },
-            options || {},
-          );
+          const config = {
+            overlaySelector: "#modalWrap",
+            dialogSelector: "#modal",
+            openSelector: ".js-gear",
+            closeSelector: "[data-modal-close]",
+            ...options,
+          };
 
           const overlay = document.querySelector(config.overlaySelector);
           if (!overlay)
@@ -1266,8 +1264,8 @@
         }
 
         function drawParticles(c, t) {
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
+          for (const element of particles) {
+            const p = element;
             const x = (p.u + Math.sin(t * 0.25 * p.sp + p.ph) * 0.015) * sc.W;
             const y = (p.v + Math.cos(t * 0.2 * p.sp + p.ph) * 0.02) * sc.H;
             const a = p.a * (0.6 + 0.4 * Math.sin(t * 0.8 + p.ph));
@@ -1971,7 +1969,8 @@
             const tt = easeInOut(clamp01(ph / 0.82));
             const back = { p0: sc.path.p2, p1: sc.path.p1, p2: sc.path.p0 };
             const pos = qbez(back.p0, back.p1, back.p2, tt);
-            const label = st === 2 ? "HTML" : st === 3 ? "CSS" : "JS";
+            const LABELS = { 2: "HTML", 3: "CSS" };
+            const label = LABELS[st] ?? "JS";
             drawPacketPill(c, label, pos, seg(ph, 0, 0.06), back);
           } else if (st === 6 && f.api > 0.2) {
             const p0 = sc.portrait
@@ -2305,7 +2304,7 @@
             els.subs.appendChild(els.subsInner);
           }
           const box = els.subsInner;
-          while (box.firstChild) box.removeChild(box.firstChild);
+          while (box.firstChild) box.firstChild.remove();
           data.segments.forEach(function (segDef) {
             if (segDef.emphasis) {
               const sp = document.createElement("span");
@@ -2317,7 +2316,6 @@
             }
           });
           els.subs.classList.remove("show");
-          void els.subs.offsetWidth;
           els.subs.classList.add("show");
         }
 
@@ -2388,7 +2386,8 @@
 
         function onStep(direction = 1) {
           if (state.mode !== "step" || state.phase === "transition") return;
-          state.step = ((state.step - 1 + direction + STEP_COUNT) % STEP_COUNT) + 1;
+          state.step =
+            ((state.step - 1 + direction + STEP_COUNT) % STEP_COUNT) + 1;
           state.phase = "transition";
           state.stepT = 0;
           state.playing = true;

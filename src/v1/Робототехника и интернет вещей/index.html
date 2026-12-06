@@ -9,17 +9,17 @@
     <title>Робототехника и IoT</title>
     <style>
       :root {
-        --ui-bg: #F4F6F2;
-        --ui-bg-gradient: #E9EFE8;
-        --ui-panel: #FFFFFF;
+        --ui-bg: #f4f6f2;
+        --ui-bg-gradient: #e9efe8;
+        --ui-panel: #ffffff;
         --ui-panel-glass: rgba(255, 255, 255, 0.86);
         --ui-modal-bg: rgba(255, 255, 255, 0.97);
         --ui-modal-scrim: rgba(26, 42, 30, 0.28);
-        --ui-text: #23352A;
-        --ui-muted: #69796D;
-        --ui-label: #43564A;
-        --ui-accent: #218A50;
-        --ui-accent-dark: #17683B;
+        --ui-text: #23352a;
+        --ui-muted: #69796d;
+        --ui-label: #43564a;
+        --ui-accent: #218a50;
+        --ui-accent-dark: #17683b;
         --ui-accent-soft: rgba(33, 138, 80, 0.12);
         --ui-accent-soft-hover: rgba(33, 138, 80, 0.2);
         --ui-accent-border: rgba(33, 138, 80, 0.38);
@@ -604,7 +604,7 @@
           animation: none;
         }
       }
-    
+
       body.v916 #app {
         position: fixed;
         inset: 0;
@@ -637,7 +637,7 @@
         margin: 0;
         background: rgba(255, 255, 255, 0.88);
         border-color: rgba(52, 83, 60, 0.18);
-        color: #26382B;
+        color: #26382b;
       }
     </style>
   </head>
@@ -804,15 +804,13 @@
       (function (global) {
         "use strict";
         function initSettingsModal(options) {
-          const config = Object.assign(
-            {
-              overlaySelector: "#modalWrap",
-              dialogSelector: "#modal",
-              openSelector: ".js-gear",
-              closeSelector: "[data-modal-close]",
-            },
-            options || {},
-          );
+          const config = {
+            overlaySelector: "#modalWrap",
+            dialogSelector: "#modal",
+            openSelector: ".js-gear",
+            closeSelector: "[data-modal-close]",
+            ...options,
+          };
           const overlay = document.querySelector(config.overlaySelector);
           if (!overlay)
             throw new Error(
@@ -1119,8 +1117,7 @@
           c.fillText(text, x, y);
           c.restore();
         }
-        function pillLabel(c, text, x, y, a, size) {
-          const s = size || 24;
+        function pillLabel(c, text, x, y, a, s = 24) {
           c.save();
           c.globalAlpha *= a;
           c.font = "700 " + s + "px system-ui, sans-serif";
@@ -1292,7 +1289,8 @@
             if (state.mode !== "step") return;
             state.isPlaying = true;
             state.currentStep =
-              ((state.currentStep - 1 + direction + STEP_COUNT) % STEP_COUNT) + 1;
+              ((state.currentStep - 1 + direction + STEP_COUNT) % STEP_COUNT) +
+              1;
           } else {
             state.currentStep = (state.currentStep % STEP_COUNT) + 1;
           }
@@ -1313,7 +1311,7 @@
         }
 
         function setSpeed(v) {
-          if (SPEEDS.indexOf(v) < 0) return;
+          if (!SPEEDS.includes(v)) return;
           state.speed = v;
           renderControls();
         }
@@ -2240,131 +2238,135 @@
         }
       })();
     </script>
-  <script>
-(() => {
-  const selector = '[aria-modal="true"]';
-  const focusableSelector =
-    'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
-  let activeDialog = null;
-  let returnFocus = null;
+    <script>
+      (() => {
+        const selector = '[aria-modal="true"]';
+        const focusableSelector =
+          'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+        let activeDialog = null;
+        let returnFocus = null;
 
-  function findOpenDialog() {
-    const dialogs = Array.from(document.querySelectorAll(selector));
-    for (let index = dialogs.length - 1; index >= 0; index -= 1) {
-      const dialog = dialogs[index];
-      if (dialog.tagName === "DIALOG" && !dialog.open) continue;
-      let node = dialog;
-      let hidden = false;
-      while (node && node !== document.documentElement) {
-        if (node.hidden || node.getAttribute("aria-hidden") === "true") {
-          hidden = true;
-          break;
+        function findOpenDialog() {
+          const dialogs = Array.from(document.querySelectorAll(selector));
+          for (let index = dialogs.length - 1; index >= 0; index -= 1) {
+            const dialog = dialogs[index];
+            if (dialog.tagName === "DIALOG" && !dialog.open) continue;
+            let node = dialog;
+            let hidden = false;
+            while (node && node !== document.documentElement) {
+              if (node.hidden || node.getAttribute("aria-hidden") === "true") {
+                hidden = true;
+                break;
+              }
+              const style = window.getComputedStyle(node);
+              if (
+                style.display === "none" ||
+                style.visibility === "hidden" ||
+                style.pointerEvents === "none"
+              ) {
+                hidden = true;
+                break;
+              }
+              node = node.parentElement;
+            }
+            if (!hidden && dialog.getClientRects().length > 0) return dialog;
+          }
+          return null;
         }
-        const style = window.getComputedStyle(node);
-        if (
-          style.display === "none" ||
-          style.visibility === "hidden" ||
-          style.pointerEvents === "none"
-        ) {
-          hidden = true;
-          break;
+
+        function getFocusable(dialog) {
+          return Array.from(dialog.querySelectorAll(focusableSelector)).filter(
+            (element) => {
+              if (element.disabled || element.hidden) return false;
+              const style = window.getComputedStyle(element);
+              return (
+                style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                style.pointerEvents !== "none" &&
+                element.getClientRects().length > 0
+              );
+            },
+          );
         }
-        node = node.parentElement;
-      }
-      if (!hidden && dialog.getClientRects().length > 0) return dialog;
-    }
-    return null;
-  }
 
-  function getFocusable(dialog) {
-    return Array.from(dialog.querySelectorAll(focusableSelector)).filter((element) => {
-      if (element.disabled || element.hidden) return false;
-      const style = window.getComputedStyle(element);
-      return (
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        style.pointerEvents !== "none" &&
-        element.getClientRects().length > 0
-      );
-    });
-  }
+        function syncDialog() {
+          const nextDialog = findOpenDialog();
+          if (nextDialog === activeDialog) return;
+          if (nextDialog) {
+            activeDialog = nextDialog;
+            if (!nextDialog.contains(document.activeElement)) {
+              returnFocus =
+                document.activeElement instanceof HTMLElement
+                  ? document.activeElement
+                  : null;
+              if (!nextDialog.hasAttribute("tabindex"))
+                nextDialog.setAttribute("tabindex", "-1");
+              const first = getFocusable(nextDialog)[0];
+              (first || nextDialog).focus({ preventScroll: true });
+            } else {
+              returnFocus = null;
+            }
+            return;
+          }
+          if (activeDialog) {
+            const target = returnFocus;
+            activeDialog = null;
+            returnFocus = null;
+            if (target && target.isConnected && !target.disabled) {
+              target.focus({ preventScroll: true });
+            }
+          }
+        }
 
-  function syncDialog() {
-    const nextDialog = findOpenDialog();
-    if (nextDialog === activeDialog) return;
-    if (nextDialog) {
-      activeDialog = nextDialog;
-      if (!nextDialog.contains(document.activeElement)) {
-        returnFocus =
-          document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-        if (!nextDialog.hasAttribute("tabindex")) nextDialog.setAttribute("tabindex", "-1");
-        const first = getFocusable(nextDialog)[0];
-        (first || nextDialog).focus({ preventScroll: true });
-      } else {
-        returnFocus = null;
-      }
-      return;
-    }
-    if (activeDialog) {
-      const target = returnFocus;
-      activeDialog = null;
-      returnFocus = null;
-      if (target && target.isConnected && !target.disabled) {
-        target.focus({ preventScroll: true });
-      }
-    }
-  }
+        const observer = new MutationObserver(() => {
+          window.requestAnimationFrame(() => {
+            syncDialog();
+            window.requestAnimationFrame(syncDialog);
+          });
+        });
+        observer.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["class", "style", "hidden", "aria-hidden"],
+        });
 
-  const observer = new MutationObserver(() => {
-    window.requestAnimationFrame(() => {
-      syncDialog();
-      window.requestAnimationFrame(syncDialog);
-    });
-  });
-  observer.observe(document.documentElement, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ["class", "style", "hidden", "aria-hidden"],
-  });
+        document.addEventListener("keydown", (event) => {
+          syncDialog();
+          const dialog = activeDialog || findOpenDialog();
+          if (!dialog || event.key !== "Tab") return;
+          const items = getFocusable(dialog);
+          if (!items.length) {
+            event.preventDefault();
+            if (!dialog.hasAttribute("tabindex"))
+              dialog.setAttribute("tabindex", "-1");
+            dialog.focus();
+            return;
+          }
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (
+            event.shiftKey &&
+            (!dialog.contains(document.activeElement) ||
+              document.activeElement === first)
+          ) {
+            event.preventDefault();
+            last.focus();
+          } else if (
+            !event.shiftKey &&
+            (!dialog.contains(document.activeElement) ||
+              document.activeElement === last)
+          ) {
+            event.preventDefault();
+            first.focus();
+          }
+        });
 
-  document.addEventListener("keydown", (event) => {
-    syncDialog();
-    const dialog = activeDialog || findOpenDialog();
-    if (!dialog || event.key !== "Tab") return;
-    const items = getFocusable(dialog);
-    if (!items.length) {
-      event.preventDefault();
-      if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
-      dialog.focus();
-      return;
-    }
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (
-      event.shiftKey &&
-      (!dialog.contains(document.activeElement) ||
-        document.activeElement === first)
-    ) {
-      event.preventDefault();
-      last.focus();
-    } else if (
-      !event.shiftKey &&
-      (!dialog.contains(document.activeElement) ||
-        document.activeElement === last)
-    ) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-
-  window.__archiveModalA11y = {
-    isOpen: () => Boolean(findOpenDialog()),
-  };
-  syncDialog();
-})();
-</script>
+        window.__archiveModalA11y = {
+          isOpen: () => Boolean(findOpenDialog()),
+        };
+        syncDialog();
+      })();
+    </script>
   </body>
 </html>

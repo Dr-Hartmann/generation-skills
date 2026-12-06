@@ -1145,9 +1145,9 @@
         state.transition = {
           active: true,
           p: 0,
-          fromN: Object.assign({}, state.glowN),
-          fromE: Object.assign({}, state.glowE),
-          fromC: Object.assign({}, state.chipA),
+          fromN: { ...state.glowN },
+          fromE: { ...state.glowE },
+          fromC: { ...state.chipA },
           fromW: state.wifiA,
           fromM: state.mockA,
           to: targetsFor(i),
@@ -1219,7 +1219,6 @@
         });
         el.subtitle.appendChild(wrap);
         el.subtitle.classList.remove("subtitle--enter");
-        void el.subtitle.offsetWidth;
         el.subtitle.classList.add("subtitle--enter");
       }
       function openSettings() {
@@ -1409,9 +1408,9 @@
           state.wifiA = tr.fromW + (tr.to.wifi - tr.fromW) * k;
           state.mockA = tr.fromM + (tr.to.mock - tr.fromM) * k;
           if (tr.p >= 1) {
-            state.glowN = Object.assign({}, tr.to.n);
-            state.glowE = Object.assign({}, tr.to.e);
-            state.chipA = Object.assign({}, tr.to.c);
+            state.glowN = { ...tr.to.n };
+            state.glowE = { ...tr.to.e };
+            state.chipA = { ...tr.to.c };
             state.wifiA = tr.to.wifi;
             state.mockA = tr.to.mock;
             state.transition.active = false;

@@ -492,7 +492,7 @@
         opacity: 0;
         pointer-events: none;
       }
-    
+
       body.v916 #frame {
         width: min(100%, calc(100dvh * 9 / 16));
         height: min(100%, calc(100dvw * 16 / 9));
@@ -806,7 +806,6 @@
         b.innerHTML = h;
         for (const el of [a, b]) {
           el.classList.remove("anim");
-          void el.offsetWidth;
           el.classList.add("anim");
         }
       }

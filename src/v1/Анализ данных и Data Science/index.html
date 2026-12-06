@@ -1930,7 +1930,8 @@
           if (state.mode !== "step" || state.transitioning) return;
           state.playing = true;
           beginTransition(
-            ((state.currentStep - 1 + direction + TOTAL_STEPS) % TOTAL_STEPS) + 1,
+            ((state.currentStep - 1 + direction + TOTAL_STEPS) % TOTAL_STEPS) +
+              1,
           );
         }
         function setMode(m) {
@@ -2046,7 +2047,6 @@
           }
           els.subtitle.appendChild(inner);
           els.subtitle.classList.remove("in");
-          void els.subtitle.offsetWidth;
           els.subtitle.classList.add("in");
           if (state.videoMode)
             requestAnimationFrame(function () {

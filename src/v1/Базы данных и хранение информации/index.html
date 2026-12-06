@@ -2872,7 +2872,6 @@
             subtitleText.appendChild(node);
           });
           subtitlePanel.classList.remove("is-changing");
-          void subtitlePanel.offsetWidth;
           subtitlePanel.classList.add("is-changing");
         }
 
@@ -2900,9 +2899,7 @@
             );
           const nextButton = document.getElementById("mNext");
           if (nextButton) {
-            const enabled =
-              state.mode === "STEP" &&
-              !state.isPlaying;
+            const enabled = state.mode === "STEP" && !state.isPlaying;
             nextButton.disabled = !enabled;
           }
           const autoButton = document.getElementById("mAuto");
@@ -2943,7 +2940,8 @@
         function onStep(manual = false, direction = 1) {
           if (manual && (state.mode !== "STEP" || state.isPlaying)) return;
           state.currentStep = manual
-            ? (state.currentStep + direction + STEP_DATA.length) % STEP_DATA.length
+            ? (state.currentStep + direction + STEP_DATA.length) %
+              STEP_DATA.length
             : (state.currentStep + 1) % STEP_DATA.length;
           state.elapsed = 0;
           state.transitionElapsed = 0;
