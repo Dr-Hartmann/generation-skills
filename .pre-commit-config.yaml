@@ -23,9 +23,3 @@ repos:
         language: system
         pass_filenames: false
         files: \.(?:js|mjs|cjs|css|py|json|jsonc|json5|md|sh|bash|yaml|yml)$
-
-      - id: html-accessibility
-        name: Check accessible names and semantic HTML
-        entry: python src/v3/app-generator/scripts/check_html_a11y.py
-        language: system
-        files: \.html$

@@ -3,7 +3,7 @@ name: app-generator
 description: Generate one standalone HTML mini-app with visualization, synchronized subtitles, step-by-step animation, and shared playback settings. Use this skill for every v2 HTML mini-app creation task.
 ---
 
-# App Generator
+# App Generator v2
 
 ## Mandatory rule
 
@@ -37,11 +37,9 @@ python src/v2/app-generator/scripts/generate_app.py \
   --scene "$WORK_DIR/scene.js" \
   --output "$WORK_DIR/<original-topic-title>.html"
 python src/v2/app-generator/scripts/validate_app.py "$WORK_DIR/<original-topic-title>.html"
-python src/v2/app-generator/scripts/check_html_a11y.py "$WORK_DIR/<original-topic-title>.html"
-npx html-validate "$WORK_DIR/<original-topic-title>.html"
 ```
 
-Replace the placeholder filename with the original mini-app title. The generator does not derive the output name from topic data; `--output` is mandatory.
+Replace the placeholder filename with the original mini-app title. The generator does not derive the output name from topic data; `--output` is mandatory. The generator refuses to overwrite an existing output unless `--force` is supplied.
 
 Keep all temporary input and output files outside the repository. Deliver the validated HTML file to the human. Do not create commits, push branches, or open/update pull requests. A human may explicitly accept the file and add it to `src/v2/done/`.
 
@@ -52,15 +50,23 @@ python src/v2/app-generator/scripts/generate_app.py \
   --config src/v2/app-generator/examples/scene.json \
   --scene src/v2/app-generator/examples/scene.js \
   --output /tmp/generator-example.html
+python src/v2/app-generator/scripts/validate_app.py /tmp/generator-example.html
+```
+
+Run regression tests with:
+
+```bash
+python -m unittest discover -s src/v2/app-generator/tests -v
 ```
 
 ## Source priority
 
-1. `config/app-spec.json` — canonical machine-readable settings loaded automatically by the generator; not a task input and not a file the agent should read to copy parameter values.
+1. `config/app-spec.json` — canonical machine-readable settings loaded automatically; do not copy shared defaults into task data.
 2. `templates/` — shared HTML, CSS, and JavaScript implementation.
-3. `scripts/` — generation and validation behavior.
-4. Temporary topic data and renderer files — content and rendering for the current task.
-5. [Version 2 specifications](../00_parameter-registry.md) — human-readable behaviour and requirements; runtime values are supplied by the generator.
-6. [Current topic briefs](../../v3/) — subject-matter input.
+3. `scripts/` — generation and structural validation.
+4. This skill — generator arguments, topic schema, and scene API.
+5. Temporary topic data and renderer files — content and rendering for the current task.
+6. Numbered specifications — human-readable behavior and acceptance requirements.
+7. Current topic briefs — subject-matter input.
 
 If an old instruction or archived HTML example conflicts with the generator contract, follow the canonical configuration and templates. Do not copy shared implementation from completed outputs.

@@ -1,4 +1,4 @@
-"""Run Ruff with the repository's JSON-defined settings."""
+"""Run Ruff on Python files discovered from tooling.json globs."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "tooling.json"
+RUFF_CONFIG_PATH = ROOT / "pyproject.toml"
 
 
 def main() -> int:
@@ -28,21 +28,21 @@ def main() -> int:
             print(f"No Python files matched {include}.", file=sys.stderr)
             return 1
 
-        common = [
-            "--target-version",
-            settings["targetVersion"],
-            "--line-length",
-            str(settings["lineLength"]),
-        ]
-        check = subprocess.run(
+        sync = subprocess.run(
             [
-                "ruff",
-                "check",
-                *common,
-                "--select",
-                ",".join(settings["select"]),
-                *python_files,
+                sys.executable,
+                str(ROOT / "scripts" / "sync-ruff-config.py"),
+                "--check",
             ],
+            cwd=ROOT,
+            check=False,
+        )
+        if sync.returncode:
+            return sync.returncode
+
+        common = ["--config", str(RUFF_CONFIG_PATH)]
+        check = subprocess.run(
+            ["ruff", "check", *common, *python_files],
             cwd=ROOT,
             check=False,
         )

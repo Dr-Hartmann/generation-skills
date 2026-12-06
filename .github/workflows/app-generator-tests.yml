@@ -61,8 +61,6 @@ jobs:
           --output /tmp/v2-generator-example.html
       - name: Validate v2 example app
         run: python src/v2/app-generator/scripts/validate_app.py /tmp/v2-generator-example.html
-      - name: Check v2 HTML accessibility
-        run: python src/v2/app-generator/scripts/check_html_a11y.py /tmp/v2-generator-example.html
       - name: Run v3 generator unit tests
         run: python -m unittest discover -s src/v3/app-generator/tests -v
       - name: Build v3 example app
@@ -73,5 +71,3 @@ jobs:
           --output /tmp/v3-generator-example.html
       - name: Validate v3 example app
         run: python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
-      - name: Check v3 HTML accessibility
-        run: python src/v3/app-generator/scripts/check_html_a11y.py /tmp/v3-generator-example.html

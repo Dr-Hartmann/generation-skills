@@ -12,3 +12,23 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+# BEGIN GENERATED RUFF CONFIG — edit tooling.json, not this block.
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+# E4, E7, E9, F: core syntax, pycodestyle, and Pyflakes diagnostics.
+# I: keeps imports grouped and sorted consistently.
+# B: catches common bug-prone Python patterns.
+# UP: encourages syntax supported by the configured Python version.
+# SIM: flags unnecessarily complicated or redundant code.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+docstring-code-format = true
+# END GENERATED RUFF CONFIG
