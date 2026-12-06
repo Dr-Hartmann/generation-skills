@@ -65,6 +65,8 @@ window.AppScene = {
 
 At least one supported render path is required. Optional methods are `init(api)`, `resize(viewport)`, `reset()`, and `destroy()`.
 
+The scene must use the entire visual stage: `frame.width` and `frame.height` are the full drawable dimensions. In vertical mode, the shared subtitle is a centered foreground overlay above the scene. Do not reserve a central subtitle-safe region, reduce the Canvas, or place the whole animation only below the subtitle. Render across the full stage; the subtitle may cover part of the visualization. Keep essential labels and data legible through composition rather than by shrinking the scene.
+
 ## Shared runtime semantics
 
 - AUTO enables timed slide advancement.

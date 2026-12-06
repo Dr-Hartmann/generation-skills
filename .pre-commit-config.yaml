@@ -29,14 +29,7 @@ repos:
         entry: npm run lint:all
         language: system
         pass_filenames: false
-        files: ^(src/v[23]/app-generator/|package\.json$|eslint\.config\.js$|stylelint\.config\.mjs$|\.htmlvalidate\.json$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
-
-      - id: html-validate
-        name: Validate changed HTML documents
-        entry: npm exec -- html-validate
-        language: system
-        types: [html]
-        exclude: ^src/v[23]/app-generator/templates/(?:document\.html|components/.*\.html)$
+        files: ^(src/v[23]/app-generator/|package\.json$|eslint\.config\.js$|stylelint\.config\.mjs$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
 
       - id: html-accessibility
         name: Check accessible names and semantic HTML

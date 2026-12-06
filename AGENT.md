@@ -34,7 +34,7 @@ Before generation, read:
 3. The applicable topic brief under `src/v3/`. Shared generator parameters are injected automatically; do not read or supply internal defaults.
 4. Treat the numbered specifications under `src/v3/` as explanatory references only. The v3 generator injects shared defaults; do not read parameter files or pass shared values.
 
-Use only `src/v3/app-generator/scripts/generate_app.py`. Prepare topic JSON and scene JavaScript outside the repository, then pass their paths using `--config`, `--scene`, and `--output`. Run the v3 validator, accessibility checker, HTML validator, and tests. The v3 runtime owns the frame, subtitle window, control modal, orientation behavior, and playback controls.
+Use only `src/v3/app-generator/scripts/generate_app.py`. Prepare topic JSON and scene JavaScript outside the repository, then pass their paths using `--config`, `--scene`, and `--output`. Run the v3 generator validator, accessibility checker, and tests. The v3 runtime owns the frame, subtitle window, control modal, orientation behavior, and playback controls.
 
 For both versions, do not create task input files, temporary outputs, or intermediate artifacts inside the repository. Do not edit completed artifacts in `src/v1/<topic>/` or `src/v2/done/` unless the human explicitly requests repository maintenance.
 

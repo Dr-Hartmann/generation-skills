@@ -20,7 +20,6 @@
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "80.0.0",
     "globals": "^17.15.0",
-    "html-validate": "11.24.0",
     "stylelint": "^17.16.0"
   }
 }

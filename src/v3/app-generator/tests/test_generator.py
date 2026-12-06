@@ -59,6 +59,23 @@ class V3GeneratorTests(unittest.TestCase):
         self.assertIn("grid-template-columns: minmax(0, 1fr) var(--sidebar-width)", css)
         self.assertIn("linear-gradient", css)
 
+    def test_vertical_subtitle_is_a_foreground_overlay(self) -> None:
+        css = (TEMPLATE_DIR / "app.css").read_text(encoding="utf-8")
+        subtitle_start = css.index(".app-root.is-vertical .subtitle-window {")
+        subtitle_end = css.index("\n}", subtitle_start) + 2
+        subtitle_rule = css[subtitle_start:subtitle_end]
+        self.assertIn("top: 50%;", subtitle_rule)
+        self.assertIn("left: 50%;", subtitle_rule)
+        self.assertIn("z-index: 4;", subtitle_rule)
+        self.assertIn("pointer-events: none;", subtitle_rule)
+
+        canvas_start = css.index("#sceneCanvas {")
+        canvas_end = css.index("\n}", canvas_start) + 2
+        canvas_rule = css[canvas_start:canvas_end]
+        self.assertIn("inset: 0;", canvas_rule)
+        self.assertIn("width: 100%;", canvas_rule)
+        self.assertIn("height: 100%;", canvas_rule)
+
     def test_subtitle_opacity_is_configurable(self) -> None:
         data = deepcopy(self.scene_data)
         data["subtitle_glass_opacity"] = 0.37

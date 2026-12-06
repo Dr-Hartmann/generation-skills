@@ -19,6 +19,8 @@ Canonical layout parameters are defined in **src/v2/app-generator/scripts/defaul
 
 The runtime passes visualization dimensions in CSS pixels through `frame.width` and `frame.height` to both supported render paths: Canvas `draw(ctx, frame)` and isolated DOM `render(frame)`.
 
+The runtime-provided `frame.width` and `frame.height` describe the entire drawable visualization area. In mobile layouts, the shared subtitle is a foreground overlay near the lower edge of that area; it does not reserve a strip of Canvas space. Render the scene across the full frame, including the area behind the subtitle. Do not shrink the scene, leave an empty subtitle-safe band, or place the whole animation only above or below the subtitle. Keep essential details legible where practical, while leaving subtitle placement and styling to the generator.
+
 The scene must:
 
 - Calculate Canvas coordinates relative to `frame.width` and `frame.height`.

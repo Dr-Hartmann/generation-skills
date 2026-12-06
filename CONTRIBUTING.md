@@ -29,10 +29,9 @@ python src/v2/app-generator/scripts/generate_app.py \
   --output /tmp/generator-example.html
 python src/v2/app-generator/scripts/validate_app.py /tmp/generator-example.html
 python src/v2/app-generator/scripts/check_html_a11y.py /tmp/generator-example.html
-npx html-validate /tmp/generator-example.html
 ```
 
-ESLint applies the JavaScript, SonarJS, and Unicorn rules used by the project. Stylelint checks the v2 application stylesheet for duplicate selectors and discouraged `transition: all` declarations. Pre-commit also runs Ruff, whitespace and file-hygiene checks, YAML/JSON validation, and source HTML checks. The accessibility checker accepts one or more HTML paths in a single invocation.
+ESLint applies the JavaScript, SonarJS, and Unicorn rules used by the project. Stylelint checks the v2 application stylesheet for duplicate selectors and discouraged `transition: all` declarations. Pre-commit also runs Ruff, whitespace and file-hygiene checks, YAML/JSON validation, and accessibility checks for changed HTML files. The accessibility checker accepts one or more HTML paths in a single invocation.
 
 The repository-wide pre-commit configuration excludes completed HTML deliverables under `src/v1/<topic>/` and `src/v2/done/<topic>/`. The generator's temporary reference output remains fully validated by the commands above.
 

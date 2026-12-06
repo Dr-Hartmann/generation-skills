@@ -79,6 +79,7 @@ The topic renderer must not:
 - Register global keyboard handlers for shared application controls.
 - Create a second animation loop, playback timer, slide counter, or playback state machine.
 - Change shared Canvas dimensions or frame geometry.
+- Reserve a no-draw region for the centered subtitle or constrain the scene to the area below it. The scene must use the full `frame.width` × `frame.height`; in vertical mode the shared subtitle is a foreground overlay and may cover part of the visualization.
 - Load required local resources through fetch, XHR, or dynamic import.
 
 Canvas `draw` must be synchronous and derive from the supplied frame. DOM `render` must update mounted content from the supplied frame. Do not maintain duplicate subtitle, heading, or slide state.

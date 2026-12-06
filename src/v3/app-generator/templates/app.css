@@ -327,6 +327,7 @@ button:focus-visible {
   grid-area: 1 / 1;
 }
 
+/* Foreground overlay: the scene keeps the complete visual-frame beneath it. */
 .app-root.is-vertical .subtitle-window {
   position: absolute;
   z-index: 4;
