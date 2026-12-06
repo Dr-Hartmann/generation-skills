@@ -11,8 +11,7 @@ The generator owns document metadata, responsive layout, safe areas, shared cont
 1. Read this guide and [README.md](README.md).
 2. Read [app-generator/SKILL.md](app-generator/SKILL.md).
 3. Read the relevant topic brief under [topic briefs under src/v3/](../v3/).
-4. Read [specifications/](specifications/) as needed.
-5. Read [app-generator/config/app-spec.json](app-generator/config/app-spec.json) for canonical values.
+4. Use the numbered specifications as optional human-readable references; the generator injects all shared defaults automatically.
 
 Task briefs define subject matter, not HTML, CSS, controls, or shared runtime behavior.
 
@@ -20,7 +19,7 @@ Task briefs define subject matter, not HTML, CSS, controls, or shared runtime be
 
 Prepare two files outside the repository:
 
-- A JSON topic-data file containing `title`, optional `description`, optional `theme` and `layout_profile`, and the configured ordered `steps`.
+- A JSON topic-data file containing `title`, optional `description`, optional `theme` and `layout_profile`, and 6–10 ordered `steps`. Shared layout, style, timing, and playback defaults are injected by the generator.
 - A JavaScript file assigning the scene API to `window.AppScene`.
 
 Every step must contain a unique non-empty `heading`, an `additional_text` string (use an empty string when not needed), and a non-empty synchronized `subtitle`.
@@ -101,9 +100,9 @@ Verify the generated HTML in a browser when available. Check mobile and desktop 
 
 ## Source of truth
 
-1. `app-generator/config/app-spec.json` — canonical values.
+1. Generator-owned defaults in `app-generator/scripts/defaults.py` — injected automatically; agents must not read or pass these values.
 2. `app-generator/templates/` — shared document, CSS, and runtime.
 3. `app-generator/scripts/` — generation and validation.
-4. `specifications/` — documented requirements.
+4. `specifications/` — human-readable requirements and behaviour; they are not a source of runtime parameters.
 5. `../v3/` — current topic briefs, when one is selected for the task.
 6. `examples/` and `done/` — non-normative reference inputs and completed deliverables.

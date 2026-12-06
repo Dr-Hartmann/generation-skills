@@ -21,7 +21,7 @@ Before generation, read:
 1. [src/v2/AGENT.md](src/v2/AGENT.md).
 2. [src/v2/app-generator/SKILL.md](src/v2/app-generator/SKILL.md).
 3. The applicable topic brief under [src/v3/](src/v3/), when the task specifies one.
-4. The relevant specifications directly under `src/v2/`.
+4. Treat the numbered specifications under `src/v2/` as explanatory references only. The v2 generator injects shared defaults; do not read parameter files or pass shared values.
 
 Use only the v2 file-based generator interface. Prepare topic data and scene JavaScript in a temporary directory outside the repository, then pass their paths using `--config`, `--scene`, and `--output`. Validate the generated HTML and deliver that file to the human.
 
@@ -31,8 +31,8 @@ Before generation, read:
 
 1. [src/v3/AGENT.md](src/v3/AGENT.md).
 2. [src/v3/app-generator/SKILL.md](src/v3/app-generator/SKILL.md).
-3. The applicable topic brief under `src/v3/`.
-4. The specifications directly under `src/v3/`.
+3. The applicable topic brief under `src/v3/`. Shared generator parameters are injected automatically; do not read or supply internal defaults.
+4. Treat the numbered specifications under `src/v3/` as explanatory references only. The v3 generator injects shared defaults; do not read parameter files or pass shared values.
 
 Use only `src/v3/app-generator/scripts/generate_app.py`. Prepare topic JSON and scene JavaScript outside the repository, then pass their paths using `--config`, `--scene`, and `--output`. Run the v3 validator, accessibility checker, HTML validator, and tests. The v3 runtime owns the frame, subtitle window, control modal, orientation behavior, and playback controls.
 

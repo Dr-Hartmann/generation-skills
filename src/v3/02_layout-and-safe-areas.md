@@ -2,7 +2,7 @@
 
 ## Outer frame
 
-Every generated app appears inside one centered frame shell. Its orientation is reflected by the `is-vertical` or `is-horizontal` class. Frame dimensions, aspect ratios, padding, border, and corner radius are canonical parameters in `app-spec.json`.
+Every generated app appears inside one centered frame shell. Its orientation is reflected by the `is-vertical` or `is-horizontal` class. Frame dimensions, aspect ratios, padding, border, and corner radius are fixed parameters supplied by the generator.
 
 Vertical mode uses the configured portrait aspect ratio. The title and slide indicator stay in the frame header; the visualization fills the main stage; the subtitle window is centered over the slide. The control-modal launcher stays anchored to the visual stage.
 
@@ -12,7 +12,7 @@ Use available viewport dimensions and safe-area insets. Neither orientation may 
 
 ## Automatic and manual orientation
 
-The default orientation is configured in `app-spec.json`. The `auto` value follows the viewport orientation. Selecting Vertical or Horizontal in the control modal switches to the requested mode. The V hotkey toggles the currently resolved orientation. Resizing in auto mode recalculates the presentation; a manually selected mode remains selected.
+The default orientation is selected by the generator. The `auto` value follows the viewport orientation. Selecting Vertical or Horizontal in the control modal switches to the requested mode. The V hotkey toggles the currently resolved orientation. Resizing in auto mode recalculates the presentation; a manually selected mode remains selected.
 
 Orientation changes update frame geometry, Canvas backing dimensions, and `scene.resize` notifications without resetting the current slide, playback mode, or selected speed.
 

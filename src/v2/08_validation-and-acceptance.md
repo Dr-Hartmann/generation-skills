@@ -26,7 +26,7 @@ python -m unittest discover -s src/v2/app-generator/tests -v
 
 ## Viewport Checks
 
-Verify the application at **TEST-01**, **TEST-02**, and **TEST-03** from **src/v2/app-generator/config/app-spec.json**.
+Verify the application at **TEST-01**, **TEST-02**, and **TEST-03** from **src/v2/app-generator/scripts/defaults.py**.
 
 At each viewport, check:
 
@@ -94,7 +94,7 @@ Before accepting generated content, verify that:
 
 - The topic title identifies the mini-video as a whole.
 - The final HTML filename is human-readable and preserves the original topic title.
-- The slide count satisfies the limits configured in `app-spec.json`.
+- The slide count satisfies the generator's built-in 6–10 slide range.
 - Every slide has a non-empty heading.
 - No two slide headings repeat, including differences limited to case or surrounding whitespace.
 - Every slide has an `additional_text` string; an empty string is valid.

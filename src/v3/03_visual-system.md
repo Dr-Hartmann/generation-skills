@@ -12,7 +12,7 @@ The subtitle is rendered by the dedicated shared subtitle window. In vertical mo
 
 The subtitle text uses a thin liquid-glass treatment that follows the text lines rather than filling the full panel. Use inline decoration with `box-decoration-break` so each wrapped line retains its own translucent background and rounded edge. Do not replace the shared subtitle with Canvas text.
 
-Transparency is controlled by `subtitles.glass_opacity` in `app-spec.json`. A topic may override it using `subtitle_glass_opacity` in JSON input. The value is numeric and constrained to 0–1. Blur strength is controlled by `subtitles.glass_blur_px`. Do not hard-code opacity in a topic renderer or one-off output.
+The generator supplies the default transparency through its internal parameters. A topic may override it using `subtitle_glass_opacity` in JSON input. The value is numeric and constrained to 0–1. Blur strength is controlled by `subtitles.glass_blur_px`. Do not hard-code opacity in a topic renderer or one-off output.
 
 ## Topic graphics
 

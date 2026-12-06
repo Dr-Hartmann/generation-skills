@@ -6,8 +6,7 @@ Version 3 creates standalone HTML mini-apps for educational and explanatory vide
 
 1. Read [AGENT.md](AGENT.md) and [app-generator/SKILL.md](app-generator/SKILL.md).
 2. Read the selected topic brief under this directory.
-3. Read `app-generator/config/app-spec.json` as the canonical source of shared values.
-4. Consult the parameter registry and the numbered specifications.
+3. Provide topic content only; the generator injects its shared frame, palette, typography, timing, and playback defaults. The parameter registry and numbered specifications are human-readable references, not runtime inputs.
 5. Prepare topic data and the `window.AppScene` renderer outside the repository.
 6. Generate the application through the file-based CLI.
 7. Run generator, accessibility, semantic HTML, and regression checks.
@@ -41,9 +40,9 @@ Keep task inputs and generated outputs outside the repository. The files in `exa
 
 ## Requirement priority
 
-1. `app-generator/config/app-spec.json` — canonical shared values.
+1. Generator-owned defaults in `app-generator/scripts/defaults.py` — injected automatically; agents do not read or pass these values.
 2. `app-generator/templates/` and `app-generator/scripts/` — shared implementation.
-3. Numbered specifications — normative behavior.
+3. Numbered specifications — human-readable behaviour and requirements; runtime parameters are supplied by the generator.
 4. The selected topic brief — subject content.
 5. `examples/` — maintainer fixtures only.
 

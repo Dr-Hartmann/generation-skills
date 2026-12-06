@@ -11,8 +11,7 @@ The generator owns the document, frame geometry, orientation layout, subtitle co
 1. Read this guide and [README.md](README.md).
 2. Read [app-generator/SKILL.md](app-generator/SKILL.md).
 3. Read the selected topic brief under `src/v3/`.
-4. Read the numbered specifications relevant to the task.
-5. Read `app-generator/config/app-spec.json` for canonical parameters.
+4. Consult numbered specifications only for human-readable explanations of behaviour. Shared parameter values are injected by the generator; do not read configuration files or reproduce those values in task inputs.
 
 Topic briefs define subject matter. They do not override the shared layout, subtitle, modal, or playback contract.
 

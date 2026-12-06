@@ -4,7 +4,7 @@ A deterministic generator for standalone HTML mini-apps. Version 3 provides a ce
 
 ## Structure
 
-- `config/app-spec.json` — canonical dimensions, colors, timing, slide limits, and glass defaults.
+- `scripts/defaults.py` — generator-owned dimensions, colors, timing, slide limits, and glass defaults, injected automatically.
 - `templates/document.html` — standalone document structure.
 - `templates/app.css` — frame, grid, stage, subtitle and responsive styles.
 - `templates/runtime.js` — orientation, scene lifecycle, slide navigation and playback.
@@ -36,7 +36,7 @@ The generator refuses to overwrite an existing output unless `--force` is suppli
 
 The JSON contains `title`, optional `description`, optional `theme`, optional `subtitle_glass_opacity`, and `steps`. Every step requires a unique `heading`, string `additional_text`, and synchronized `subtitle`.
 
-Glass opacity must be a numeric value from 0 to 1 inclusive. The canonical default is configured in `config/app-spec.json`; the topic input can override it.
+Glass opacity must be a numeric value from 0 to 1 inclusive. The default is injected by the generator; the topic input may override it.
 
 ## Scene contract
 

@@ -1,8 +1,8 @@
 # Parameter Registry
 
-This file is an index of parameter identifiers. Canonical values are stored only in **src/v2/app-generator/config/app-spec.json**. Do not add duplicate numeric, color, dimension, or timing values here.
+This file is a human-readable index of parameter identifiers. Runtime values are owned by the v2 generator and injected automatically from its internal defaults; they are not read from topic JSON or manually supplied by the agent.
 
-| ID      | Parameter                      | Canonical source                                         |
+| ID      | Parameter                      | Generator handling                                         |
 | ------- | ------------------------------ | -------------------------------------------------------- |
 | FMT-01  | Output format                  | src/v2/app-generator/scripts/generate_app.py                    |
 | FMT-02  | Viewport meta tag              | meta.viewport                                            |
@@ -45,7 +45,7 @@ This file is an index of parameter identifiers. Canonical values are stored only
 
 ## Rules
 
-- Change canonical parameter values only in app-spec.json.
-- Parameter identifiers are stable references used by the other specifications.
+- Shared defaults are maintained with the generator implementation and are injected automatically.
+- Parameter identifiers are stable references used by the other human-readable specifications.
 - Shared components and styles are implemented in src/v2/app-generator/templates/.
 - Do not create a second palette, configuration file, or copy of shared UI components.

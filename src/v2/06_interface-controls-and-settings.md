@@ -30,7 +30,7 @@ Do not implement a second focus manager or modal lifecycle inside the topic scen
 
 ## Keyboard Shortcuts
 
-Playback shortcuts are enabled only at desktop viewport widths, using the breakpoint configured in app-spec.json. They are ignored while the user is interacting with an editable or interactive element. While either dialog is open, playback shortcuts are suppressed; Escape closes the open dialog and Tab navigation remains available. Escape works at mobile and desktop viewport widths.
+Playback shortcuts are enabled only at desktop viewport widths, using the breakpoint provided by the generator. They are ignored while the user is interacting with an editable or interactive element. While either dialog is open, playback shortcuts are suppressed; Escape closes the open dialog and Tab navigation remains available. Escape works at mobile and desktop viewport widths.
 
 | Key         | Behavior                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------- |
@@ -46,6 +46,6 @@ Do not assume playback shortcuts are available on mobile layouts; Escape remains
 
 ## Canonical Parameters
 
-Interface dimensions, colors, typography, animation, responsive breakpoints, and touch-target sizes are configured in **src/v2/app-generator/config/app-spec.json** and implemented by the generator templates.
+Interface dimensions, colors, typography, animation, responsive breakpoints, and touch-target sizes are supplied by the generator's internal defaults and implemented by the generator templates.
 
 If the interface must change, update the canonical configuration or shared templates, add or update regression tests, and synchronize this document. Never patch one generated HTML file to change shared interface behavior.

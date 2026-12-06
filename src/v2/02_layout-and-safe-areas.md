@@ -4,7 +4,7 @@
 
 The shared HTML layout, document dimensions, mobile and desktop columns, reserved safe areas, portrait-frame mode, subtitles, controls, and Canvas sizing are implemented by app-generator. Do not recreate or override these features in the scene renderer or by changing the generator-owned page styles. Scene-specific styles are allowed inside the supplied ShadowRoot.
 
-Canonical layout parameters are defined in **src/v2/app-generator/config/app-spec.json**:
+Canonical layout parameters are defined in **src/v2/app-generator/scripts/defaults.py**:
 
 - **LAY-01** — responsive breakpoint.
 - **LAY-02** — mobile right reserved area.

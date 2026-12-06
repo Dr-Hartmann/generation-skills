@@ -12,7 +12,7 @@ A deterministic generator for standalone HTML mini-apps. It produces the shared 
 
 The CLI accepts topic data and scene-renderer source from explicit files. It does not provide an inline or stdin input mode.
 
-The JSON input contains the mini-app title, an optional description, and ordered slides. Every slide contains a unique heading, an `additional_text` string (empty when not needed), and a synchronized subtitle. Optional `theme` and `layout_profile` values are described in [the v2 agent guide](../AGENT.md).
+The JSON input contains only topic data: the mini-app title, an optional description, optional `theme` and `layout_profile` overrides, and ordered slides. Every slide contains a unique heading, an `additional_text` string (empty when not needed), and a synchronized subtitle. Shared layout, palette, timing, and playback defaults are injected by the generator.
 
 The JavaScript input assigns a scene API to `window.AppScene`. It may use Canvas through `draw(ctx, frame)`, isolated DOM through `mount(root, api)` and `render(frame)`, or both.
 
@@ -65,8 +65,8 @@ For DOM-only or hybrid scenes, implement `mount(root, api)` and `render(frame)`.
 
 The shared runtime owns the outer document, responsive shell, playback state, subtitles, settings, controls, and animation loop. Do not replace shared UI or create a second requestAnimationFrame loop. See [the scene architecture specification](../07_scene-code-architecture.md) for the complete frame and lifecycle contracts.
 
-## Canonical configuration
+## Generator-owned defaults
 
-The only canonical parameter source is `config/app-spec.json`. Templates implement the shared document, CSS, and runtime. Input and output validation are maintained in `scripts/`; regression tests are maintained in `tests/`.
+Shared generation parameters are defined inside `scripts/defaults.py` and injected by the generator. They are not part of topic JSON, are not exposed as task-level overrides, and do not need to be read by the agent. Text specifications document the behaviour for people; they are not runtime configuration.
 
 Do not edit generated HTML manually. Change the input files or canonical templates, regenerate, validate, and return the resulting file to the human.

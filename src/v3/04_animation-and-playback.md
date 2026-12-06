@@ -6,7 +6,7 @@ The shared runtime owns the current slide, transition state, playback speed, AUT
 
 ## AUTO and STEP
 
-AUTO enables timed slide advancement after the interval configured in `app-spec.json`. After the final slide, navigation wraps to the first slide.
+AUTO enables timed slide advancement after the generator-defined interval. After the final slide, navigation wraps to the first slide.
 
 STEP disables automatic slide advancement only. It does not pause/resume playback and does not restrict manual navigation. Play/Pause keeps its independent meaning in both modes.
 
