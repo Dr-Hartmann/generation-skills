@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="{{LANGUAGE}}">
+  <head>
+    <meta charset="utf-8">
+    {{VIEWPORT_META}}
+    <meta name="theme-color" content="{{THEME_COLOR}}">
+    <meta name="description" content="{{DESCRIPTION}}">
+    <meta name="color-scheme" content="dark">
+    <title>{{TITLE}}</title>
+    <style>
+      {{CSS}}
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="app-root is-horizontal" id="appRoot">
+      <div class="frame-shell" id="frameShell">
+        <header class="app-header" aria-label="Заголовок приложения">
+          <h1 id="appTitle">{{TITLE}}</h1>
+          <output class="step-indicator" id="stepIndicator" aria-live="polite">Слайд 1 / 6</output>
+        </header>
+
+        <main class="workspace" id="workspace">
+          <section class="stage" id="stage" aria-label="Область визуализации">
+            <div class="visual-frame" id="visualFrame">
+              <canvas id="sceneCanvas">Анимированная визуализация</canvas>
+              <div class="scene-host" id="sceneHost" aria-live="off"></div>
+              <button
+                class="controls-button"
+                id="controlsButton"
+                type="button"
+                aria-label="Открыть управление слайдами"
+                aria-haspopup="dialog"
+                aria-controls="controlDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <aside class="subtitle-window" id="subtitleWindow" aria-label="Субтитры текущего слайда">
+            <div class="subtitle-caption">Текущий слайд</div>
+            <div class="subtitle-content">
+              <span class="subtitle-glass-text"><span id="subtitleText" aria-live="polite"></span></span>
+            </div>
+            <p class="additional-text" id="additionalText" hidden></p>
+          </aside>
+        </main>
+      </div>
+    </div>
+
+    {{CONTROL_MODAL}}
+
+    <script>
+      const APP_CONFIG = {{APP_CONFIG}};
+      {{SCENE_SCRIPT}}
+      {{CONTROL_MODAL_SCRIPT}}
+      {{RUNTIME_SCRIPT}}
+    </script>
+  </body>
+</html>

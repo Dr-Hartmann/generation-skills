@@ -8,6 +8,11 @@ on:
       - "refactor/**"
     paths:
       - "src/v2/app-generator/**"
+      - "src/v3/app-generator/**"
+      - "src/v3/*.md"
+      - "src/v3/AGENT.md"
+      - "package.json"
+      - "eslint.config.js"
       - ".pre-commit-config.yaml"
       - "ruff.toml"
       - "CONTRIBUTING.md"
@@ -17,6 +22,11 @@ on:
   pull_request:
     paths:
       - "src/v2/app-generator/**"
+      - "src/v3/app-generator/**"
+      - "src/v3/*.md"
+      - "src/v3/AGENT.md"
+      - "package.json"
+      - "eslint.config.js"
       - ".pre-commit-config.yaml"
       - "ruff.toml"
       - "CONTRIBUTING.md"
@@ -37,17 +47,31 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Run generator unit tests
+      - name: Run v2 generator unit tests
         run: python -m unittest discover -s src/v2/app-generator/tests -v
-      - name: Build example app
+      - name: Build v2 example app
         run: >-
           python src/v2/app-generator/scripts/generate_app.py
           --config src/v2/app-generator/examples/scene.json
           --scene src/v2/app-generator/examples/scene.js
-          --output /tmp/generator-example.html
-      - name: Validate example app
-        run: python src/v2/app-generator/scripts/validate_app.py /tmp/generator-example.html
-      - name: Check HTML accessibility
-        run: python src/v2/app-generator/scripts/check_html_a11y.py /tmp/generator-example.html
-      - name: Validate HTML semantics
-        run: npx --yes html-validate /tmp/generator-example.html
+          --output /tmp/v2-generator-example.html
+      - name: Validate v2 example app
+        run: python src/v2/app-generator/scripts/validate_app.py /tmp/v2-generator-example.html
+      - name: Check v2 HTML accessibility
+        run: python src/v2/app-generator/scripts/check_html_a11y.py /tmp/v2-generator-example.html
+      - name: Validate v2 HTML semantics
+        run: npx --yes html-validate /tmp/v2-generator-example.html
+      - name: Run v3 generator unit tests
+        run: python -m unittest discover -s src/v3/app-generator/tests -v
+      - name: Build v3 example app
+        run: >-
+          python src/v3/app-generator/scripts/generate_app.py
+          --config src/v3/app-generator/examples/scene.json
+          --scene src/v3/app-generator/examples/scene.js
+          --output /tmp/v3-generator-example.html
+      - name: Validate v3 example app
+        run: python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
+      - name: Check v3 HTML accessibility
+        run: python src/v3/app-generator/scripts/check_html_a11y.py /tmp/v3-generator-example.html
+      - name: Validate v3 HTML semantics
+        run: npx --yes html-validate /tmp/v3-generator-example.html

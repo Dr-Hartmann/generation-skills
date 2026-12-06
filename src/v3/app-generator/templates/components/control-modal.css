@@ -1,0 +1,183 @@
+.control-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--app-modal-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.control-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.control-modal-backdrop.open {
+  display: flex;
+}
+
+.control-modal {
+  width: min(92vw, 390px);
+  max-height: var(--modal-max-height);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  color: var(--app-text);
+  background: var(--app-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px var(--app-dialog-shadow);
+  animation: control-modal-enter .24s cubic-bezier(.2, .7, .3, 1) both;
+  outline: none;
+}
+
+@keyframes control-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--modal-entry-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.control-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.control-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-control-bg);
+}
+
+.modal-close svg {
+  width: 100%;
+  height: 100%;
+}
+
+.control-step {
+  margin: 0 0 14px;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transport-controls,
+.control-segment {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.transport-controls legend,
+.control-segment legend {
+  width: 100%;
+  padding: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport-controls button,
+.control-segment button,
+.reset-control {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text);
+  background: var(--app-control-bg);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+.transport-controls button {
+  flex: 1;
+}
+
+.transport-controls button:first-of-type {
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  border-color: transparent;
+  color: #07130c;
+}
+
+.transport-controls button:hover,
+.control-segment button:hover,
+.reset-control:hover {
+  background: var(--app-control-hover);
+}
+
+.control-segment button {
+  flex: 1;
+}
+
+.control-segment button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  color: #07130c;
+  box-shadow: 0 4px 14px var(--app-accent-glow);
+}
+
+.reset-control {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.control-hotkeys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 10px;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.control-hotkeys span {
+  display: contents;
+}
+
+kbd {
+  min-width: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  color: var(--app-text);
+  background: var(--app-keyboard-bg);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
