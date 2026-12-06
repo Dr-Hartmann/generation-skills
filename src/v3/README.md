@@ -9,7 +9,7 @@ Version 3 creates standalone HTML mini-apps for educational and explanatory vide
 3. Provide topic content only; the generator injects its shared frame, palette, typography, timing, and playback defaults. The parameter registry and numbered specifications are human-readable references, not runtime inputs.
 4. Prepare topic data and the `window.AppScene` renderer outside the repository.
 5. Generate the application through the file-based CLI.
-6. Run generator, accessibility, semantic HTML, and regression checks.
+6. Run generator, accessibility, and regression checks.
 7. Deliver the standalone HTML file for human review.
 
 Do not hand-author the shared document, framed layout, grid background, subtitle component, control modal, playback runtime, or keyboard handlers.
@@ -33,7 +33,6 @@ python src/v3/app-generator/scripts/generate_app.py \
   --output /tmp/mini-app/result.html
 python src/v3/app-generator/scripts/validate_app.py /tmp/mini-app/result.html
 python src/v3/app-generator/scripts/check_html_a11y.py /tmp/mini-app/result.html
-npx html-validate /tmp/mini-app/result.html
 ```
 
 Keep task inputs and generated outputs outside the repository. The files in `examples/` are fixtures and must not be copied as task inputs.

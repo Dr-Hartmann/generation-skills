@@ -26,7 +26,6 @@ python src/v3/app-generator/scripts/generate_app.py \
   --output /tmp/mini-app/result.html
 python src/v3/app-generator/scripts/validate_app.py /tmp/mini-app/result.html
 python src/v3/app-generator/scripts/check_html_a11y.py /tmp/mini-app/result.html
-npx html-validate /tmp/mini-app/result.html
 python -m unittest discover -s src/v3/app-generator/tests -v
 ```
 

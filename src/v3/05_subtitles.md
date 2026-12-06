@@ -18,7 +18,7 @@ The generator's fixed output language is Russian.
 
 The generator renders one dedicated subtitle window. It is not part of the topic scene and must not be recreated by Canvas or DOM scene code.
 
-In vertical mode, the subtitle window is centered over the slide. In horizontal mode, it is displayed in the side column next to the visualization. Supplementary `additional_text` is rendered in the same synchronized step state.
+In vertical mode, the subtitle window is centered as a foreground overlay above the visualization. The scene still owns the entire visual stage: render across the full `frame.width` and `frame.height`, including the area behind the subtitle. Do not leave an empty central band, reduce the Canvas, or move all animation below the subtitle to avoid overlap. The overlay may cover part of the scene; keep essential information legible through composition, not by shrinking the drawable area. In horizontal mode, the subtitle window is displayed in the side column next to the visualization. Supplementary `additional_text` is rendered in the same synchronized step state.
 
 The subtitle uses a thin liquid-glass surface hugging the text lines. Use the shared component styles; do not create topic-specific subtitles or duplicate subtitle arrays.
 

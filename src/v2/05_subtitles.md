@@ -78,3 +78,7 @@ Use `frame.step` and `frame.stepIndex` in Canvas `draw(ctx, frame)` or DOM `rend
 Subtitle font size, background, blur, entry animation, and placement are supplied by the generator and its shared CSS template.
 
 Do not create CSS classes, DOM elements, or Canvas text to replace the system subtitle. Text that is genuinely part of an illustration is allowed, but it must not duplicate the HTML subtitle.
+
+## Subtitle Overlay and Visualization Area
+
+The generator positions the shared subtitle independently from the topic scene. On mobile, the subtitle is displayed as a foreground overlay over the lower part of the visualization; on desktop, it is shown in the details area. In both layouts, the scene receives the complete visualization dimensions through `frame.width` and `frame.height`. Do not reserve a subtitle-only band, shorten the Canvas, or confine animation to the area below the subtitle. The scene may render across the full visualization, including behind the subtitle overlay. Keep essential labels and key details readable when practical, but do not move or recreate the shared subtitle.

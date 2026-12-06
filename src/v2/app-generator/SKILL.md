@@ -25,6 +25,8 @@ The renderer may use Canvas through `draw(ctx, frame)`, an isolated DOM scene th
 
 The shared player and playback controls remain generator-owned. Do not create custom document structure, metadata, global styles, Play/Pause controls, settings dialogs, application keyboard handlers, timers, or a second animation loop.
 
+The scene must use the complete visualization area described by `frame.width` and `frame.height`. On mobile, the shared subtitle is a foreground overlay over the lower part of the scene; do not reserve space for it, shorten the Canvas, or confine animation to the remaining area. The scene may render behind the subtitle. Keep essential details readable where practical without reducing the drawable area.
+
 ## Workflow
 
 Write valid topic JSON to `$WORK_DIR/scene.json` and the renderer source to `$WORK_DIR/scene.js`, where `WORK_DIR` is a temporary directory outside the repository. Then run:

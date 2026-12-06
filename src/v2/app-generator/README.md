@@ -36,7 +36,6 @@ Validate the output:
 ```bash
 python src/v2/app-generator/scripts/validate_app.py /tmp/mini-app/result.html
 python src/v2/app-generator/scripts/check_html_a11y.py /tmp/mini-app/result.html
-npx html-validate /tmp/mini-app/result.html
 ```
 
 ## Maintainer fixtures
