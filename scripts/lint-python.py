@@ -17,13 +17,21 @@ def main() -> int:
         tooling = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
         settings = tooling["ruff"]
         include = tooling["files"]["python"]
+        excluded = set(settings.get("excludeDirectories", []))
+        python_files = sorted(
+            str(path.relative_to(ROOT))
+            for path in ROOT.glob(include)
+            if path.is_file() and not excluded.intersection(path.relative_to(ROOT).parts)
+        )
+        if not python_files:
+            print(f"No Python files matched {include}.", file=sys.stderr)
+            return 1
+
         common = [
             "--target-version",
             settings["targetVersion"],
             "--line-length",
             str(settings["lineLength"]),
-            "--include",
-            include,
         ]
         check = subprocess.run(
             [
@@ -32,7 +40,7 @@ def main() -> int:
                 *common,
                 "--select",
                 ",".join(settings["select"]),
-                ".",
+                *python_files,
             ],
             cwd=ROOT,
             check=False,
@@ -41,7 +49,7 @@ def main() -> int:
             return check.returncode
 
         formatted = subprocess.run(
-            ["ruff", "format", "--check", *common, "."],
+            ["ruff", "format", "--check", *common, *python_files],
             cwd=ROOT,
             check=False,
         )
