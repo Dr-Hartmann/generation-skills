@@ -1,7 +1,5 @@
 """Run Ruff on Python files discovered from tooling.json globs."""
 
-from __future__ import annotations
-
 import json
 import subprocess
 import sys
@@ -21,8 +19,7 @@ def main() -> int:
         python_files = sorted(
             str(path.relative_to(ROOT))
             for path in ROOT.glob(include)
-            if path.is_file()
-            and not excluded.intersection(path.relative_to(ROOT).parts)
+            if path.is_file() and not excluded.intersection(path.relative_to(ROOT).parts)
         )
         if not python_files:
             print(f"No Python files matched {include}.", file=sys.stderr)

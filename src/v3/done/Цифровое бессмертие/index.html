@@ -1,0 +1,2807 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F13" />
+    <meta name="description" content="Различать цифровую память и имитацию личности, понимать ограничения технологий и оценивать вопросы согласия, приватности и ответственности." />
+    <meta name="color-scheme" content="dark" />
+    <title>Цифровое бессмертие: что останется от человека после смерти?</title>
+    <style>
+      :root {
+  --app-bg: #0F0F13;
+  --app-panel: rgba(26, 26, 32, 0.92);
+  --app-accent: #2EAC65;
+  --app-accent-dark: #1E7A47;
+  --app-text: #FFFFFF;
+  --app-muted: #A0A0A0;
+  --app-modal-scrim: rgba(0, 0, 0, 0.58);
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-control-bg: rgba(255, 255, 255, 0.07);
+  --app-danger: #E5484D;
+  --app-accent-soft: rgba(46, 172, 101, 0.15);
+  --app-accent-glow: rgba(46, 172, 101, 0.12);
+  --app-control-hover: rgba(255, 255, 255, 0.13);
+  --app-dialog-shadow: rgba(0, 0, 0, 0.62);
+  --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+  --app-grid-line: rgba(255, 255, 255, 0.055);
+  --app-frame-border: rgba(46, 172, 101, 0.35);
+  --app-subtitle-glass: rgba(17, 24, 32, 0.24);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --subtitle-size: clamp(17px, 2vw, 24px);
+  --heading-weight: 800;
+  --body-weight: 400;
+  --vertical-aspect-ratio: 9 / 16;
+  --horizontal-aspect-ratio: 16 / 9;
+  --sidebar-width: clamp(220px, 25vw, 340px);
+  --frame-padding: 16px;
+  --frame-border-width: 2px;
+  --frame-border-radius: 28px;
+  --grid-size: 32px;
+  --touch-target: 44px;
+  --modal-max-height: 90dvh;
+  --subtitle-glass-opacity: 0.24;
+  --subtitle-glass-blur: 14px;
+  --subtitle-duration: 300ms;
+  --modal-entry-scale: 0.95;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+body {
+  color: var(--app-text);
+  font-family: var(--font-family);
+  font-weight: var(--body-weight);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
+
+.ambient-glow {
+  position: fixed;
+  z-index: 0;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--app-accent-glow), transparent 35%),
+    radial-gradient(ellipse at 82% 76%, var(--app-accent-glow), transparent 38%);
+  filter: blur(60px);
+  opacity: .8;
+}
+
+.app-root {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+}
+
+.frame-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  min-width: 0;
+  min-height: 0;
+  padding: var(--frame-padding);
+  overflow: hidden;
+  border: var(--frame-border-width) solid var(--app-frame-border);
+  border-radius: var(--frame-border-radius);
+  background: rgba(15, 15, 19, .82);
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, .72),
+    0 0 32px var(--app-accent-glow);
+  transition:
+    width .28s ease,
+    height .28s ease,
+    border-radius .28s ease;
+}
+
+.app-root.is-vertical .frame-shell {
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app-root.is-horizontal .frame-shell {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 2.2vw, 25px);
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+}
+
+.step-indicator {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: stretch;
+}
+
+.visual-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--app-accent-glow), transparent 66%),
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px),
+    var(--app-bg);
+  background-size: auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), auto;
+}
+
+#sceneCanvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-host {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.controls-button {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+  background: rgba(26, 26, 32, .76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+}
+
+.controls-button:hover {
+  background: var(--app-control-hover);
+}
+
+.controls-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-root.controls-hidden .controls-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subtitle-window {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: rgba(26, 26, 32, .58);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+  text-align: center;
+}
+
+.subtitle-caption {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.subtitle-content {
+  max-width: 100%;
+  color: var(--app-text);
+  font-size: var(--subtitle-size);
+  font-weight: 750;
+  line-height: 1.42;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition:
+    opacity var(--subtitle-duration) ease,
+    transform var(--subtitle-duration) ease;
+}
+
+.subtitle-window.updating .subtitle-content {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.subtitle-glass-text {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: .12em .34em .18em;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .48em;
+  background: var(--app-subtitle-glass);
+  -webkit-backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+}
+
+.additional-text {
+  max-width: 100%;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.additional-text[hidden] {
+  display: none !important;
+}
+
+.app-root.is-vertical .workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.app-root.is-vertical .stage {
+  grid-area: 1 / 1;
+}
+
+.app-root.is-vertical .subtitle-window {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(86%, 520px);
+  max-height: 66%;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.app-root.is-vertical .subtitle-caption {
+  display: none;
+}
+
+.app-root.is-vertical .subtitle-content {
+  width: 100%;
+}
+
+.app-root.is-vertical .additional-text {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, .58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .frame-shell {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .app-header h1 {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+
+  .step-indicator {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .app-root.is-horizontal .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 30vw);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-window {
+    min-height: 0;
+    max-height: 100%;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-caption {
+    display: none;
+  }
+
+  .app-root.is-horizontal .subtitle-content {
+    font-size: clamp(12px, 3vw, 16px);
+  }
+
+  .additional-text {
+    font-size: 11px;
+  }
+
+  .app-root.is-vertical .subtitle-window {
+    width: min(88%, 420px);
+    max-height: 60%;
+  }
+}
+
+@media (max-height: 520px) {
+  .frame-shell {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-header h1 {
+    font-size: 15px;
+  }
+
+  .subtitle-window {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .subtitle-content {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+.control-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--app-modal-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.control-modal-backdrop[hidden] {
+  display: none;
+}
+
+.control-modal-backdrop.open {
+  display: flex;
+}
+
+.control-modal {
+  width: min(92vw, 390px);
+  max-height: var(--modal-max-height);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  color: var(--app-text);
+  background: var(--app-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px var(--app-dialog-shadow);
+  animation: control-modal-enter 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  outline: none;
+}
+
+@keyframes control-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--modal-entry-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.control-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.control-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-control-bg);
+}
+
+.modal-close svg {
+  width: 100%;
+  height: 100%;
+}
+
+.control-step {
+  margin: 0 0 14px;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transport-controls,
+.control-segment {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.transport-controls legend,
+.control-segment legend {
+  width: 100%;
+  padding: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport-controls button,
+.control-segment button,
+.reset-control {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text);
+  background: var(--app-control-bg);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.transport-controls button {
+  flex: 1;
+}
+
+.transport-controls button:first-of-type {
+  background: linear-gradient(
+    135deg,
+    var(--app-accent),
+    var(--app-accent-dark)
+  );
+  border-color: transparent;
+  color: #07130c;
+}
+
+.transport-controls button:hover,
+.control-segment button:hover,
+.reset-control:hover {
+  background: var(--app-control-hover);
+}
+
+.control-segment button {
+  flex: 1;
+}
+
+.control-segment button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    var(--app-accent),
+    var(--app-accent-dark)
+  );
+  color: #07130c;
+  box-shadow: 0 4px 14px var(--app-accent-glow);
+}
+
+.reset-control {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.control-hotkeys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.control-hotkeys legend {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.control-hotkeys span {
+  display: contents;
+}
+
+kbd {
+  min-width: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  color: var(--app-text);
+  background: var(--app-keyboard-bg);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="app-root is-horizontal" id="appRoot">
+      <div class="frame-shell" id="frameShell">
+        <div class="app-header">
+          <h1 id="appTitle">Цифровое бессмертие: что останется от человека после смерти?</h1>
+          <output class="step-indicator" id="stepIndicator" aria-live="polite"
+            >Слайд 1 / 6</output
+          >
+        </div>
+
+        <main
+          class="workspace"
+          id="workspace"
+          aria-label="Основная область приложения"
+        >
+          <div class="stage" id="stage">
+            <div class="visual-frame" id="visualFrame">
+              <canvas id="sceneCanvas">Анимированная визуализация</canvas>
+              <div class="scene-host" id="sceneHost" aria-live="off"></div>
+              <button
+                class="controls-button"
+                id="controlsButton"
+                type="button"
+                aria-label="Открыть управление слайдами"
+                aria-haspopup="dialog"
+                aria-controls="controlDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 7h16M4 12h16M4 17h16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="subtitle-window" id="subtitleWindow">
+            <div class="subtitle-caption">Текущий слайд</div>
+            <div class="subtitle-content">
+              <span class="subtitle-glass-text"
+                ><span id="subtitleText" aria-live="polite"></span
+              ></span>
+            </div>
+            <p class="additional-text" id="additionalText" hidden></p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div
+  class="control-modal-backdrop"
+  id="controlBackdrop"
+  hidden
+  aria-hidden="true"
+>
+  <dialog
+    class="control-modal"
+    id="controlDialog"
+    open
+    aria-modal="true"
+    aria-labelledby="controlTitle"
+    tabindex="-1"
+  >
+    <div class="control-modal-header">
+      <h2 id="controlTitle">Управление слайдами</h2>
+      <button
+        class="modal-close"
+        id="closeControlButton"
+        type="button"
+        aria-label="Закрыть окно управления"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <p class="control-step" id="controlStepLabel">Слайд 1 / 6</p>
+
+    <fieldset class="transport-controls">
+      <legend>Воспроизведение и навигация</legend>
+      <button id="playToggleButton" type="button" data-control-action="play">
+        Пуск
+      </button>
+      <button
+        id="previousStepButton"
+        type="button"
+        data-control-action="previous"
+      >
+        ← Назад
+      </button>
+      <button id="nextStepButton" type="button" data-control-action="next">
+        Вперёд →
+      </button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Автоматическое переключение</legend>
+      <button
+        id="autoModeButton"
+        type="button"
+        data-mode="auto"
+        aria-pressed="true"
+      >
+        AUTO
+      </button>
+      <button
+        id="stepModeButton"
+        type="button"
+        data-mode="step"
+        aria-pressed="false"
+      >
+        STEP
+      </button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Скорость воспроизведения</legend>
+      <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+<button type="button" data-speed="1" aria-pressed="true">1×</button>
+<button type="button" data-speed="2" aria-pressed="false">2×</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Ориентация окна</legend>
+      <button
+        id="verticalModeButton"
+        type="button"
+        data-orientation="vertical"
+        aria-pressed="false"
+      >
+        Вертикальная
+      </button>
+      <button
+        id="horizontalModeButton"
+        type="button"
+        data-orientation="horizontal"
+        aria-pressed="true"
+      >
+        Горизонтальная
+      </button>
+    </fieldset>
+
+    <button
+      class="reset-control"
+      id="resetButton"
+      type="button"
+      data-control-action="reset"
+    >
+      Сбросить воспроизведение
+    </button>
+
+    <fieldset class="control-hotkeys">
+      <legend>Горячие клавиши</legend>
+      <span><kbd>Space</kbd> скрыть или показать кнопку управления</span>
+      <span><kbd>←</kbd> предыдущий слайд</span>
+      <span><kbd>→</kbd> следующий слайд</span>
+      <span><kbd>R</kbd> сбросить</span>
+      <span><kbd>S</kbd> AUTO / STEP</span>
+      <span><kbd>V</kbd> вертикальный / горизонтальный режим</span>
+      <span><kbd>Esc</kbd> закрыть окно</span>
+    </fieldset>
+  </dialog>
+</div>
+
+    <script>
+      const APP_CONFIG = {"steps":[{"heading":"Цифровая память","additional_text":"После человека могут остаться фотографии, записи, письма, публикации и другие цифровые материалы. Это фрагменты биографии, а не сохранённое сознание.","subtitle":"Цифровой архив сохраняет данные, а не самого человека."},{"heading":"Как работает имитация","additional_text":"Модель может анализировать доступные тексты и записи, а затем создавать новые ответы в похожем стиле. Это генерация по данным, а не возвращение исходного человека.","subtitle":"Похожий стиль общения не доказывает продолжение личности."},{"heading":"Что называют цифровым двойником","additional_text":"Сервисы цифрового посмертного взаимодействия могут имитировать манеру речи или образ собеседника. Их возможности ограничены полнотой данных и устройством модели.","subtitle":"Имитация может выглядеть убедительно, оставаясь реконструкцией."},{"heading":"Согласие и права на данные","additional_text":"Для создания и использования такой модели важны заранее выраженная воля человека, права на материалы и интересы живых людей, чьи данные попали в архив.","subtitle":"Наличие данных не означает согласия на их любое использование."},{"heading":"Этические риски","additional_text":"Непрозрачная имитация может вводить в заблуждение, затруднять эмоциональные границы или коммерчески использовать чужой образ. Нужны понятные ограничения.","subtitle":"Прозрачность и добровольность важнее технологического эффекта."},{"heading":"Правила цифрового наследия","additional_text":"Полезно заранее определить, какие аккаунты закрыть, какие материалы сохранить и кто сможет ими распорядиться. Правила сервисов и законы различаются.","subtitle":"Цифровое наследие требует заранее понятных решений."},{"heading":"Память не равна бессмертию","additional_text":"Технологии могут сохранить и переосмыслить цифровые следы, но не подтверждают перенос субъективного опыта или сознания.","subtitle":"Архив продлевает доступ к материалам, а не жизнь."}],"palette":{"background":"#0F0F13","panel":"rgba(26, 26, 32, 0.92)","accent":"#2EAC65","accent_dark":"#1E7A47","text":"#FFFFFF","muted_text":"#A0A0A0","subtitle_glass_color":"#111820","grid_line":"rgba(255, 255, 255, 0.055)","frame_border":"rgba(46, 172, 101, 0.35)","modal_scrim":"rgba(0, 0, 0, 0.58)","border":"rgba(255, 255, 255, 0.12)","control_background":"rgba(255, 255, 255, 0.07)","control_hover":"rgba(255, 255, 255, 0.13)","keyboard_background":"rgba(255, 255, 255, 0.06)","danger":"#E5484D","accent_soft":"rgba(46, 172, 101, 0.15)","accent_glow":"rgba(46, 172, 101, 0.12)","dialog_shadow":"rgba(0, 0, 0, 0.62)"},"visualizationFit":"contain","subtitleGlassOpacity":0.24,"timing":{"autoStartDelayMs":500,"transitionMs":600,"autoStepIntervalMs":5000,"speeds":[0.5,1,2],"defaultSpeed":1,"minSteps":6,"maxSteps":10},"behavior":{"defaultMode":"auto","defaultOrientation":"auto"}};
+      (() => {
+  "use strict";
+
+  const FONT = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  const TAU = Math.PI * 2;
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const appear = (clock, delay, duration) => easeOut(clamp((clock - delay) / duration, 0, 1));
+  const cycle = (clock, period) => (((clock % period) + period) % period) / period;
+  const noise = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  function withAlpha(color, alpha) {
+    if (typeof color === "string" && color.charAt(0) === "#" && (color.length === 7 || color.length === 4)) {
+      const full = color.length === 4
+        ? "#" + color[1] + color[1] + color[2] + color[2] + color[3] + color[3]
+        : color;
+      const r = parseInt(full.slice(1, 3), 16);
+      const g = parseInt(full.slice(3, 5), 16);
+      const b = parseInt(full.slice(5, 7), 16);
+      return "rgba(" + r + ", " + g + ", " + b + ", " + alpha + ")";
+    }
+    return color;
+  }
+
+  function palette(frame) {
+    const source = frame.palette || {};
+    const text = source.text || "rgba(255,255,255,0.92)";
+    return {
+      text: text,
+      accent: source.accent || text,
+      accentDark: source.accent_dark || text,
+      panel: source.panel || "rgba(0,0,0,0.55)",
+      muted: source.muted_text || text,
+      border: source.border || "rgba(255,255,255,0.3)",
+      soft: source.accent_soft || "rgba(255,255,255,0.08)",
+      glow: source.accent_glow || "rgba(255,255,255,0.06)",
+      danger: source.danger || text,
+    };
+  }
+
+  // Entrance of scene elements: derived only from the supplied frame, so the
+  // rendering stays deterministic for any given frame.
+  function entrance(frame, index, count) {
+    if (frame.stepIndex !== frame.toStepIndex) return 1;
+    const safeCount = Math.max(1, count);
+    const delay = 0.1 + (safeCount > 1 ? (index * 0.56) / (safeCount - 1) : 0);
+    const byProgress = easeOut(clamp((frame.transitionProgress - delay) / 0.3, 0, 1));
+    const byElapsed = frame.stepIndex === 0
+      ? easeOut(clamp((frame.elapsedMs - (120 + index * 160)) / 430, 0, 1))
+      : 1;
+    return clamp(byProgress * byElapsed, 0, 1);
+  }
+
+  function roundRectPath(context, x, y, w, h, r) {
+    const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.arcTo(x + w, y, x + w, y + h, radius);
+    context.arcTo(x + w, y + h, x, y + h, radius);
+    context.arcTo(x, y + h, x, y, radius);
+    context.arcTo(x, y, x + w, y, radius);
+    context.closePath();
+  }
+
+  function setFont(context, weight, size) {
+    context.font = weight + " " + Math.max(1, size).toFixed(2) + "px " + FONT;
+  }
+
+  function wrapText(context, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? line + " " + word : word;
+      if (line && context.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawBlock(context, text, x, top, maxWidth, size, color, weight, align) {
+    setFont(context, weight || "400", size);
+    const lines = wrapText(context, text, maxWidth);
+    const lineHeight = size * 1.32;
+    context.fillStyle = color;
+    context.textAlign = align || "center";
+    context.textBaseline = "top";
+    for (const line of lines) {
+      context.fillText(line, x, top);
+      top += lineHeight;
+    }
+    return top;
+  }
+
+  function glowCircle(context, cx, cy, radius, color, alpha) {
+    if (radius <= 0 || alpha <= 0) return;
+    const gradient = context.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gradient.addColorStop(0, withAlpha(color, 0.85));
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    context.save();
+    context.globalAlpha *= clamp(alpha, 0, 1);
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(cx, cy, radius, 0, TAU);
+    context.fill();
+    context.restore();
+  }
+
+  function panelCard(context, x, y, w, h, P, appearValue, rise) {
+    const a = clamp(appearValue, 0, 1);
+    const yy = y + (1 - a) * (rise === undefined ? 14 : rise);
+    context.save();
+    context.globalAlpha *= a;
+    context.fillStyle = P.panel;
+    roundRectPath(context, x, yy, w, h, Math.min(w, h) * 0.18);
+    context.fill();
+    context.strokeStyle = P.border;
+    context.lineWidth = 1.2;
+    context.stroke();
+    context.restore();
+    return yy;
+  }
+
+  const ICONS = {
+    camera(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 2, 6.4, 20, 13, 3); context.stroke();
+      roundRectPath(context, 8.2, 3.2, 7.6, 4.4, 1.6); context.stroke();
+      context.beginPath(); context.arc(12, 12.8, 4.1, 0, TAU); context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(18.4, 9.4, 1, 0, TAU); context.fill();
+    },
+    doc(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 4, 2.6, 16, 18.8, 2.4); context.stroke();
+      context.beginPath();
+      context.moveTo(7.4, 7.8); context.lineTo(16.6, 7.8);
+      context.moveTo(7.4, 11.4); context.lineTo(16.6, 11.4);
+      context.moveTo(7.4, 15); context.lineTo(13.2, 15);
+      context.stroke();
+    },
+    audio(context, lw, color, clock) {
+      context.strokeStyle = color;
+      const heights = [8, 13, 17, 11, 6.5];
+      const xs = [3.4, 7.3, 11.2, 15.1, 19];
+      for (let i = 0; i < xs.length; i += 1) {
+        const wave = clock ? 0.72 + 0.28 * Math.sin(clock / 260 + i * 1.7) : 1;
+        const h = heights[i] * wave;
+        roundRectPath(context, xs[i] - 1.1, 12 - h / 2, 2.2, h, 1.1);
+        context.stroke();
+      }
+    },
+    account(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(12, 12, 9.4, 0, TAU); context.stroke();
+      context.beginPath(); context.arc(12, 9.7, 3.3, 0, TAU); context.stroke();
+      context.beginPath(); context.arc(12, 22.4, 6.6, Math.PI + 0.5, TAU - 0.5); context.stroke();
+    },
+    folder(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 2.6, 4, 8.4, 5.8, 1.8); context.stroke();
+      roundRectPath(context, 2.6, 7.6, 18.8, 12.4, 2.2); context.stroke();
+    },
+    chip(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 6, 6, 12, 12, 2.6); context.stroke();
+      roundRectPath(context, 9.4, 9.4, 5.2, 5.2, 1.2); context.stroke();
+      context.beginPath();
+      for (const p of [9, 12, 15]) {
+        context.moveTo(p, 6); context.lineTo(p, 2.8);
+        context.moveTo(p, 18); context.lineTo(p, 21.2);
+        context.moveTo(6, p); context.lineTo(2.8, p);
+        context.moveTo(18, p); context.lineTo(21.2, p);
+      }
+      context.stroke();
+    },
+    bubble(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 2.8, 3.4, 18.4, 12.8, 3.8); context.stroke();
+      context.beginPath();
+      context.moveTo(8.6, 16.2); context.lineTo(6.8, 20.8); context.lineTo(12.6, 16.2);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(6.8, 8); context.lineTo(15.6, 8);
+      context.moveTo(6.8, 11.4); context.lineTo(13, 11.4);
+      context.stroke();
+    },
+    person(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(12, 7.6, 4, 0, TAU); context.stroke();
+      context.beginPath(); context.arc(12, 22.6, 7.8, Math.PI + 0.42, TAU - 0.42); context.stroke();
+    },
+    people(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(8.4, 8.4, 3.3, 0, TAU); context.stroke();
+      context.beginPath(); context.arc(15.9, 9.6, 2.9, 0, TAU); context.stroke();
+      context.beginPath(); context.arc(7.8, 21.4, 6.3, Math.PI + 0.55, TAU - 0.55); context.stroke();
+      context.beginPath(); context.arc(15.5, 21.8, 5.7, Math.PI + 0.6, TAU - 0.6); context.stroke();
+    },
+    server(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 3, 3.8, 18, 7, 2); context.stroke();
+      roundRectPath(context, 3, 13.2, 18, 7, 2); context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(6.6, 7.3, 1.15, 0, TAU); context.fill();
+      context.beginPath(); context.arc(6.6, 16.7, 1.15, 0, TAU); context.fill();
+      context.beginPath();
+      context.moveTo(10.5, 7.3); context.lineTo(17.8, 7.3);
+      context.moveTo(10.5, 16.7); context.lineTo(17.8, 16.7);
+      context.stroke();
+    },
+    eye(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath();
+      context.moveTo(2.6, 12);
+      context.quadraticCurveTo(12, 4.2, 21.4, 12);
+      context.quadraticCurveTo(12, 19.8, 2.6, 12);
+      context.closePath();
+      context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(12, 12, 3, 0, TAU); context.fill();
+    },
+    lock(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 5.4, 10.8, 13.2, 9.6, 2.6); context.stroke();
+      context.beginPath();
+      context.arc(12, 10.8, 4.4, Math.PI, TAU);
+      context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(12, 14.6, 1.5, 0, TAU); context.fill();
+      context.beginPath();
+      context.moveTo(12, 15.6); context.lineTo(12, 17.8);
+      context.lineWidth = lw * 0.8;
+      context.stroke();
+    },
+    check(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(12, 12, 9.2, 0, TAU); context.stroke();
+      context.beginPath();
+      context.moveTo(7.6, 12.4); context.lineTo(10.7, 15.5); context.lineTo(16.6, 8.8);
+      context.stroke();
+    },
+    power(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath();
+      context.arc(12, 13.4, 7.6, -Math.PI / 2 + 0.55, Math.PI * 1.5 - 0.55);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(12, 2.8); context.lineTo(12, 11);
+      context.stroke();
+    },
+    magnifier(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(10.4, 10.4, 6.4, 0, TAU); context.stroke();
+      context.beginPath();
+      context.moveTo(15.2, 15.2); context.lineTo(20.6, 20.6);
+      context.stroke();
+    },
+    fork(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath();
+      context.moveTo(3.4, 12); context.lineTo(11.6, 12);
+      context.moveTo(11.6, 12); context.lineTo(18.4, 6.6);
+      context.moveTo(11.6, 12); context.lineTo(18.4, 17.4);
+      context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(19.9, 5.7, 1.5, 0, TAU); context.fill();
+      context.beginPath(); context.arc(19.9, 18.3, 1.5, 0, TAU); context.fill();
+    },
+    key(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(7.6, 12, 4.3, 0, TAU); context.stroke();
+      context.beginPath();
+      context.moveTo(11.9, 12); context.lineTo(20.8, 12);
+      context.moveTo(16.8, 12); context.lineTo(16.8, 15.6);
+      context.moveTo(20.8, 12); context.lineTo(20.8, 16.4);
+      context.stroke();
+    },
+    gauge(context, lw, color) {
+      context.strokeStyle = color;
+      context.beginPath(); context.arc(12, 13.4, 8.4, Math.PI * 0.78, Math.PI * 2.22); context.stroke();
+      context.beginPath();
+      context.moveTo(12, 13.4); context.lineTo(15.7, 9.3);
+      context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(12, 13.4, 1.6, 0, TAU); context.fill();
+    },
+    photo(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 2.8, 4, 18.4, 15.4, 2.4); context.stroke();
+      context.fillStyle = color;
+      context.beginPath(); context.arc(8.4, 8.8, 1.7, 0, TAU); context.fill();
+      context.beginPath();
+      context.moveTo(5, 16.8); context.lineTo(10.2, 10.8); context.lineTo(13.6, 14.6);
+      context.lineTo(15.8, 12.4); context.lineTo(19.2, 16.8);
+      context.stroke();
+    },
+    clipboard(context, lw, color) {
+      context.strokeStyle = color;
+      roundRectPath(context, 4.6, 4, 14.8, 17.6, 2.4); context.stroke();
+      roundRectPath(context, 8.8, 2.4, 6.4, 3.6, 1.4); context.stroke();
+      context.beginPath();
+      context.moveTo(7.6, 9.6); context.lineTo(9, 11); context.lineTo(11.6, 8.2);
+      context.moveTo(13.4, 10); context.lineTo(16.8, 10);
+      context.moveTo(7.6, 14.2); context.lineTo(9, 15.6); context.lineTo(11.6, 12.8);
+      context.moveTo(13.4, 14.6); context.lineTo(16.8, 14.6);
+      context.stroke();
+    },
+  };
+
+  function drawIcon(context, name, cx, cy, size, color, lineWidth, clock) {
+    const painter = ICONS[name];
+    if (!painter) return;
+    const scale = size / 24;
+    context.save();
+    context.translate(cx - size / 2, cy - size / 2);
+    context.scale(scale, scale);
+    context.lineWidth = (lineWidth || 1.8) / scale;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    painter(context, lineWidth || 1.8, color, clock);
+    context.restore();
+  }
+
+  // The heading is the main slide title of the visualization.
+  function drawTitle(context, frame, P) {
+    const { width, height, isVertical, step } = frame;
+    const maxWidth = width * (isVertical ? 0.9 : 0.7);
+    let size = Math.min(width, height) * (isVertical ? 0.054 : 0.055);
+    size = Math.max(14, size);
+    setFont(context, "800", size);
+    while (size > 12 && context.measureText(step.heading).width > maxWidth) {
+      size -= 0.5;
+      setFont(context, "800", size);
+    }
+    const a = entrance(frame, 0, 1);
+    const top = height * (isVertical ? 0.047 : 0.072) - (1 - a) * 10;
+    context.save();
+    context.globalAlpha *= a;
+    context.fillStyle = P.text;
+    context.textAlign = "center";
+    context.textBaseline = "top";
+    context.fillText(step.heading, width / 2, top);
+    const textWidth = Math.min(context.measureText(step.heading).width, maxWidth);
+    const barWidth = Math.min(textWidth * 0.55, width * 0.26);
+    const barHeight = Math.max(2.5, size * 0.09);
+    const barY = top + size * 1.3 + 7;
+    context.fillStyle = P.accent;
+    roundRectPath(context, width / 2 - barWidth / 2, barY, barWidth, barHeight, barHeight / 2);
+    context.fill();
+    context.restore();
+    glowCircle(context, width / 2, barY, barWidth * 0.8, P.glow, 0.8 * a);
+    return barY + barHeight;
+  }
+
+  function dashedLink(context, x1, y1, x2, y2, P, clock, alpha) {
+    context.save();
+    context.globalAlpha *= alpha;
+    context.strokeStyle = P.accent;
+    context.lineWidth = 1.1;
+    context.setLineDash([3, 6]);
+    context.lineDashOffset = -((clock / 90) % 9);
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+  }
+
+  function flowParticles(context, x1, x2, y, clock, P, appearValue) {
+    if (appearValue <= 0) return;
+    for (let k = 0; k < 3; k += 1) {
+      const phase = cycle(clock + k * 640, 1900);
+      const x = lerp(x1, x2, phase);
+      const alpha = Math.sin(phase * Math.PI) * 0.9 * appearValue;
+      glowCircle(context, x, y, 7, P.glow, alpha);
+      context.save();
+      context.globalAlpha *= alpha;
+      context.fillStyle = P.accent;
+      context.beginPath();
+      context.arc(x, y, 2.8, 0, TAU);
+      context.fill();
+      context.restore();
+    }
+  }
+
+  function drawArrow(context, x1, x2, y, P, appearValue) {
+    if (appearValue <= 0) return;
+    context.save();
+    context.globalAlpha *= appearValue * 0.75;
+    context.strokeStyle = P.accent;
+    context.lineWidth = 1.6;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(x1, y);
+    context.lineTo(x2, y);
+    context.stroke();
+    const head = 7;
+    context.beginPath();
+    context.moveTo(x2, y);
+    context.lineTo(x2 - head, y - head * 0.55);
+    context.moveTo(x2, y);
+    context.lineTo(x2 - head, y + head * 0.55);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawSolidPerson(context, cx, cy, headR, bodyR, alpha, P) {
+    context.save();
+    context.globalAlpha *= clamp(alpha, 0, 1);
+    context.fillStyle = P.accent;
+    context.beginPath();
+    context.arc(cx, cy - bodyR * 0.52, headR, 0, TAU);
+    context.fill();
+    context.fillStyle = P.accentDark;
+    context.beginPath();
+    context.moveTo(cx - bodyR, cy + bodyR * 1.08);
+    context.quadraticCurveTo(cx, cy - bodyR * 0.18, cx + bodyR, cy + bodyR * 1.08);
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
+
+  function drawGhostPerson(context, cx, cy, headR, bodyR, appearValue, P, clock) {
+    const headCy = cy - bodyR * 0.52;
+    const points = [];
+    const headCount = 14;
+    for (let i = 0; i < headCount; i += 1) {
+      const angle = (i / headCount) * TAU;
+      points.push([cx + Math.cos(angle) * headR, headCy + Math.sin(angle) * headR]);
+    }
+    const bodyCount = 18;
+    for (let i = 0; i <= bodyCount; i += 1) {
+      const t = i / bodyCount;
+      const px = cx - bodyR + 2 * bodyR * t;
+      const py = cy + bodyR * 1.08 - Math.sin(Math.PI * t) * bodyR * 1.22;
+      points.push([px, py]);
+    }
+    const dotSize = Math.max(1.6, headR * 0.24);
+    points.forEach(([px, py], i) => {
+      const local = clamp(appearValue * 1.7 - (i / points.length) * 0.7, 0, 1);
+      if (local <= 0) return;
+      const flickerSlot = Math.floor(clock / 640);
+      if (noise(i * 3.31 + flickerSlot * 7.7) > 0.88) return;
+      const scatter = 1 - easeOut(local);
+      const ox = (noise(i * 5.7) - 0.5) * scatter * bodyR * 1.3;
+      const oy = (noise(i * 8.3) - 0.5) * scatter * bodyR * 1.1;
+      const wobble = Math.sin(clock / 700 + i) * 1.2 * (1 - scatter * 0.5);
+      context.save();
+      context.globalAlpha *= local * (0.5 + 0.35 * (0.5 + 0.5 * Math.sin(clock / 900 + i * 2.1)));
+      context.fillStyle = P.accent;
+      context.beginPath();
+      context.arc(px + ox, py + oy + wobble, dotSize, 0, TAU);
+      context.fill();
+      context.restore();
+    });
+  }
+
+  function typingBars(context, centerX, top, widths, height, gap, P, clock, appearValue, period) {
+    if (appearValue <= 0) return;
+    const local = cycle(clock, period) * period;
+    widths.forEach((width, i) => {
+      const a = appear(local, 260 + i * (period * 0.16), period * 0.1)
+        * (1 - appear(local, period * 0.82, period * 0.14));
+      if (a <= 0) return;
+      context.save();
+      context.globalAlpha *= a * appearValue;
+      context.fillStyle = withAlpha(P.accent, 0.55);
+      roundRectPath(context, centerX - width / 2, top + i * (height + gap), width, height, height / 2);
+      context.fill();
+      context.restore();
+    });
+  }
+
+  // Slide 1 — Цифровая память: материалы архива вокруг угасшего силуэта.
+  function slideMemory(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const items = [
+      { icon: "camera", title: "Фото и видео", caption: "Визуальные воспоминания" },
+      { icon: "doc", title: "Тексты", caption: "Письма и публикации" },
+      { icon: "audio", title: "Аудио", caption: "Голосовые записи" },
+      { icon: "account", title: "Аккаунты", caption: "Профили и переписка" },
+    ];
+
+    const cx = W / 2;
+    const cy = isVertical ? H * 0.245 : H * 0.55;
+    const headR = isVertical ? H * 0.034 : H * 0.055;
+    const bodyR = isVertical ? H * 0.074 : H * 0.118;
+    const silhouette = entrance(frame, 0, 1);
+    const breath = 0.6 + 0.4 * Math.sin(frame.elapsedMs / 1100);
+    glowCircle(context, cx, cy, bodyR * 2.4, P.glow, silhouette * (0.45 + 0.3 * breath));
+    context.save();
+    context.globalAlpha *= silhouette * (0.4 + 0.28 * breath);
+    context.strokeStyle = P.muted;
+    context.lineWidth = Math.max(1.3, H * 0.004);
+    context.lineCap = "round";
+    context.setLineDash([6, 7]);
+    context.beginPath();
+    context.arc(cx, cy - bodyR * 0.52, headR, 0, TAU);
+    context.stroke();
+    context.beginPath();
+    context.arc(cx, cy + bodyR * 1.05, bodyR, Math.PI + 0.42, TAU - 0.42);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    const cardWidth = isVertical ? W * 0.43 : clamp(W * 0.24, 170, 250);
+    const cardHeight = isVertical ? H * 0.122 : H * 0.155;
+    const positions = isVertical
+      ? [[W * 0.27, H * 0.705], [W * 0.73, H * 0.705], [W * 0.27, H * 0.851], [W * 0.73, H * 0.851]]
+      : [[W * 0.235, H * 0.335], [W * 0.765, H * 0.335], [W * 0.235, H * 0.785], [W * 0.765, H * 0.785]];
+
+    for (const [px, py] of positions) {
+      const dx = px - cx;
+      const dy = py - cy;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      dashedLink(
+        context,
+        cx + (dx / len) * bodyR * 1.35,
+        cy + (dy / len) * bodyR * 1.35,
+        px,
+        py,
+        P,
+        frame.elapsedMs,
+        0.3 * silhouette,
+      );
+    }
+
+    positions.forEach(([px, py], i) => {
+      const item = items[i];
+      const a = entrance(frame, i + 1, 5);
+      const top = panelCard(context, px - cardWidth / 2, py - cardHeight / 2, cardWidth, cardHeight, P, a);
+      const iconSize = isVertical ? Math.min(cardHeight * 0.4, 25) : Math.min(cardHeight * 0.44, 33);
+      const padX = cardHeight * 0.2;
+      const iconCx = px - cardWidth / 2 + padX + iconSize / 2;
+      context.save();
+      context.globalAlpha *= a;
+      context.fillStyle = P.soft;
+      context.beginPath();
+      context.arc(iconCx, top + cardHeight / 2, iconSize * 0.72, 0, TAU);
+      context.fill();
+      context.restore();
+      drawIcon(context, item.icon, iconCx, top + cardHeight / 2, iconSize, P.accent, 1.8, frame.elapsedMs);
+      const textX = iconCx + iconSize / 2 + cardHeight * 0.16;
+      const textWidth = px + cardWidth / 2 - 10 - textX;
+      const titleSize = isVertical ? Math.max(10.5, H * 0.017) : Math.max(12, H * 0.024);
+      const captionSize = isVertical ? Math.max(8.5, H * 0.0135) : Math.max(9.5, H * 0.019);
+      const titleBottom = drawBlock(context, item.title, textX, top + cardHeight * 0.18, textWidth, titleSize, P.text, "700", "left");
+      drawBlock(context, item.caption, textX, titleBottom + 3, textWidth, captionSize, P.muted, "400", "left");
+    });
+  }
+
+  // Slide 2 — Как работает имитация: конвейер «архив → модель → ответ».
+  function slideImitation(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const nodes = [
+      { icon: "folder", title: "Архив", caption: "Доступные материалы" },
+      { icon: "chip", title: "Модель", caption: "Выявление закономерностей" },
+      { icon: "bubble", title: "Ответ", caption: "Сгенерированный текст" },
+    ];
+
+    if (!isVertical) {
+      const y = H * 0.48;
+      const xs = [W * 0.2, W * 0.5, W * 0.8];
+      const r = Math.min(H * 0.105, W * 0.088);
+
+      for (let i = 0; i < 2; i += 1) {
+        const a = entrance(frame, i + 4, 6);
+        drawArrow(context, xs[i] + r + 12, xs[i + 1] - r - 14, y, P, a);
+        flowParticles(context, xs[i] + r + 12, xs[i + 1] - r - 14, y, frame.elapsedMs, P, a);
+      }
+
+      nodes.forEach((node, i) => {
+        const a = entrance(frame, i, 3);
+        const scale = 0.6 + 0.4 * a;
+        const yy = y + (1 - a) * 14;
+        glowCircle(context, xs[i], yy, r * 1.9, P.glow, a * 0.8);
+        context.save();
+        context.globalAlpha *= a;
+        context.fillStyle = P.panel;
+        context.strokeStyle = P.border;
+        context.lineWidth = 1.4;
+        context.beginPath();
+        context.arc(xs[i], yy, r * scale, 0, TAU);
+        context.fill();
+        context.stroke();
+        context.restore();
+        drawIcon(context, node.icon, xs[i], yy, r * 0.95 * scale, P.accent, 1.9);
+        const titleSize = Math.max(12, H * 0.028);
+        const captionSize = Math.max(9.5, H * 0.019);
+        drawBlock(context, node.title, xs[i], yy + r + 12, W * 0.26, titleSize, P.text, "800");
+        drawBlock(context, node.caption, xs[i], yy + r + 12 + titleSize * 1.4, W * 0.24, captionSize, P.muted, "400");
+      });
+
+      const replyA = entrance(frame, 5, 6);
+      typingBars(context, W * 0.8, H * 0.755, [W * 0.2, W * 0.15, W * 0.105], Math.max(5, H * 0.012), Math.max(5, H * 0.018), P, frame.elapsedMs, replyA, 3400);
+      return;
+    }
+
+    const y = H * 0.222;
+    const xs = [W * 0.185, W * 0.5, W * 0.815];
+    const r = Math.min(W * 0.092, H * 0.06);
+
+    for (let i = 0; i < 2; i += 1) {
+      const a = entrance(frame, i + 4, 6);
+      drawArrow(context, xs[i] + r + 7, xs[i + 1] - r - 9, y, P, a);
+      flowParticles(context, xs[i] + r + 7, xs[i + 1] - r - 9, y, frame.elapsedMs, P, a);
+    }
+
+    nodes.forEach((node, i) => {
+      const a = entrance(frame, i, 3);
+      const scale = 0.6 + 0.4 * a;
+      const yy = y + (1 - a) * 12;
+      glowCircle(context, xs[i], yy, r * 1.8, P.glow, a * 0.75);
+      context.save();
+      context.globalAlpha *= a;
+      context.fillStyle = P.panel;
+      context.strokeStyle = P.border;
+      context.lineWidth = 1.3;
+      context.beginPath();
+      context.arc(xs[i], yy, r * scale, 0, TAU);
+      context.fill();
+      context.stroke();
+      context.restore();
+      drawIcon(context, node.icon, xs[i], yy, r * 0.92 * scale, P.accent, 1.8);
+      const titleSize = Math.max(11, H * 0.0165);
+      const captionSize = Math.max(8.5, H * 0.0128);
+      drawBlock(context, node.title, xs[i], yy + r + 10, W * 0.3, titleSize, P.text, "800");
+      drawBlock(context, node.caption, xs[i], yy + r + 10 + titleSize * 1.35, W * 0.27, captionSize, P.muted, "400");
+    });
+
+    const cardWidth = W * 0.86;
+    const cardHeight = H * 0.2;
+    const cardA = entrance(frame, 5, 6);
+    const cardTop = panelCard(context, W / 2 - cardWidth / 2, H * 0.688, cardWidth, cardHeight, P, cardA, 12);
+    dashedLink(context, xs[2], y + r + 4, W * 0.74, cardTop, P, frame.elapsedMs, 0.22 * cardA);
+    const labelSize = Math.max(8.5, H * 0.013);
+    drawBlock(context, "Сгенерированный текст", W / 2, cardTop + cardHeight * 0.13, cardWidth * 0.8, labelSize, P.muted, "700");
+    typingBars(
+      context,
+      W / 2,
+      cardTop + cardHeight * 0.36,
+      [cardWidth * 0.6, cardWidth * 0.47, cardWidth * 0.34],
+      Math.max(5, cardHeight * 0.09),
+      Math.max(5, cardHeight * 0.12),
+      P,
+      frame.elapsedMs,
+      cardA,
+      3400,
+    );
+  }
+
+  // Slide 3 — Цифровой двойник: человек и его вероятностная реконструкция.
+  function slideDouble(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const dividerAlpha = entrance(frame, 0, 3);
+
+    if (!isVertical) {
+      const dividerTop = H * 0.24;
+      const dividerBottom = lerp(H * 0.24, H * 0.86, dividerAlpha);
+      context.save();
+      context.globalAlpha *= 0.4;
+      context.strokeStyle = P.border;
+      context.lineWidth = 1.4;
+      context.setLineDash([5, 7]);
+      context.beginPath();
+      context.moveTo(W / 2, dividerTop);
+      context.lineTo(W / 2, dividerBottom);
+      context.stroke();
+      context.setLineDash([]);
+      context.restore();
+
+      const fy = H * 0.5;
+      const headR = H * 0.055;
+      const bodyR = H * 0.115;
+
+      const humanA = entrance(frame, 1, 3);
+      glowCircle(context, W * 0.27, fy, bodyR * 2.1, P.glow, humanA * 0.9);
+      drawSolidPerson(context, W * 0.27, fy, headR, bodyR, humanA, P);
+      for (let i = 0; i < 6; i += 1) {
+        const speed = 0.45 + noise(i * 9.1) * 0.5;
+        const angle = frame.elapsedMs / 1400 * speed + i * (TAU / 6);
+        const orbit = bodyR * (1.5 + 0.22 * noise(i * 3.7));
+        context.save();
+        context.globalAlpha *= humanA * 0.55;
+        context.fillStyle = P.accent;
+        context.beginPath();
+        context.arc(W * 0.27 + Math.cos(angle) * orbit, fy + Math.sin(angle) * orbit * 0.72, 2.6, 0, TAU);
+        context.fill();
+        context.restore();
+      }
+      const titleSize = Math.max(13, H * 0.03);
+      const captionSize = Math.max(9.5, H * 0.019);
+      drawBlock(context, "Человек", W * 0.27, H * 0.7, W * 0.3, titleSize, P.text, "800");
+      drawBlock(context, "Уникальный жизненный опыт", W * 0.27, H * 0.7 + titleSize * 1.4, W * 0.3, captionSize, P.muted, "400");
+
+      const modelA = entrance(frame, 2, 3);
+      drawGhostPerson(context, W * 0.73, fy, headR, bodyR, modelA, P, frame.elapsedMs);
+      drawBlock(context, "Модель", W * 0.73, H * 0.7, W * 0.3, titleSize, P.text, "800");
+      drawBlock(context, "Вероятностная реконструкция", W * 0.73, H * 0.7 + titleSize * 1.4, W * 0.32, captionSize, P.muted, "400");
+      return;
+    }
+
+    const fy = H * 0.225;
+    const headR = H * 0.028;
+    const bodyR = H * 0.058;
+
+    context.save();
+    context.globalAlpha *= 0.4 * dividerAlpha;
+    context.strokeStyle = P.border;
+    context.lineWidth = 1.2;
+    context.setLineDash([4, 6]);
+    context.beginPath();
+    context.moveTo(W / 2, H * 0.155);
+    context.lineTo(W / 2, H * 0.35);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    const humanA = entrance(frame, 1, 3);
+    glowCircle(context, W * 0.27, fy, bodyR * 2.2, P.glow, humanA * 0.85);
+    drawSolidPerson(context, W * 0.27, fy, headR, bodyR, humanA, P);
+    const modelA = entrance(frame, 2, 3);
+    drawGhostPerson(context, W * 0.73, fy, headR, bodyR, modelA, P, frame.elapsedMs);
+
+    const titleSize = Math.max(11.5, H * 0.0165);
+    const captionSize = Math.max(8.5, H * 0.0128);
+    drawBlock(context, "Человек", W * 0.27, H * 0.303, W * 0.42, titleSize, P.text, "800");
+    drawBlock(context, "Уникальный жизненный опыт", W * 0.27, H * 0.303 + titleSize * 1.4, W * 0.42, captionSize, P.muted, "400");
+    drawBlock(context, "Модель", W * 0.73, H * 0.303, W * 0.42, titleSize, P.text, "800");
+    drawBlock(context, "Вероятностная реконструкция", W * 0.73, H * 0.303 + titleSize * 1.4, W * 0.42, captionSize, P.muted, "400");
+
+    const mirrorY = H * 0.705;
+    const mirrorA = entrance(frame, 4, 5);
+    context.save();
+    context.globalAlpha *= 0.4 * mirrorA;
+    context.strokeStyle = P.border;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(W * 0.08, mirrorY);
+    context.lineTo(W * 0.92, mirrorY);
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.globalAlpha *= mirrorA * (0.14 + 0.05 * Math.sin(frame.elapsedMs / 1300));
+    context.strokeStyle = P.muted;
+    context.lineWidth = 1.2;
+    context.setLineDash([3, 4]);
+    context.beginPath();
+    context.arc(W * 0.27, mirrorY + H * 0.048, headR * 0.9, 0, TAU);
+    context.stroke();
+    context.beginPath();
+    context.arc(W * 0.27, mirrorY + H * 0.105, bodyR * 0.85, Math.PI + 0.42, TAU - 0.42);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    const ghostDots = 10;
+    for (let i = 0; i < ghostDots; i += 1) {
+      const slot = Math.floor(frame.elapsedMs / 620);
+      if (noise(i * 4.9 + slot * 3.3) > 0.7) continue;
+      const t = i / ghostDots;
+      context.save();
+      context.globalAlpha *= mirrorA * (0.16 - t * 0.1);
+      context.fillStyle = P.accent;
+      context.beginPath();
+      context.arc(W * 0.73 + (noise(i * 6.1) - 0.5) * W * 0.16, mirrorY + H * (0.03 + t * 0.1), 1.8, 0, TAU);
+      context.fill();
+      context.restore();
+    }
+  }
+
+  // Slide 4 — Согласие и права на данные: кто затронут цифровой копией.
+  function slideConsent(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const satellites = [
+      { icon: "check", title: "Автор данных", caption: "Воля и согласие" },
+      { icon: "people", title: "Близкие", caption: "Границы взаимодействия" },
+      { icon: "server", title: "Платформа", caption: "Правила и хранение" },
+      { icon: "eye", title: "Пользователь", caption: "Понимание имитации" },
+    ];
+
+    let hubBox;
+    let positions;
+
+    if (!isVertical) {
+      hubBox = { x: W * 0.5, y: H * 0.52, w: W * 0.22, h: H * 0.16 };
+      positions = [
+        [W * 0.19, H * 0.295],
+        [W * 0.81, H * 0.295],
+        [W * 0.19, H * 0.79],
+        [W * 0.81, H * 0.79],
+      ];
+    } else {
+      hubBox = { x: W * 0.5, y: H * 0.235, w: W * 0.56, h: H * 0.155 };
+      positions = [
+        [W * 0.27, H * 0.715],
+        [W * 0.73, H * 0.715],
+        [W * 0.27, H * 0.852],
+        [W * 0.73, H * 0.852],
+      ];
+    }
+
+    const hubA = entrance(frame, 0, 5);
+    positions.forEach(([px, py]) => {
+      dashedLink(context, hubBox.x, hubBox.y, px, py, P, frame.elapsedMs, 0.3 * hubA);
+    });
+
+    const pulsePhase = cycle(frame.elapsedMs, 2800);
+    context.save();
+    context.globalAlpha *= hubA * (1 - pulsePhase) * 0.45;
+    context.strokeStyle = P.accent;
+    context.lineWidth = 1.6;
+    context.beginPath();
+    context.arc(hubBox.x, hubBox.y, Math.max(hubBox.w, hubBox.h) * 0.62 + pulsePhase * H * 0.09, 0, TAU);
+    context.stroke();
+    context.restore();
+
+    const hubTop = panelCard(context, hubBox.x - hubBox.w / 2, hubBox.y - hubBox.h / 2, hubBox.w, hubBox.h, P, hubA, 10);
+    const hubIconSize = isVertical ? Math.min(hubBox.h * 0.5, 30) : Math.min(hubBox.h * 0.34, 28);
+    if (isVertical) {
+      const iconCx = hubBox.x - hubBox.w / 2 + hubBox.h * 0.32;
+      context.save();
+      context.globalAlpha *= hubA;
+      context.fillStyle = P.soft;
+      context.beginPath();
+      context.arc(iconCx, hubBox.y, hubIconSize * 0.74, 0, TAU);
+      context.fill();
+      context.restore();
+      drawIcon(context, "account", iconCx, hubBox.y, hubIconSize, P.accent, 1.8);
+      const titleSize = Math.max(12, H * 0.019);
+      drawBlock(context, "Цифровая копия", hubBox.x + hubBox.w * 0.06, hubBox.y - titleSize * 0.7, hubBox.w * 0.52, titleSize, P.text, "800", "center");
+    } else {
+      drawIcon(context, "account", hubBox.x, hubTop + hubBox.h * 0.3, hubIconSize, P.accent, 1.9);
+      const titleSize = Math.max(12, H * 0.024);
+      drawBlock(context, "Цифровая копия", hubBox.x, hubTop + hubBox.h * 0.52, hubBox.w * 0.9, titleSize, P.text, "800");
+    }
+
+    const cardWidth = isVertical ? W * 0.44 : W * 0.27;
+    const cardHeight = isVertical ? H * 0.115 : H * 0.175;
+    satellites.forEach((sat, i) => {
+      const [px, py] = positions[i];
+      const a = entrance(frame, i + 1, 5);
+      const top = panelCard(context, px - cardWidth / 2, py - cardHeight / 2, cardWidth, cardHeight, P, a);
+      const iconSize = isVertical ? Math.min(cardHeight * 0.36, 22) : Math.min(cardHeight * 0.4, 30);
+      const padX = cardHeight * 0.18;
+      const iconCx = px - cardWidth / 2 + padX + iconSize / 2;
+      context.save();
+      context.globalAlpha *= a;
+      context.fillStyle = P.soft;
+      context.beginPath();
+      context.arc(iconCx, top + cardHeight / 2, iconSize * 0.74, 0, TAU);
+      context.fill();
+      context.restore();
+      drawIcon(context, sat.icon, iconCx, top + cardHeight / 2, iconSize, P.accent, 1.8);
+      const textX = iconCx + iconSize / 2 + cardHeight * 0.15;
+      const textWidth = px + cardWidth / 2 - 9 - textX;
+      const titleSize = isVertical ? Math.max(10.5, H * 0.016) : Math.max(12, H * 0.022);
+      const captionSize = isVertical ? Math.max(8.5, H * 0.0128) : Math.max(9.5, H * 0.018);
+      const titleBottom = drawBlock(context, sat.title, textX, top + cardHeight * 0.17, textWidth, titleSize, P.text, "700", "left");
+      drawBlock(context, sat.caption, textX, titleBottom + 3, textWidth, captionSize, P.muted, "400", "left");
+    });
+  }
+
+  // Slide 5 — Этические риски: вопросы ответственности.
+  function slideRisks(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const risks = [
+      { icon: "eye", title: "Прозрачность", question: "Понятно ли, что это ИИ?" },
+      { icon: "lock", title: "Приватность", question: "Защищены ли материалы?" },
+      { icon: "check", title: "Согласие", question: "Разрешено ли использование?" },
+      { icon: "power", title: "Отключение", question: "Можно ли завершить сервис?" },
+    ];
+
+    const cardCount = risks.length;
+    let boxes;
+
+    if (!isVertical) {
+      boxes = risks.map((_, i) => ({
+        x: W * (0.14 + i * 0.24),
+        y: H * 0.52,
+        w: W * 0.215,
+        h: H * 0.5,
+      }));
+    } else {
+      boxes = risks.map((_, i) => ({
+        x: W * (i % 2 === 0 ? 0.28 : 0.72),
+        y: H * (i < 2 ? 0.245 : 0.795),
+        w: W * 0.44,
+        h: H * 0.155,
+      }));
+    }
+
+    risks.forEach((risk, i) => {
+      const box = boxes[i];
+      const a = entrance(frame, i, cardCount);
+      const top = panelCard(context, box.x - box.w / 2, box.y - box.h / 2, box.w, box.h, P, a);
+
+      context.save();
+      context.globalAlpha *= a * (0.55 + 0.3 * Math.sin(frame.elapsedMs / 1300 + i * 1.5));
+      context.strokeStyle = P.accent;
+      context.lineWidth = 1.4;
+      roundRectPath(context, box.x - box.w / 2, top, box.w, box.h, Math.min(box.w, box.h) * 0.18);
+      context.stroke();
+      context.restore();
+
+      context.save();
+      context.globalAlpha *= a;
+      context.fillStyle = P.danger;
+      roundRectPath(context, box.x - box.w * 0.36, top + Math.max(6, box.h * 0.05), box.w * 0.72, Math.max(3, box.h * 0.028), 2);
+      context.fill();
+      context.restore();
+
+      if (!isVertical) {
+        const badgeR = Math.min(H * 0.036, box.w * 0.16);
+        const badgeY = top + box.h * 0.21;
+        context.save();
+        context.globalAlpha *= a;
+        context.fillStyle = P.soft;
+        context.strokeStyle = P.accent;
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.arc(box.x, badgeY, badgeR, 0, TAU);
+        context.fill();
+        context.stroke();
+        context.fillStyle = P.accent;
+        setFont(context, "800", badgeR * 1.25);
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("?", box.x, badgeY + badgeR * 0.06);
+        context.restore();
+
+        const titleSize = Math.max(12.5, H * 0.027);
+        const questionSize = Math.max(9.5, H * 0.019);
+        drawBlock(context, risk.title, box.x, top + box.h * 0.36, box.w - 16, titleSize, P.text, "800");
+        drawBlock(context, risk.question, box.x, top + box.h * 0.36 + titleSize * 1.45, box.w - 22, questionSize, P.muted, "400");
+        drawIcon(context, risk.icon, box.x, top + box.h * 0.79, Math.min(H * 0.05, box.w * 0.2), withAlpha(P.accent, 0.85), 1.8);
+      } else {
+        const badgeR = Math.min(H * 0.023, 15);
+        const badgeCx = box.x - box.w / 2 + badgeR + Math.max(9, box.w * 0.075);
+        const badgeCy = box.y;
+        context.save();
+        context.globalAlpha *= a;
+        context.fillStyle = P.soft;
+        context.strokeStyle = P.accent;
+        context.lineWidth = 1.4;
+        context.beginPath();
+        context.arc(badgeCx, badgeCy, badgeR, 0, TAU);
+        context.fill();
+        context.stroke();
+        context.fillStyle = P.accent;
+        setFont(context, "800", badgeR * 1.2);
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("?", badgeCx, badgeCy + badgeR * 0.06);
+        context.restore();
+
+        const textX = badgeCx + badgeR + Math.max(9, box.w * 0.075);
+        const textWidth = box.x + box.w / 2 - 10 - textX;
+        const titleSize = Math.max(11, H * 0.0165);
+        const questionSize = Math.max(8.5, H * 0.0128);
+        const titleBottom = drawBlock(context, risk.title, textX, top + box.h * 0.15, textWidth, titleSize, P.text, "700", "left");
+        drawBlock(context, risk.question, textX, titleBottom + 3, textWidth, questionSize, P.muted, "400", "left");
+        drawIcon(context, risk.icon, box.x + box.w / 2 - Math.max(15, box.w * 0.115), top + box.h * 0.76, Math.max(13, box.w * 0.088), withAlpha(P.accent, 0.8), 1.7);
+      }
+    });
+  }
+
+  // Slide 6 — Правила цифрового наследия: план из четырёх шагов.
+  function slidePlan(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const plan = [
+      { icon: "magnifier", title: "Инвентаризация", caption: "Какие данные существуют" },
+      { icon: "fork", title: "Выбор", caption: "Что сохранить или закрыть" },
+      { icon: "key", title: "Полномочия", caption: "Кто может действовать" },
+      { icon: "gauge", title: "Контроль", caption: "Как исполнить решение" },
+    ];
+
+    if (!isVertical) {
+      const lineY = H * 0.5;
+      const x0 = W * 0.1;
+      const x1 = W * 0.9;
+      const stations = plan.map((_, i) => W * (0.185 + i * 0.21));
+
+      context.save();
+      context.globalAlpha *= 0.5;
+      context.strokeStyle = P.border;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x0, lineY);
+      context.lineTo(x1, lineY);
+      context.stroke();
+      context.restore();
+
+      const travel = entrance(frame, 5, 6);
+      const progressX = lerp(x0, x1, cycle(frame.elapsedMs, 5200));
+      context.save();
+      context.globalAlpha *= 0.45 * travel;
+      context.strokeStyle = P.accent;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x0, lineY);
+      context.lineTo(progressX, lineY);
+      context.stroke();
+      context.restore();
+      glowCircle(context, progressX, lineY, 9, P.glow, 0.8 * travel);
+      context.save();
+      context.globalAlpha *= travel;
+      context.fillStyle = P.accent;
+      context.beginPath();
+      context.arc(progressX, lineY, 3.4, 0, TAU);
+      context.fill();
+      context.restore();
+
+      plan.forEach((step, i) => {
+        const a = entrance(frame, i, 4);
+        const px = stations[i];
+        const r = Math.min(H * 0.042, W * 0.032);
+        const cy = lineY + (1 - a) * 14;
+
+        drawIcon(context, step.icon, px, cy - H * 0.105, Math.min(H * 0.05, W * 0.035), withAlpha(P.accent, 0.9), 1.8);
+
+        context.save();
+        context.globalAlpha *= a;
+        context.fillStyle = P.panel;
+        context.strokeStyle = P.accent;
+        context.lineWidth = 1.8;
+        context.beginPath();
+        context.arc(px, cy, r, 0, TAU);
+        context.fill();
+        context.stroke();
+        context.fillStyle = P.accent;
+        setFont(context, "800", r * 0.95);
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(String(i + 1), px, cy + r * 0.05);
+        context.restore();
+
+        const titleSize = Math.max(12, H * 0.024);
+        const captionSize = Math.max(9.5, H * 0.019);
+        const titleBottom = drawBlock(context, step.title, px, cy + r + 10, W * 0.2, titleSize, P.text, "800");
+        drawBlock(context, step.caption, px, titleBottom + 3, W * 0.19, captionSize, P.muted, "400");
+      });
+      return;
+    }
+
+    const cardWidth = W * 0.56;
+    const cardHeight = H * 0.185;
+    const cardA = entrance(frame, 0, 5);
+    const cardTop = panelCard(context, W / 2 - cardWidth / 2, H * 0.153, cardWidth, cardHeight, P, cardA, 10);
+    const clipSize = Math.min(cardHeight * 0.52, 34);
+    drawIcon(context, "clipboard", W / 2 - cardWidth / 2 + cardHeight * 0.42, cardTop + cardHeight / 2, clipSize, P.accent, 1.8, frame.elapsedMs);
+
+    const rows = [0.34, 0.6, 0.86];
+    rows.forEach((rowT, i) => {
+      const local = cycle(frame.elapsedMs, 3000) * 3000;
+      const a = cardA * appear(local, 200 + i * 520, 300) * (1 - appear(local, 2450 + i * 40, 220));
+      const barX = W / 2 - cardWidth / 2 + cardHeight * 0.78;
+      const barWidth = cardWidth * (0.42 - i * 0.07);
+      const barY = cardTop + cardHeight * rowT;
+      context.save();
+      context.globalAlpha *= 0.4 + 0.6 * (1 - Math.min(1, a));
+      context.fillStyle = P.border;
+      roundRectPath(context, barX, barY, barWidth, Math.max(4, H * 0.008), 2);
+      context.fill();
+      context.restore();
+      if (a > 0) {
+        drawIcon(context, "check", barX - Math.max(9, H * 0.014), barY + Math.max(2, H * 0.004), Math.max(11, H * 0.018), P.accent, 1.7);
+      }
+    });
+
+    const lineX = W * 0.105;
+    const rowsY = [0.681, 0.747, 0.813, 0.879].map((t) => H * t);
+    context.save();
+    context.globalAlpha *= 0.45;
+    context.strokeStyle = P.border;
+    context.lineWidth = 1.6;
+    context.beginPath();
+    context.moveTo(lineX, rowsY[0]);
+    context.lineTo(lineX, rowsY[rowsY.length - 1]);
+    context.stroke();
+    context.restore();
+
+    plan.forEach((step, i) => {
+      const a = entrance(frame, i + 1, 5);
+      const py = rowsY[i] + (1 - a) * 10;
+      const r = Math.min(H * 0.021, W * 0.04);
+      context.save();
+      context.globalAlpha *= a;
+      context.fillStyle = P.panel;
+      context.strokeStyle = P.accent;
+      context.lineWidth = 1.6;
+      context.beginPath();
+      context.arc(lineX, py, r, 0, TAU);
+      context.fill();
+      context.stroke();
+      context.fillStyle = P.accent;
+      setFont(context, "800", r * 0.92);
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(String(i + 1), lineX, py + r * 0.05);
+      context.restore();
+
+      const titleSize = Math.max(11, H * 0.0165);
+      const captionSize = Math.max(8.5, H * 0.0128);
+      const textX = lineX + r + Math.max(10, W * 0.045);
+      const titleBottom = drawBlock(context, step.title, textX, py - r - 2, W * 0.62, titleSize, P.text, "700", "left");
+      drawBlock(context, step.caption, textX, titleBottom + 2, W * 0.58, captionSize, P.muted, "400", "left");
+    });
+  }
+
+  // Slide 7 — Память не равна бессмертию: след остаётся, жизнь конечна.
+  function slideNotImmortality(context, frame, P) {
+    const { width: W, height: H, isVertical } = frame;
+    drawTitle(context, frame, P);
+
+    const envelope = (clock) => {
+      const phase = cycle(clock, 5600);
+      if (phase < 0.1) return lerp(0.14, 1, easeOut(phase / 0.1));
+      if (phase < 0.9) return lerp(1, 0.14, (phase - 0.1) / 0.8);
+      return 0.14;
+    };
+
+    const centerX = W / 2;
+    if (!isVertical) {
+      const stack = [
+        { icon: "photo" },
+        { icon: "audio" },
+        { icon: "doc" },
+      ];
+      const leftX = W * 0.26;
+      const cy = H * 0.47;
+      const cardWidth = Math.min(W * 0.24, 270);
+      const cardHeight = H * 0.115;
+      glowCircle(context, leftX, cy, cardHeight * 2.4, P.glow, 0.75);
+
+      stack.forEach((record, i) => {
+        const a = entrance(frame, i, 4);
+        const offsetY = (i - 1) * cardHeight * 1.28;
+        const breathe = 0.86 + 0.14 * Math.sin(frame.elapsedMs / 1300 + i * 1.1);
+        const top = panelCard(context, leftX - cardWidth / 2, cy + offsetY - cardHeight / 2, cardWidth, cardHeight, P, a, 12);
+        context.save();
+        context.globalAlpha *= a * breathe;
+        drawIcon(context, record.icon, leftX - cardWidth / 2 + cardHeight * 0.55, top + cardHeight / 2, cardHeight * 0.52, P.accent, 1.8, frame.elapsedMs);
+        const barX = leftX - cardWidth / 2 + cardHeight * 1.05;
+        context.fillStyle = withAlpha(P.muted, 0.45);
+        roundRectPath(context, barX, top + cardHeight / 2 - cardHeight * 0.17, cardWidth * 0.42, Math.max(4, cardHeight * 0.09), 2);
+        context.fill();
+        roundRectPath(context, barX, top + cardHeight / 2 + cardHeight * 0.07, cardWidth * 0.3, Math.max(4, cardHeight * 0.09), 2);
+        context.fill();
+        context.restore();
+      });
+
+      const sparkA = entrance(frame, 3, 4);
+      const rightX = W * 0.74;
+      const env = envelope(frame.elapsedMs);
+      glowCircle(context, rightX, cy, H * 0.15 * (0.7 + 0.5 * env), P.glow, sparkA * (0.35 + 0.65 * env));
+      context.save();
+      context.globalAlpha *= sparkA;
+      context.fillStyle = P.accent;
+      context.beginPath();
+      context.arc(rightX, cy, H * 0.016 * (0.8 + 0.4 * env), 0, TAU);
+      context.fill();
+      context.strokeStyle = P.accent;
+      context.lineWidth = 2;
+      context.lineJoin = "round";
+      context.lineCap = "round";
+      context.beginPath();
+      const waveHalf = W * 0.115;
+      const amp = H * 0.05 * env;
+      context.moveTo(rightX - waveHalf, cy);
+      context.lineTo(rightX - waveHalf * 0.55, cy);
+      context.lineTo(rightX - waveHalf * 0.3, cy - amp);
+      context.lineTo(rightX - waveHalf * 0.1, cy + amp * 0.8);
+      context.lineTo(rightX + waveHalf * 0.08, cy);
+      context.lineTo(rightX + waveHalf, cy);
+      context.stroke();
+      context.globalAlpha *= 0.3;
+      context.beginPath();
+      context.moveTo(rightX - waveHalf, cy + H * 0.055);
+      context.lineTo(rightX + waveHalf, cy + H * 0.055);
+      context.stroke();
+      context.restore();
+
+      const notA = entrance(frame, 2, 4);
+      context.save();
+      context.globalAlpha *= notA;
+      context.fillStyle = P.text;
+      setFont(context, "800", H * 0.105);
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      const scale = 0.6 + 0.4 * notA;
+      context.save();
+      context.translate(centerX, H * 0.47);
+      context.scale(scale, scale);
+      context.fillText("≠", 0, 0);
+      context.restore();
+      context.restore();
+
+      const titleSize = Math.max(12.5, H * 0.027);
+      const captionSize = Math.max(9.5, H * 0.019);
+      drawBlock(context, "Цифровой след", leftX, H * 0.71, W * 0.3, titleSize, P.text, "800");
+      drawBlock(context, "Записи и реконструкции", leftX, H * 0.71 + titleSize * 1.45, W * 0.3, captionSize, P.muted, "400");
+      drawBlock(context, "Личность", rightX, H * 0.71, W * 0.3, titleSize, P.text, "800");
+      drawBlock(context, "Субъективный опыт человека", rightX, H * 0.71 + titleSize * 1.45, W * 0.32, captionSize, P.muted, "400");
+      return;
+    }
+
+    const cy = H * 0.205;
+    const stackIcons = ["photo", "audio", "doc"];
+    const leftX = W * 0.25;
+    const cardWidth = W * 0.33;
+    const cardHeight = H * 0.052;
+    glowCircle(context, leftX, cy, cardHeight * 2.6, P.glow, 0.7);
+    stackIcons.forEach((icon, i) => {
+      const a = entrance(frame, i, 4);
+      const offsetY = (i - 1) * cardHeight * 1.3;
+      const top = panelCard(context, leftX - cardWidth / 2, cy + offsetY - cardHeight / 2, cardWidth, cardHeight, P, a, 8);
+      context.save();
+      context.globalAlpha *= a;
+      drawIcon(context, icon, leftX - cardWidth / 2 + cardHeight * 0.62, top + cardHeight / 2, cardHeight * 0.55, P.accent, 1.7, frame.elapsedMs);
+      context.fillStyle = withAlpha(P.muted, 0.4);
+      roundRectPath(context, leftX - cardWidth / 2 + cardHeight * 1.15, top + cardHeight / 2 - Math.max(2.5, cardHeight * 0.11), cardWidth * 0.4, Math.max(3, cardHeight * 0.14), 2);
+      context.fill();
+      context.restore();
+    });
+
+    const sparkA = entrance(frame, 3, 4);
+    const rightX = W * 0.75;
+    const env = envelope(frame.elapsedMs);
+    glowCircle(context, rightX, cy, H * 0.07 * (0.7 + 0.5 * env), P.glow, sparkA * (0.35 + 0.65 * env));
+    context.save();
+    context.globalAlpha *= sparkA;
+    context.fillStyle = P.accent;
+    context.beginPath();
+    context.arc(rightX, cy, H * 0.011 * (0.8 + 0.4 * env), 0, TAU);
+    context.fill();
+    context.strokeStyle = P.accent;
+    context.lineWidth = 1.8;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.beginPath();
+    const waveHalf = W * 0.16;
+    const amp = H * 0.022 * env;
+    context.moveTo(rightX - waveHalf, cy);
+    context.lineTo(rightX - waveHalf * 0.5, cy);
+    context.lineTo(rightX - waveHalf * 0.26, cy - amp);
+    context.lineTo(rightX - waveHalf * 0.06, cy + amp * 0.8);
+    context.lineTo(rightX + waveHalf * 0.1, cy);
+    context.lineTo(rightX + waveHalf, cy);
+    context.stroke();
+    context.restore();
+
+    const notA = entrance(frame, 2, 4);
+    context.save();
+    context.globalAlpha *= notA;
+    context.fillStyle = P.text;
+    setFont(context, "800", H * 0.055);
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const scale = 0.6 + 0.4 * notA;
+    context.translate(centerX, cy);
+    context.scale(scale, scale);
+    context.fillText("≠", 0, 0);
+    context.restore();
+
+    const titleSize = Math.max(11.5, H * 0.0165);
+    const captionSize = Math.max(8.5, H * 0.0128);
+    drawBlock(context, "Цифровой след", leftX, H * 0.312, W * 0.4, titleSize, P.text, "800");
+    drawBlock(context, "Записи и реконструкции", leftX, H * 0.312 + titleSize * 1.45, W * 0.42, captionSize, P.muted, "400");
+    drawBlock(context, "Личность", rightX, H * 0.312, W * 0.4, titleSize, P.text, "800");
+    drawBlock(context, "Субъективный опыт человека", rightX, H * 0.312 + titleSize * 1.45, W * 0.44, captionSize, P.muted, "400");
+
+    const mirrorY = H * 0.705;
+    const mirrorA = entrance(frame, 4, 5);
+    context.save();
+    context.globalAlpha *= 0.4 * mirrorA;
+    context.strokeStyle = P.border;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(W * 0.08, mirrorY);
+    context.lineTo(W * 0.92, mirrorY);
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.globalAlpha *= mirrorA * (0.15 + 0.06 * Math.sin(frame.elapsedMs / 1200));
+    context.fillStyle = P.panel;
+    context.strokeStyle = P.border;
+    context.lineWidth = 1;
+    roundRectPath(context, leftX - cardWidth * 0.4, mirrorY + H * 0.045, cardWidth * 0.8, cardHeight * 0.8, 6);
+    context.fill();
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.globalAlpha *= mirrorA * (0.18 + 0.1 * env);
+    context.strokeStyle = P.accent;
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.moveTo(rightX - waveHalf * 0.7, mirrorY + H * 0.075);
+    context.lineTo(rightX + waveHalf * 0.7, mirrorY + H * 0.075);
+    context.stroke();
+    context.restore();
+  }
+
+  const SLIDES = [
+    slideMemory,
+    slideImitation,
+    slideDouble,
+    slideConsent,
+    slideRisks,
+    slidePlan,
+    slideNotImmortality,
+  ];
+
+  window.AppScene = {
+    draw(context, frame) {
+      if (!frame || !frame.step || !SLIDES[frame.stepIndex]) return;
+      const P = palette(frame);
+      const progress = clamp(frame.transitionProgress, 0, 1);
+      const incoming = frame.stepIndex === frame.toStepIndex;
+      const shift = incoming ? (1 - progress) * 12 : -progress * 12;
+      context.save();
+      context.translate(0, shift);
+      SLIDES[frame.stepIndex](context, frame, P);
+      context.restore();
+    },
+  };
+})();
+      (() => {
+  "use strict";
+
+  function init(options) {
+    const root = options.root;
+    const appRoot = options.appRoot;
+    const onAction = options.onAction;
+    const dialog = root.querySelector("#controlDialog");
+    const closeButton = root.querySelector("#closeControlButton");
+    let returnFocusTo = null;
+
+    function isOpen() {
+      return root.classList.contains("open");
+    }
+
+    function open() {
+      if (isOpen()) return;
+      returnFocusTo = document.activeElement;
+      root.hidden = false;
+      root.setAttribute("aria-hidden", "false");
+      root.classList.add("open");
+      document.body.classList.add("modal-open");
+      appRoot.inert = true;
+      dialog.focus();
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      root.classList.remove("open");
+      root.hidden = true;
+      root.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      appRoot.inert = false;
+      if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+        returnFocusTo.focus();
+      }
+    }
+
+    function dispatch(action, value) {
+      if (typeof onAction === "function") onAction(action, value);
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+
+      if (button === closeButton) {
+        close();
+        return;
+      }
+
+      if (button.dataset.controlAction) {
+        dispatch(button.dataset.controlAction);
+        return;
+      }
+
+      if (button.dataset.mode) {
+        dispatch("mode", button.dataset.mode);
+        return;
+      }
+
+      if (button.dataset.speed) {
+        dispatch("speed", Number(button.dataset.speed));
+        return;
+      }
+
+      if (button.dataset.orientation) {
+        dispatch("orientation", button.dataset.orientation);
+      }
+    }
+
+    function handleKeydown(event) {
+      if (!isOpen()) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          "button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex='-1'])",
+        ),
+      ).filter((element) => !element.hasAttribute("hidden"));
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) {
+        event.preventDefault();
+        dialog.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function sync(state) {
+      const label = "Слайд " + (state.stepIndex + 1) + " / " + state.totalSteps;
+      root.querySelector("#controlStepLabel").textContent = label;
+      root.querySelector("#playToggleButton").textContent =
+        state.isPlaying ? "Пауза" : "Пуск";
+
+      root.querySelectorAll("[data-mode]").forEach((button) => {
+        const active = button.dataset.mode === state.mode;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-speed]").forEach((button) => {
+        const active = Number(button.dataset.speed) === state.speed;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-orientation]").forEach((button) => {
+        const active = button.dataset.orientation === state.orientation;
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    root.addEventListener("click", handleClick);
+    root.addEventListener("click", (event) => {
+      if (event.target === root) close();
+    });
+    document.addEventListener("keydown", handleKeydown, true);
+
+    return Object.freeze({ open, close, isOpen, sync });
+  }
+
+  window.AppControlModal = Object.freeze({ init });
+})();
+      (() => {
+  "use strict";
+
+  const scene = window.AppScene;
+  const steps = APP_CONFIG.steps;
+  const timing = APP_CONFIG.timing;
+  const behavior = APP_CONFIG.behavior;
+  const get = (id) => document.getElementById(id);
+
+  const elements = {
+    appRoot: get("appRoot"),
+    frameShell: get("frameShell"),
+    visualFrame: get("visualFrame"),
+    canvas: get("sceneCanvas"),
+    sceneHost: get("sceneHost"),
+    subtitleWindow: get("subtitleWindow"),
+    subtitleText: get("subtitleText"),
+    additionalText: get("additionalText"),
+    stepIndicator: get("stepIndicator"),
+    controlsButton: get("controlsButton"),
+    controlBackdrop: get("controlBackdrop"),
+  };
+
+  function showFatalError(message) {
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "alert");
+    panel.style.cssText =
+      "position:fixed;inset:16px;z-index:50;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:16px;background:var(--app-panel);color:var(--app-text);text-align:center;font:700 16px/1.5 system-ui";
+    panel.textContent = message;
+    document.body.appendChild(panel);
+    console.error("[app-generator-v3]", message);
+  }
+
+  const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
+  const hasDomScene = Boolean(
+    scene &&
+    typeof scene.mount === "function" &&
+    typeof scene.render === "function",
+  );
+
+  if (!hasCanvasScene && !hasDomScene) {
+    showFatalError(
+      "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
+    );
+    return;
+  }
+
+  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
+    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
+    return;
+  }
+
+  const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
+
+  if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
+    showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+    return;
+  }
+
+  const sceneRoot = hasDomScene
+    ? elements.sceneHost.attachShadow({ mode: "open" })
+    : null;
+
+  const state = {
+    mode: behavior.defaultMode,
+    isPlaying: false,
+    currentStep: 0,
+    speed: timing.defaultSpeed,
+    orientation: behavior.defaultOrientation,
+    elapsedMs: 0,
+    waitElapsedMs: 0,
+    deltaMs: 0,
+    transition: null,
+    controlsHidden: false,
+  };
+
+  let cssWidth = 0;
+  let cssHeight = 0;
+  let pixelRatio = 1;
+  let lastTimestamp = 0;
+  let animationFrameId = 0;
+  let subtitleRevision = 0;
+  let sceneInitialized = false;
+  let controlModal = null;
+
+  function resolvedOrientation() {
+    if (state.orientation !== "auto") return state.orientation;
+    return window.innerWidth > window.innerHeight ? "horizontal" : "vertical";
+  }
+
+  function applyOrientation() {
+    const orientation = resolvedOrientation();
+    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
+    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
+    return orientation;
+  }
+
+  function setCanvasSize(canvas) {
+    if (!canvas) return;
+    canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+    canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+  }
+
+  function resizeCanvas() {
+    const orientation = applyOrientation();
+    const rect = elements.visualFrame.getBoundingClientRect();
+    cssWidth = rect.width;
+    cssHeight = rect.height;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    if (hasCanvasScene) {
+      setCanvasSize(elements.canvas);
+      setCanvasSize(previousCanvas);
+      setCanvasSize(currentCanvas);
+    }
+
+    if (!sceneInitialized) return;
+
+    if (typeof scene.resize === "function") {
+      scene.resize({ width: cssWidth, height: cssHeight, pixelRatio, orientation });
+    }
+
+    drawFrame();
+  }
+
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    const orientation = resolvedOrientation();
+    return {
+      stepIndex,
+      step: steps[stepIndex],
+      fromStepIndex,
+      fromStep: steps[fromStepIndex],
+      toStepIndex: stepIndex,
+      toStep: steps[stepIndex],
+      width: cssWidth,
+      height: cssHeight,
+      elapsedMs: state.elapsedMs,
+      deltaMs: state.deltaMs,
+      transitionProgress,
+      speed: state.speed,
+      orientation,
+      isVertical: orientation === "vertical",
+      videoMode: orientation === "vertical",
+      palette: APP_CONFIG.palette,
+      fit: APP_CONFIG.visualizationFit,
+    };
+  }
+
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    if (!targetContext) return;
+    targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    targetContext.clearRect(0, 0, cssWidth, cssHeight);
+    targetContext.save();
+    try {
+      scene.draw(
+        targetContext,
+        createFrame(stepIndex, transitionProgress, fromStepIndex),
+      );
+    } finally {
+      targetContext.restore();
+    }
+  }
+
+  function drawFrame() {
+    if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+    const progress = state.transition
+      ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+      : 1;
+    const fromStepIndex = state.transition
+      ? state.transition.from
+      : state.currentStep;
+    const toStepIndex = state.transition
+      ? state.transition.to
+      : state.currentStep;
+
+    if (hasDomScene) {
+      scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+    }
+
+    if (!hasCanvasScene) return;
+
+    if (state.transition) {
+      drawTo(previousContext, state.transition.from, progress, state.transition.from);
+      drawTo(currentContext, state.transition.to, progress, state.transition.from);
+
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+      context.globalAlpha = 1 - progress;
+      context.drawImage(previousCanvas, 0, 0);
+      context.globalAlpha = progress;
+      context.drawImage(currentCanvas, 0, 0);
+      context.globalAlpha = 1;
+      return;
+    }
+
+    drawTo(context, state.currentStep, 1);
+  }
+
+  function updateIndicators(animateSubtitle) {
+    const current = steps[state.currentStep];
+    elements.stepIndicator.textContent =
+      "Слайд " + (state.currentStep + 1) + " / " + steps.length;
+    elements.additionalText.textContent = current.additional_text || "";
+    elements.additionalText.hidden = !(current.additional_text || "").trim();
+
+    const revision = ++subtitleRevision;
+    if (animateSubtitle) elements.subtitleWindow.classList.add("updating");
+    elements.subtitleText.textContent = current.subtitle;
+
+    if (animateSubtitle) {
+      requestAnimationFrame(() => {
+        if (revision !== subtitleRevision) return;
+        requestAnimationFrame(() => {
+          if (revision === subtitleRevision) {
+            elements.subtitleWindow.classList.remove("updating");
+          }
+        });
+      });
+    } else {
+      elements.subtitleWindow.classList.remove("updating");
+    }
+
+    updateControls();
+  }
+
+  function updateControls() {
+    const orientation = applyOrientation();
+    elements.controlsButton.setAttribute(
+      "aria-expanded",
+      String(Boolean(controlModal?.isOpen())),
+    );
+    elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
+
+    if (controlModal) {
+      controlModal.sync({
+        stepIndex: state.currentStep,
+        totalSteps: steps.length,
+        isPlaying: state.isPlaying,
+        mode: state.mode,
+        speed: state.speed,
+        orientation,
+      });
+    }
+  }
+
+  function startTransition(nextIndex) {
+    if (state.transition || nextIndex === state.currentStep) return;
+    state.transition = {
+      from: state.currentStep,
+      to: nextIndex,
+      elapsedMs: 0,
+    };
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setMode(mode) {
+    if (mode !== "auto" && mode !== "step") return;
+    if (state.mode === mode) return;
+    state.mode = mode;
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setPlaying(playing) {
+    state.isPlaying = Boolean(playing);
+    updateControls();
+  }
+
+  function navigate(direction) {
+    if (state.transition) return;
+    const target = (state.currentStep + direction + steps.length) % steps.length;
+    state.isPlaying = true;
+    startTransition(target);
+    updateControls();
+  }
+
+  function setSpeed(value) {
+    const parsed = Number(value);
+    if (!timing.speeds.includes(parsed)) return;
+    state.speed = parsed;
+    updateControls();
+  }
+
+  function setOrientation(orientation) {
+    if (!["vertical", "horizontal", "auto"].includes(orientation)) return;
+    state.orientation = orientation;
+    updateControls();
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function toggleOrientation() {
+    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
+  }
+
+  function reset() {
+    state.mode = behavior.defaultMode;
+    state.isPlaying = true;
+    state.currentStep = 0;
+    state.elapsedMs = 0;
+    state.waitElapsedMs = 0;
+    state.transition = null;
+
+    if (typeof scene.reset === "function") scene.reset();
+    updateIndicators(true);
+    drawFrame();
+  }
+
+  function update(delta) {
+    if (!state.isPlaying) return;
+
+    const scaledDelta = delta * state.speed;
+    state.elapsedMs += scaledDelta;
+
+    if (state.transition) {
+      state.transition.elapsedMs += scaledDelta;
+      if (state.transition.elapsedMs >= timing.transitionMs) {
+        state.currentStep = state.transition.to;
+        state.transition = null;
+        state.waitElapsedMs = 0;
+        updateIndicators(true);
+      }
+      return;
+    }
+
+    if (state.mode === "auto") {
+      state.waitElapsedMs += scaledDelta;
+      if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+        const next = (state.currentStep + 1) % steps.length;
+        startTransition(next);
+      }
+    }
+  }
+
+  function animationLoop(timestamp) {
+    const delta = lastTimestamp
+      ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+      : 0;
+    lastTimestamp = timestamp;
+    state.deltaMs = delta;
+
+    update(delta);
+    drawFrame();
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+
+  function isInteractiveTarget(event) {
+    const path = typeof event.composedPath === "function"
+      ? event.composedPath()
+      : [event.target];
+
+    return path.some((target) =>
+      target instanceof Element &&
+      (
+        (target instanceof HTMLElement && target.isContentEditable) ||
+        ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
+        target.getAttribute("role") === "button"
+      ),
+    );
+  }
+
+  function handleKeyboard(event) {
+    if (event.isComposing || (controlModal?.isOpen())) return;
+    if (isInteractiveTarget(event)) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      state.controlsHidden = !state.controlsHidden;
+      updateControls();
+      return;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(1);
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(-1);
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === "r" || event.code === "KeyR") reset();
+    else if (key === "s" || event.code === "KeyS") {
+      setMode(state.mode === "auto" ? "step" : "auto");
+    } else if (key === "v" || event.code === "KeyV") toggleOrientation();
+  }
+
+  function onModalAction(action, value) {
+    if (action === "play") setPlaying(!state.isPlaying);
+    else if (action === "previous") navigate(-1);
+    else if (action === "next") navigate(1);
+    else if (action === "mode") setMode(value);
+    else if (action === "speed") setSpeed(value);
+    else if (action === "orientation") setOrientation(value);
+    else if (action === "reset") reset();
+  }
+
+  const sceneApi = Object.freeze({
+    get width() { return cssWidth; },
+    get height() { return cssHeight; },
+    steps,
+    getState() {
+      return Object.freeze({
+        mode: state.mode,
+        isPlaying: state.isPlaying,
+        stepIndex: state.currentStep,
+        speed: state.speed,
+        orientation: resolvedOrientation(),
+        requestedOrientation: state.orientation,
+      });
+    },
+    setMode,
+    setPlaying,
+    setSpeed,
+    setOrientation,
+    nextStep: () => navigate(1),
+    previousStep: () => navigate(-1),
+    reset,
+  });
+
+  try {
+    controlModal = window.AppControlModal.init({
+      root: elements.controlBackdrop,
+      appRoot: elements.appRoot,
+      onAction: onModalAction,
+    });
+    elements.controlsButton.addEventListener("click", () => controlModal.open());
+
+    if (typeof scene.init === "function") scene.init(sceneApi);
+    if (hasDomScene) scene.mount(sceneRoot, sceneApi);
+
+    sceneInitialized = true;
+    updateIndicators(false);
+    resizeCanvas();
+  } catch (error) {
+    console.error("[app-generator-v3] Initialization failed:", error);
+    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
+    return;
+  }
+
+  document.documentElement.style.setProperty(
+    "--subtitle-glass-opacity",
+    String(APP_CONFIG.subtitleGlassOpacity),
+  );
+
+  window.addEventListener("keydown", handleKeyboard);
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    lastTimestamp = 0;
+  });
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(elements.visualFrame);
+  }
+
+  animationFrameId = requestAnimationFrame(animationLoop);
+  window.setTimeout(() => {
+    if (!state.isPlaying && state.mode === behavior.defaultMode) {
+      setPlaying(true);
+    }
+  }, timing.autoStartDelayMs);
+
+  window.addEventListener("pagehide", () => {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (typeof scene.destroy === "function") scene.destroy();
+  }, { once: true });
+})();
+    </script>
+  </body>
+</html>

@@ -15,9 +15,7 @@ SPEC_PATH = ROOT / "config" / "app-spec.json"
 try:
     DEFAULT_SPEC = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError) as error:
-    raise RuntimeError(
-        f"Cannot load generator configuration {SPEC_PATH}: {error}"
-    ) from error
+    raise RuntimeError(f"Cannot load generator configuration {SPEC_PATH}: {error}") from error
 
 if not isinstance(DEFAULT_SPEC, dict):
     raise TypeError(f"{SPEC_PATH} must contain a JSON object.")
@@ -64,9 +62,7 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def validate_scene_data(
-    data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC
-) -> None:
+def validate_scene_data(data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC) -> None:
     title = data.get("title")
     description = data.get("description", "")
 
@@ -84,9 +80,7 @@ def validate_scene_data(
         raise TypeError("topic data: 'theme' must be an object when provided.")
     unknown_theme_keys = sorted(set(theme) - set(spec["palette"]))
     if unknown_theme_keys:
-        raise ValueError(
-            "topic data: unsupported theme keys: " + ", ".join(unknown_theme_keys)
-        )
+        raise ValueError("topic data: unsupported theme keys: " + ", ".join(unknown_theme_keys))
 
     safe_color = re.compile(
         r"^(?:#[0-9a-fA-F]{3,8}|"
@@ -96,17 +90,13 @@ def validate_scene_data(
     )
     for key, value in theme.items():
         if not isinstance(value, str) or not safe_color.fullmatch(value.strip()):
-            raise ValueError(
-                f"topic data: theme value for {key!r} must be a simple CSS color."
-            )
+            raise ValueError(f"topic data: theme value for {key!r} must be a simple CSS color.")
 
     opacity = data.get("subtitle_glass_opacity", spec["subtitles"]["glass_opacity"])
     if isinstance(opacity, bool) or not isinstance(opacity, (int, float)):
         raise TypeError("topic data: 'subtitle_glass_opacity' must be a number.")
     if not 0 <= opacity <= 1:
-        raise ValueError(
-            "topic data: 'subtitle_glass_opacity' must be between 0 and 1."
-        )
+        raise ValueError("topic data: 'subtitle_glass_opacity' must be between 0 and 1.")
 
     steps = data.get("steps")
     subtitle_spec = spec["subtitles"]
@@ -156,9 +146,7 @@ def validate_scene_script(source: str, path: Path) -> None:
     if not source.strip():
         raise ValueError(f"{path} is empty.")
     if re.search(r"</\s*script", source, flags=re.IGNORECASE):
-        raise ValueError(
-            f"{path} contains a closing script tag, which would break HTML embedding."
-        )
+        raise ValueError(f"{path} contains a closing script tag, which would break HTML embedding.")
     if re.search(r"^\s*(?:import\s|export\s)", source, flags=re.MULTILINE):
         raise ValueError(f"{path} must be a classic inline script, not an ES module.")
     if not re.search(r"window\s*\.\s*AppScene\s*=", source):
@@ -169,14 +157,11 @@ def validate_scene_script(source: str, path: Path) -> None:
     )
     if not has_canvas_renderer and not has_dom_renderer:
         raise ValueError(
-            f"{path} must provide draw(ctx, frame) or both mount(root, api) "
-            "and render(frame)."
+            f"{path} must provide draw(ctx, frame) or both mount(root, api) and render(frame)."
         )
 
 
-def css_variables(
-    spec: dict[str, Any], palette: dict[str, str], opacity: float
-) -> dict[str, str]:
+def css_variables(spec: dict[str, Any], palette: dict[str, str], opacity: float) -> dict[str, str]:
     layout = spec["layout"]
     controls = spec["controls"]
     typography = spec["typography"]
@@ -247,9 +232,7 @@ def render_css(spec: dict[str, Any], palette: dict[str, str], opacity: float) ->
 
 
 def js_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace(
-        "<", "\\u003c"
-    )
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
 def validate_html(
@@ -267,9 +250,7 @@ def validate_html(
             self.dialog_count = 0
             self.external_assets: list[str] = []
 
-        def handle_starttag(
-            self, tag: str, attrs: list[tuple[str, str | None]]
-        ) -> None:
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
             values = dict(attrs)
             self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
             if values.get("id"):
@@ -306,51 +287,35 @@ def validate_html(
     duplicate_meta = sorted(key for key, count in parser.meta_keys.items() if count > 1)
     if duplicate_meta:
         raise ValueError(
-            "Generated HTML contains duplicate metadata tags: "
-            + ", ".join(duplicate_meta)
+            "Generated HTML contains duplicate metadata tags: " + ", ".join(duplicate_meta)
         )
 
     for name in ("viewport", "theme-color", "description", "color-scheme"):
         if parser.meta_keys.get("name:" + name, 0) != 1:
-            raise ValueError(
-                f"Generated HTML must contain exactly one meta[name={name}] tag."
-            )
+            raise ValueError(f"Generated HTML must contain exactly one meta[name={name}] tag.")
     if parser.meta_keys.get("charset:utf-8", 0) != 1:
-        raise ValueError(
-            "Generated HTML must contain exactly one UTF-8 charset meta tag."
-        )
+        raise ValueError("Generated HTML must contain exactly one UTF-8 charset meta tag.")
 
     duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
     if duplicates:
-        raise ValueError(
-            "Generated HTML contains duplicate IDs: " + ", ".join(duplicates)
-        )
+        raise ValueError("Generated HTML contains duplicate IDs: " + ", ".join(duplicates))
 
     missing = sorted(REQUIRED_IDS.difference(parser.ids))
     if missing:
-        raise ValueError(
-            "Generated HTML is missing required elements: " + ", ".join(missing)
-        )
+        raise ValueError("Generated HTML is missing required elements: " + ", ".join(missing))
 
     if parser.dialog_count != 1:
-        raise ValueError(
-            "Generated HTML must contain exactly one shared control dialog."
-        )
+        raise ValueError("Generated HTML must contain exactly one shared control dialog.")
     if parser.style_count != 1 or parser.script_count != 1:
-        raise ValueError(
-            "Generated HTML must contain exactly one inline style and script."
-        )
+        raise ValueError("Generated HTML must contain exactly one inline style and script.")
     if parser.external_assets:
         raise ValueError(
-            "Generated HTML must not reference external files: "
-            + ", ".join(parser.external_assets)
+            "Generated HTML must not reference external files: " + ", ".join(parser.external_assets)
         )
     if re.search(r"\{\{[A-Z0-9_]+\}\}", source):
         raise ValueError("Generated HTML contains unresolved template tokens.")
 
-    viewport = [
-        meta for meta in parser.metas if (meta.get("name") or "").lower() == "viewport"
-    ]
+    viewport = [meta for meta in parser.metas if (meta.get("name") or "").lower() == "viewport"]
     if expected_viewport and (
         len(viewport) != 1 or viewport[0].get("content") != expected_viewport
     ):
@@ -363,14 +328,10 @@ def validate_html(
         "AppControlModal",
     ):
         if required not in source:
-            raise ValueError(
-                f"Generated HTML is missing required runtime feature: {required}."
-            )
+            raise ValueError(f"Generated HTML is missing required runtime feature: {required}.")
 
 
-def build_html(
-    data: dict[str, Any], scene_source: str, spec: dict[str, Any] = DEFAULT_SPEC
-) -> str:
+def build_html(data: dict[str, Any], scene_source: str, spec: dict[str, Any] = DEFAULT_SPEC) -> str:
     validate_scene_data(data, spec)
     validate_scene_script(scene_source, Path("scene renderer"))
 
@@ -382,9 +343,7 @@ def build_html(
     timing = spec["animation"]
     palette = dict(spec["palette"])
     palette.update(data.get("theme", {}))
-    opacity = float(
-        data.get("subtitle_glass_opacity", spec["subtitles"]["glass_opacity"])
-    )
+    opacity = float(data.get("subtitle_glass_opacity", spec["subtitles"]["glass_opacity"]))
     runtime_config = {
         "steps": data["steps"],
         "palette": palette,
@@ -450,15 +409,9 @@ def main() -> int:
         description="Generate one deterministic, self-contained v3 mini-app."
     )
     parser.add_argument("--config", type=Path, required=True, help="Topic JSON input.")
-    parser.add_argument(
-        "--scene", type=Path, required=True, help="AppScene JavaScript input."
-    )
-    parser.add_argument(
-        "--output", type=Path, required=True, help="Standalone HTML output."
-    )
-    parser.add_argument(
-        "--force", action="store_true", help="Replace an existing output file."
-    )
+    parser.add_argument("--scene", type=Path, required=True, help="AppScene JavaScript input.")
+    parser.add_argument("--output", type=Path, required=True, help="Standalone HTML output.")
+    parser.add_argument("--force", action="store_true", help="Replace an existing output file.")
     args = parser.parse_args()
 
     try:

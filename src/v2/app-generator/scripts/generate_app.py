@@ -15,9 +15,7 @@ SPEC_PATH = ROOT / "config" / "app-spec.json"
 try:
     DEFAULT_SPEC = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError) as error:
-    raise RuntimeError(
-        f"Cannot load generator configuration {SPEC_PATH}: {error}"
-    ) from error
+    raise RuntimeError(f"Cannot load generator configuration {SPEC_PATH}: {error}") from error
 
 if not isinstance(DEFAULT_SPEC, dict):
     raise TypeError(f"{SPEC_PATH} must contain a JSON object.")
@@ -66,9 +64,7 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def validate_scene_data(
-    data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC
-) -> None:
+def validate_scene_data(data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC) -> None:
     title = data.get("title")
     description = data.get("description", "")
 
@@ -86,9 +82,7 @@ def validate_scene_data(
         raise TypeError("topic data: 'theme' must be an object when provided.")
     unknown_theme_keys = sorted(set(theme) - set(spec["palette"]))
     if unknown_theme_keys:
-        raise ValueError(
-            "topic data: unsupported theme keys: " + ", ".join(unknown_theme_keys)
-        )
+        raise ValueError("topic data: unsupported theme keys: " + ", ".join(unknown_theme_keys))
     safe_color = re.compile(
         r"^(?:#[0-9a-fA-F]{3,8}|"
         r"rgba?\(\s*[0-9.]+%?(?:\s*,\s*[0-9.]+%?){2,3}\s*\)|"
@@ -97,16 +91,13 @@ def validate_scene_data(
     )
     for key, value in theme.items():
         if not isinstance(value, str) or not safe_color.fullmatch(value.strip()):
-            raise ValueError(
-                f"topic data: theme value for {key!r} must be a simple CSS color."
-            )
+            raise ValueError(f"topic data: theme value for {key!r} must be a simple CSS color.")
 
     layout = spec["layout"]
     layout_profile = data.get("layout_profile", layout["default_profile"])
     if not isinstance(layout_profile, str) or layout_profile not in layout["profiles"]:
         raise ValueError(
-            "topic data: 'layout_profile' must be one of: "
-            + ", ".join(sorted(layout["profiles"]))
+            "topic data: 'layout_profile' must be one of: " + ", ".join(sorted(layout["profiles"]))
         )
 
     steps = data.get("steps")
@@ -157,9 +148,7 @@ def validate_scene_script(source: str, path: Path) -> None:
     if not source.strip():
         raise ValueError(f"{path} is empty.")
     if re.search(r"</\s*script", source, flags=re.IGNORECASE):
-        raise ValueError(
-            f"{path} contains a closing script tag, which would break HTML embedding."
-        )
+        raise ValueError(f"{path} contains a closing script tag, which would break HTML embedding.")
     if re.search(r"^\s*(?:import\s|export\s)", source, flags=re.MULTILINE):
         raise ValueError(f"{path} must be a classic inline script, not an ES module.")
     if not re.search(r"window\s*\.\s*AppScene\s*=", source):
@@ -170,8 +159,7 @@ def validate_scene_script(source: str, path: Path) -> None:
     )
     if not has_canvas_renderer and not has_dom_renderer:
         raise ValueError(
-            f"{path} must provide draw(ctx, frame) or both mount(root, api) "
-            "and render(frame)."
+            f"{path} must provide draw(ctx, frame) or both mount(root, api) and render(frame)."
         )
 
 
@@ -236,9 +224,7 @@ def render_css(spec: dict[str, Any] = DEFAULT_SPEC) -> str:
 
 def js_json(value: Any) -> str:
     # Escaping '<' prevents user-authored strings from terminating the inline script.
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace(
-        "<", "\\u003c"
-    )
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
 def validate_html(
@@ -256,9 +242,7 @@ def validate_html(
             self.external_assets: list[str] = []
             self.charset_ok = False
 
-        def handle_starttag(
-            self, tag: str, attrs: list[tuple[str, str | None]]
-        ) -> None:
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
             values = dict(attrs)
             self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
             element_id = values.get("id")
@@ -296,37 +280,26 @@ def validate_html(
     duplicate_meta = sorted(key for key, count in parser.meta_keys.items() if count > 1)
     if duplicate_meta:
         raise ValueError(
-            "Generated HTML contains duplicate metadata tags: "
-            + ", ".join(duplicate_meta)
+            "Generated HTML contains duplicate metadata tags: " + ", ".join(duplicate_meta)
         )
 
     for name in ("viewport", "theme-color", "description", "color-scheme"):
         if parser.meta_keys.get("name:" + name, 0) != 1:
-            raise ValueError(
-                f"Generated HTML must contain exactly one meta[name={name}] tag."
-            )
+            raise ValueError(f"Generated HTML must contain exactly one meta[name={name}] tag.")
     if parser.meta_keys.get("charset:utf-8", 0) != 1:
-        raise ValueError(
-            "Generated HTML must contain exactly one UTF-8 charset meta tag."
-        )
+        raise ValueError("Generated HTML must contain exactly one UTF-8 charset meta tag.")
 
     duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
     if duplicates:
-        raise ValueError(
-            "Generated HTML contains duplicate IDs: " + ", ".join(duplicates)
-        )
+        raise ValueError("Generated HTML contains duplicate IDs: " + ", ".join(duplicates))
 
     missing = sorted(REQUIRED_IDS.difference(parser.ids))
     if missing:
-        raise ValueError(
-            "Generated HTML is missing required elements: " + ", ".join(missing)
-        )
+        raise ValueError("Generated HTML is missing required elements: " + ", ".join(missing))
 
     if not parser.charset_ok:
         raise ValueError("Generated HTML must declare UTF-8 charset.")
-    viewport = [
-        meta for meta in parser.metas if (meta.get("name") or "").lower() == "viewport"
-    ]
+    viewport = [meta for meta in parser.metas if (meta.get("name") or "").lower() == "viewport"]
     if len(viewport) != 1:
         raise ValueError("Generated HTML must contain exactly one viewport meta tag.")
     if expected_viewport and viewport[0].get("content") != expected_viewport:
@@ -338,16 +311,13 @@ def validate_html(
         )
     if parser.external_assets:
         raise ValueError(
-            "Generated HTML must not reference external files: "
-            + ", ".join(parser.external_assets)
+            "Generated HTML must not reference external files: " + ", ".join(parser.external_assets)
         )
     if re.search(r"\{\{[A-Z0-9_]+\}\}", source):
         raise ValueError("Generated HTML contains unresolved template tokens.")
     for required in ("requestAnimationFrame", "ResizeObserver", "window.AppScene"):
         if required not in source:
-            raise ValueError(
-                f"Generated HTML is missing required runtime feature: {required}."
-            )
+            raise ValueError(f"Generated HTML is missing required runtime feature: {required}.")
 
 
 def build_html(

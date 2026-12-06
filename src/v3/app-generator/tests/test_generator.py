@@ -28,9 +28,7 @@ class V3GeneratorTests(unittest.TestCase):
         cls.scene_script = (EXAMPLES / "scene.js").read_text(encoding="utf-8")
 
     def build_example(self, data=None) -> str:
-        return build_html(
-            deepcopy(data or self.scene_data), self.scene_script, self.spec
-        )
+        return build_html(deepcopy(data or self.scene_data), self.scene_script, self.spec)
 
     def test_builds_self_contained_document_with_one_dialog(self) -> None:
         document = self.build_example()
@@ -103,9 +101,7 @@ class V3GeneratorTests(unittest.TestCase):
 
     def test_manual_navigation_uses_modulo_and_is_mode_independent(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
-        self.assertIn(
-            "(state.currentStep + direction + steps.length) % steps.length", runtime
-        )
+        self.assertIn("(state.currentStep + direction + steps.length) % steps.length", runtime)
         self.assertNotIn('state.mode !== "step"', runtime)
         self.assertIn('if (event.key === "ArrowRight")', runtime)
         self.assertIn('if (event.key === "ArrowLeft")', runtime)
@@ -113,9 +109,7 @@ class V3GeneratorTests(unittest.TestCase):
         self.assertIn("navigate(-1);", runtime)
 
     def test_modal_contains_all_shared_actions(self) -> None:
-        modal = (TEMPLATE_DIR / "components" / "control-modal.html").read_text(
-            encoding="utf-8"
-        )
+        modal = (TEMPLATE_DIR / "components" / "control-modal.html").read_text(encoding="utf-8")
         for identifier in (
             "playToggleButton",
             "previousStepButton",
@@ -131,9 +125,7 @@ class V3GeneratorTests(unittest.TestCase):
     def test_subtitle_and_additional_text_are_synchronized(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("elements.subtitleText.textContent = current.subtitle;", runtime)
-        self.assertIn(
-            "elements.additionalText.textContent = current.additional_text ||", runtime
-        )
+        self.assertIn("elements.additionalText.textContent = current.additional_text ||", runtime)
 
     def test_rejects_duplicate_headings(self) -> None:
         data = deepcopy(self.scene_data)

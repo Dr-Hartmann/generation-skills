@@ -1,17 +1,13 @@
 [project]
 name = "generation-skills"
-version = "0.1.0"
+version = "0.5.0"
 description = "Versioned task briefs and tooling for interactive educational mini-apps"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
-dev = [
-    "mypy>=2.4.1",
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
-]
+dev = ["mypy>=2.4.1", "pytest>=9.2.0", "ruff>=0.17.6"]
 
 # BEGIN GENERATED RUFF CONFIG — edit tooling.json, not this block.
 [tool.ruff]

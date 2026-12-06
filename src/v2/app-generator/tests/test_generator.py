@@ -31,13 +31,9 @@ class GeneratorTests(unittest.TestCase):
 
     def test_additional_text_is_rendered_in_standard_details_ui(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
-        self.assertIn(
-            "elements.desktopAdditionalText.textContent = additionalText;", runtime
-        )
+        self.assertIn("elements.desktopAdditionalText.textContent = additionalText;", runtime)
         self.assertIn("elements.detailsText.textContent = additionalText;", runtime)
-        self.assertIn(
-            "elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime
-        )
+        self.assertIn("elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime)
 
     def test_example_generates_valid_standalone_document(self) -> None:
         document = self.build_example()
@@ -117,9 +113,7 @@ class GeneratorTests(unittest.TestCase):
         theme_color = self.spec["palette"]["background"]
         duplicate_meta = document.replace(
             "</head>",
-            f'<meta name="theme-color" content="{theme_color}" />'
-            + chr(10)
-            + "</head>",
+            f'<meta name="theme-color" content="{theme_color}" />' + chr(10) + "</head>",
             1,
         )
         self.assertEqual(duplicate_meta.count('name="theme-color"'), 2)
@@ -134,9 +128,7 @@ class GeneratorTests(unittest.TestCase):
         """Ensure scene setup completes before the runtime's first render."""
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("let sceneInitialized = false;", runtime)
-        self.assertIn(
-            "if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;", runtime
-        )
+        self.assertIn("if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;", runtime)
         self.assertLess(
             runtime.index("scene.init(sceneApi)"),
             runtime.index("sceneInitialized = true;"),
@@ -169,9 +161,7 @@ class GeneratorTests(unittest.TestCase):
     def test_stylesheet_supports_reduced_motion_preferences(self) -> None:
         css = (TEMPLATE_DIR / "app.css").read_text(encoding="utf-8")
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
-        reduced_motion = css.split(
-            "@media (prefers-reduced-motion: reduce)", maxsplit=1
-        )[1]
+        reduced_motion = css.split("@media (prefers-reduced-motion: reduce)", maxsplit=1)[1]
         self.assertIn("animation-duration", reduced_motion)
         self.assertIn("transition-duration", reduced_motion)
 
