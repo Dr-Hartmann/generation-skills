@@ -16,6 +16,7 @@ export default defineConfig([
       "**/build/**",
       "package-lock.json",
       "src/v2/app-generator/templates/app.css",
+      "src/v3/app-generator/templates/app.css",
     ],
   },
   {
@@ -39,7 +40,10 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/v2/app-generator/examples/**/*.js"],
+    files: [
+      "src/v2/app-generator/examples/**/*.js",
+      "src/v3/app-generator/examples/**/*.js",
+    ],
     rules: {
       "sonarjs/no-nested-functions": "error",
     },

@@ -1,0 +1,63 @@
+<div class="control-modal-backdrop" id="controlBackdrop" hidden aria-hidden="true">
+  <dialog
+    class="control-modal"
+    id="controlDialog"
+    open
+    aria-modal="true"
+    aria-labelledby="controlTitle"
+    tabindex="-1"
+  >
+    <div class="control-modal-header">
+      <h2 id="controlTitle">Управление слайдами</h2>
+      <button
+        class="modal-close"
+        id="closeControlButton"
+        type="button"
+        aria-label="Закрыть окно управления"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="control-step" id="controlStepLabel">Слайд 1 / 6</p>
+
+    <fieldset class="transport-controls">
+      <legend>Воспроизведение и навигация</legend>
+      <button id="playToggleButton" type="button" data-control-action="play">Пуск</button>
+      <button id="previousStepButton" type="button" data-control-action="previous">← Назад</button>
+      <button id="nextStepButton" type="button" data-control-action="next">Вперёд →</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Автоматическое переключение</legend>
+      <button id="autoModeButton" type="button" data-mode="auto" aria-pressed="true">AUTO</button>
+      <button id="stepModeButton" type="button" data-mode="step" aria-pressed="false">STEP</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Скорость воспроизведения</legend>
+      {{SPEED_OPTIONS}}
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Ориентация окна</legend>
+      <button id="verticalModeButton" type="button" data-orientation="vertical" aria-pressed="false">Вертикальная</button>
+      <button id="horizontalModeButton" type="button" data-orientation="horizontal" aria-pressed="true">Горизонтальная</button>
+    </fieldset>
+
+    <button class="reset-control" id="resetButton" type="button" data-control-action="reset">Сбросить воспроизведение</button>
+
+    <fieldset class="control-hotkeys">
+      <legend>Горячие клавиши</legend>
+      <span><kbd>Space</kbd> скрыть или показать кнопку управления</span>
+      <span><kbd>←</kbd> предыдущий слайд</span>
+      <span><kbd>→</kbd> следующий слайд</span>
+      <span><kbd>R</kbd> сбросить</span>
+      <span><kbd>S</kbd> AUTO / STEP</span>
+      <span><kbd>V</kbd> вертикальный / горизонтальный режим</span>
+      <span><kbd>Esc</kbd> закрыть окно</span>
+    </fieldset>
+  </dialog>
+</div>

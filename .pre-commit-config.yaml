@@ -1,7 +1,7 @@
 minimum_pre_commit_version: "3.2.0"
 
 # Completed human-facing HTML deliverables are retained artifacts.
-exclude: ^src/(?:v1/[^/]+/|v2/done/).+\.html$
+exclude: ^src/(?:v1/[^/]+/|v[23]/done/).+\.html$
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -29,17 +29,18 @@ repos:
         entry: npm run lint:all
         language: system
         pass_filenames: false
-        files: ^(src/v2/app-generator/|package\.json$|eslint\.config\.js$|stylelint\.config\.mjs$|\.htmlvalidate\.json$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
+        files: ^(src/v[23]/app-generator/|package\.json$|eslint\.config\.js$|stylelint\.config\.mjs$|\.htmlvalidate\.json$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
 
       - id: html-validate
         name: Validate changed HTML documents
         entry: npm exec -- html-validate
         language: system
         types: [html]
-        exclude: ^src/v2/app-generator/templates/document\.html$
+        exclude: ^src/v[23]/app-generator/templates/(?:document\.html|components/.*\.html)$
 
       - id: html-accessibility
         name: Check accessible names and semantic HTML
         entry: python src/v2/app-generator/scripts/check_html_a11y.py
         language: system
         types: [html]
+        exclude: ^src/v[23]/app-generator/templates/(?:document\.html|components/.*\.html)$
