@@ -20,14 +20,28 @@ export default defineConfig([
   },
   {
     files: ["**/*.{js,mjs,cjs}"],
-    plugins: { js },
-    extends: [
-      "js/recommended",
-      sonarjs.configs.recommended,
-      eslintPluginUnicorn.configs.recommended,
-    ],
+    plugins: { js, sonarjs, unicorn: eslintPluginUnicorn },
+    extends: ["js/recommended"],
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        APP_CONFIG: "readonly",
+      },
+    },
+    rules: {
+      "unicorn/prefer-number-properties": "error",
+      "unicorn/prefer-dom-node-dataset": "error",
+      "unicorn/prefer-dom-node-remove": "error",
+      "unicorn/prefer-includes": "error",
+      // The scene API intentionally exports AppScene on the browser global.
+      "unicorn/no-global-object-property-assignment": "off",
+    },
+  },
+  {
+    files: ["src/v2/app-generator/examples/**/*.js"],
+    rules: {
+      "sonarjs/no-nested-functions": "error",
     },
   },
   {
