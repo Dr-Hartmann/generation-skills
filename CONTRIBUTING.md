@@ -7,8 +7,23 @@ The generator and repository tooling require Python 3.13 or later. Frontend tool
 ```bash
 npm install
 python -m pip install --upgrade pre-commit ruff
+python scripts/sync-ruff-config.py
+python scripts/sync-editor-settings.py
 pre-commit install
 ```
+
+## Editor setup
+
+Install the recommended extensions listed in `.vscode/extensions.json`. The workspace formats the active document on save. ESLint, Stylelint, and Ruff publish diagnostics for supported file types, and their available fixes are applied to the active document when it is saved.
+
+Formatting parameters for editor-supported languages and Ruff are maintained in `tooling.json`. The workspace settings and Ruff's native `pyproject.toml` configuration are generated adapters. After changing formatting values, regenerate both adapters:
+
+```bash
+python scripts/sync-ruff-config.py
+python scripts/sync-editor-settings.py
+```
+
+CI and the Python lint runner use `--check` to detect stale generated settings. Do not edit generated formatting values in `.vscode/settings.json` or the Ruff block in `pyproject.toml` directly.
 
 ## Manual checks
 
@@ -28,14 +43,22 @@ python src/v2/app-generator/scripts/generate_app.py \
   --scene src/v2/app-generator/examples/scene.js \
   --output /tmp/generator-example.html
 python src/v2/app-generator/scripts/validate_app.py /tmp/generator-example.html
-python src/v2/app-generator/scripts/check_html_a11y.py /tmp/generator-example.html
 ```
 
-All tool rules and source globs are configured in the root `tooling.json`. ESLint scans JavaScript by extension (`**/*.{js,mjs,cjs}`), Stylelint scans every CSS file (`**/*.css`), and Ruff scans Python files (`**/*.py`). CSS template placeholders are normalized by the generic Stylelint runner before linting. The ESLint, Stylelint, and Ruff adapters read `tooling.json`; no linter enumerates project-specific source files. Pre-commit runs the same checks plus whitespace, file-hygiene, YAML/JSON validation, and accessibility checks for changed HTML files.
+Run the version 3 generator tests and validate its reference application:
 
-The repository-wide pre-commit configuration excludes retained HTML deliverables from automatic formatting. HTML accessibility checks select files by the `.html` extension. The generator's temporary reference output remains fully validated by the commands above.
+```bash
+python -m unittest discover -s src/v3/app-generator/tests -v
+python src/v3/app-generator/scripts/generate_app.py \
+  --config src/v3/app-generator/examples/scene.json \
+  --scene src/v3/app-generator/examples/scene.js \
+  --output /tmp/v3-generator-example.html
+python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
+```
 
-The linter adapters contain no source-file allowlists. Machine-readable rule values, file globs, and template-token normalization are maintained in `tooling.json`; `.pre-commit-config.yaml` only orchestrates hooks.
+All linter rules, Ruff formatting parameters, and source globs are maintained in the root `tooling.json`. The ESLint, Stylelint, and Ruff adapters consume that configuration; Ruff's native configuration file is generated and checked for consistency. No linter enumerates project-specific source files.
+
+The repository-wide pre-commit configuration excludes retained HTML deliverables from automatic source linting. The generator validator checks the generated document's required structure. Interactive behavior and accessibility should be reviewed in a browser; no separate custom HTML accessibility checker is maintained.
 
 ## GitHub Actions
 

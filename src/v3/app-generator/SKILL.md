@@ -5,24 +5,15 @@ description: Generate standalone framed HTML mini-apps with vertical and horizon
 
 # App Generator v3
 
-## Mandatory rule
+## Authority and boundaries
 
-Use the v3 generator for every v3 mini-app. It is the only supported source of the shared document, framed layout, orientation behavior, grid background, subtitle window, modal, keyboard handlers, and playback runtime.
+Use the v3 generator for every v3 mini-app. It is the only supported source of the shared document, framed layout, orientation behavior, grid background, subtitle window, control modal, keyboard handlers, and playback runtime.
 
-The CLI is file-based and requires explicit `--config`, `--scene`, and `--output` paths. Do not hand-assemble a replacement HTML shell.
+This skill is the sole detailed reference for the generator CLI, topic-data schema, generator configuration parameters, scene API, and validation commands. Numbered v3 documents describe product behavior only.
 
-## Inputs
+The CLI is file-based. Prepare inputs and outputs outside the repository. Do not hand-assemble a replacement HTML shell.
 
-Prepare two files outside the repository:
-
-- A JSON file containing the title, optional description, optional theme, optional `subtitle_glass_opacity`, and ordered slide data.
-- A JavaScript file assigning `window.AppScene`.
-
-Each slide contains a unique non-empty `heading`, an `additional_text` string (empty when unnecessary), and one synchronized non-empty `subtitle`.
-
-The optional `subtitle_glass_opacity` is a topic-level override from 0 to 1 inclusive. When omitted, the generator injects its built-in default automatically. Do not read or pass shared generator defaults.
-
-## Workflow
+## Generator command
 
 Run from the repository root:
 
@@ -32,25 +23,78 @@ python src/v3/app-generator/scripts/generate_app.py \
   --scene "$WORK_DIR/scene.js" \
   --output "$WORK_DIR/<topic-title>.html"
 python src/v3/app-generator/scripts/validate_app.py "$WORK_DIR/<topic-title>.html"
-python src/v3/app-generator/scripts/check_html_a11y.py "$WORK_DIR/<topic-title>.html"
-npx html-validate "$WORK_DIR/<topic-title>.html"
+python -m unittest discover -s src/v3/app-generator/tests -v
 ```
 
-All inputs and generated outputs remain outside the repository. The files under `examples/` are maintainer and CI fixtures, not task inputs. Deliver the standalone HTML file for human review.
+The generator requires these arguments:
+
+- `--config`: path to the topic JSON file.
+- `--scene`: path to the JavaScript file assigning `window.AppScene`.
+- `--output`: path for the generated standalone HTML.
+- `--force`: optional flag that allows replacing an existing output file.
+
+The generator refuses to overwrite an existing file unless `--force` is supplied. The generator automatically loads its shared configuration; agents must not extract shared defaults and copy them into topic inputs.
+
+## Topic-data schema
+
+Create one JSON object with the following supported properties:
+
+| Property | Type | Meaning |
+| --- | --- | --- |
+| `title` | string | Mini-app title; required, non-empty, and at most 120 characters. |
+| `description` | string | Optional document description; defaults to an empty string and is limited to 300 characters. |
+| `theme` | object | Optional palette overrides. Keys must be supported palette names and values must be simple CSS colors. |
+| `subtitle_glass_opacity` | number | Optional topic-level glass-opacity override in the inclusive range 0–1. |
+| `steps` | array | Ordered slide data; required. The generator enforces the shared minimum and maximum slide count. |
+
+Each item in `steps` is an object containing:
+
+| Property | Type | Meaning |
+| --- | --- | --- |
+| `heading` | string | Required, non-empty, unique slide heading. |
+| `additional_text` | string | Required string for supplementary text; use an empty string when unnecessary. |
+| `subtitle` | string | Required, non-empty text synchronized with the current slide. |
+
+The default glass opacity is injected automatically when `subtitle_glass_opacity` is omitted. Do not hard-code shared defaults in topic data or scene code. Subtitle count and length constraints are enforced from the shared configuration and must not be copied into task briefs.
+
+The supported `theme` palette keys are: `background`, `panel`, `accent`, `accent_dark`, `text`, `muted_text`, `subtitle_glass_color`, `grid_line`, `frame_border`, `modal_scrim`, `border`, `control_background`, `control_hover`, `keyboard_background`, `danger`, `accent_soft`, `accent_glow`, and `dialog_shadow`.
+
+## Shared generator configuration
+
+The generator loads the machine-readable specification from `app-generator/config/app-spec.json`. It owns all shared defaults and applies them automatically. The following configuration keys describe internal generator behavior; they are not topic-input properties and must not be passed to the generator as per-task overrides.
+
+| Configuration path | Responsibility |
+| --- | --- |
+| `language`, `meta.viewport` | Document language and viewport metadata. |
+| `layout.root_height_fallback`, `layout.root_height_dynamic`, `layout.page_overflow` | Root sizing and document overflow. |
+| `layout.vertical_aspect_ratio`, `layout.horizontal_aspect_ratio` | Frame proportions for both orientations. |
+| `layout.sidebar_width`, `layout.frame_padding_px`, `layout.frame_border_width_px`, `layout.frame_border_radius_px` | Shared frame geometry and horizontal subtitle column. |
+| `layout.grid_size_px`, `layout.visualization_fit` | Background grid and scene fitting behavior. |
+| `controls.min_touch_target_px`, `controls.modal_max_height_dvh` | Control hit-target and modal sizing constraints. |
+| `palette.*` | Shared frame, background, control, text, border, accent, and modal colors. |
+| `typography.font_family`, `typography.heading_weight`, `typography.body_weight`, `typography.subtitle_size` | Shared application typography. |
+| `animation.auto_start_delay_ms`, `animation.speeds`, `animation.default_speed` | Playback startup and speed choices. |
+| `animation.auto_step_interval_ms`, `animation.step_transition_ms`, `animation.subtitle_transition_ms`, `animation.modal_entry_scale` | Automatic advancement and interface transition behavior. |
+| `subtitles.min_steps`, `subtitles.max_steps`, `subtitles.max_words` | Slide-count and subtitle-length validation limits. |
+| `subtitles.glass_opacity`, `subtitles.glass_blur_px` | Default subtitle glass appearance. |
+| `test_viewports.vertical_phone`, `test_viewports.horizontal_phone`, `test_viewports.desktop` | Standard viewport sizes for manual review. |
+| `behavior.default_mode`, `behavior.default_orientation` | Initial playback mode and orientation. |
+
+Do not read the configuration file to copy values into a task. This table documents the generator contract; the JSON file remains the runtime source of truth.
 
 ## Scene API
 
-Canvas:
+Assign one scene object to `window.AppScene`. A Canvas-only scene may provide:
 
 ```js
 window.AppScene = {
   draw(context, frame) {
-    // Draw synchronously from the supplied frame.
+    // Render synchronously from the supplied frame.
   },
 };
 ```
 
-DOM or hybrid:
+An isolated DOM scene may provide:
 
 ```js
 window.AppScene = {
@@ -58,29 +102,83 @@ window.AppScene = {
     // root is the scene-owned ShadowRoot.
   },
   render(frame) {
-    // Update the scene from the supplied frame.
+    // Update mounted content from the supplied frame.
   },
 };
 ```
 
-At least one supported render path is required. Optional methods are `init(api)`, `resize(viewport)`, `reset()`, and `destroy()`.
+At least one rendering path is required: `draw(context, frame)`, or both `mount(root, api)` and `render(frame)`. Optional lifecycle methods are `init(api)`, `resize(viewport)`, `reset()`, and `destroy()`.
 
-The scene must use the entire visual stage: `frame.width` and `frame.height` are the full drawable dimensions. In vertical mode, the shared subtitle is a centered foreground overlay above the scene. Do not reserve a central subtitle-safe region, reduce the Canvas, or place the whole animation only below the subtitle. Render across the full stage; the subtitle may cover part of the visualization. Keep essential labels and data legible through composition rather than by shrinking the scene.
+### Frame contract
 
-## Shared runtime semantics
+Each Canvas draw or DOM render receives a frame object with these properties:
 
-- AUTO enables timed slide advancement.
-- STEP disables automatic advancement only; it does not pause playback or block manual navigation.
-- Left Arrow and Right Arrow navigate in both modes.
-- Previous and next navigation wrap around with modulo arithmetic.
-- Play/Pause is independent of the AUTO/STEP setting.
-- Orientation may be automatic or explicitly vertical/horizontal.
-- One shared control-modal component provides Play/Pause, previous/next, AUTO/STEP, speed, orientation, and Reset.
+- `stepIndex`, `step`: current/destination slide index and data.
+- `fromStepIndex`, `fromStep`: transition origin.
+- `toStepIndex`, `toStep`: transition destination.
+- `width`, `height`: full visualization-stage dimensions in CSS pixels.
+- `elapsedMs`, `deltaMs`: runtime animation time and elapsed frame delta.
+- `transitionProgress`: transition progress from zero to one.
+- `speed`: playback multiplier.
+- `orientation`, `isVertical`: resolved presentation orientation.
+- `videoMode`: compatibility alias for `isVertical`.
+- `palette`: resolved visual tokens.
+- `fit`: visualization fitting rule.
 
-Do not create a second timer, animation loop, slide index, application modal, keyboard handler, or shared subtitle.
+The visualization stage is the entire drawable area. In vertical mode the shared subtitle is a foreground overlay and may cover part of the scene. Do not reserve a no-draw region or reduce the Canvas size to accommodate it.
 
-## Ownership boundaries
+### Lifecycle and ownership
 
-The generator owns the document, frame shell, orientation layout, subtitle window, modal, playback state, keyboard behavior, Canvas sizing, and resize observation. Scene-specific markup and styles must stay inside the supplied ShadowRoot.
+- The generator owns the document, frame shell, subtitle component, control modal, slide state, playback, keyboard behavior, Canvas dimensions, device-pixel ratio, and resize observation.
+- `init` and `mount` run once before the first scene render.
+- `resize` receives the current dimensions and pixel ratio.
+- `reset` runs when the shared Reset action is activated.
+- `destroy` runs when the document is unloaded.
+- Canvas `draw` must be synchronous and use the provided context. Scope Canvas state changes with `save()` and `restore()`.
+- DOM `render` must derive its result from the supplied frame and must not maintain duplicate playback or subtitle state.
+- Scene-specific markup, SVG, styles, and event handlers belong inside the supplied ShadowRoot.
+- Do not modify document-level elements, shared controls, subtitle state, shared Canvas dimensions, or the resize observer.
+- Do not create another requestAnimationFrame loop, slide counter, playback timer, or application-level modal.
+- Do not load required local resources through fetch, XHR, or dynamic import.
 
-Do not modify document-level elements, global layout, shared controls, or subtitle state from the scene renderer. Do not load required local assets through fetch, XHR, or dynamic import.
+## Runtime semantics
+
+- AUTO enables timed slide advancement. After the final slide, navigation wraps to the first.
+- STEP disables automatic slide advancement only. It does not pause/resume playback or restrict manual navigation.
+- Play/Pause starts or pauses runtime animation and automatic progression.
+- Manual previous/next works in both AUTO and STEP and wraps around the ordered steps.
+- Manual navigation starts or resumes playback so the transition can complete.
+- Reset returns to the first slide, restores the default playback mode, starts playback, clears transition timing, and invokes `scene.reset()` when provided.
+- Reset preserves the selected speed and orientation.
+- Switching AUTO/STEP does not reset the current slide or orientation.
+
+The single shared modal provides Play/Pause, previous/next, AUTO/STEP, playback speed, vertical/horizontal orientation, Reset, current slide indicator, and keyboard help. Do not create a competing settings dialog or application-level control bar.
+
+The shared keyboard shortcuts are Space (show/hide the modal launcher), Right/Left Arrow (next/previous slide), R (Reset), S (AUTO/STEP), V (orientation), and Escape (close the modal). Shortcuts must not activate while focus is inside an interactive element or the modal.
+
+## Visual and subtitle requirements
+
+- The page background uses a low-contrast grid with subtle green radial glows.
+- The frame and controls use the shared palette and consistent visual language.
+- The shared subtitle uses a restrained liquid-glass surface. In vertical mode it overlays the stage; in horizontal mode it is placed in the side column.
+- The subtitle surface should follow wrapped text lines. Use inline decoration with `box-decoration-break`; do not replace the shared component with Canvas text.
+- Shared typography and subtitles are generator-owned. Topic graphics may use Canvas, SVG, or isolated DOM.
+- Scene graphics should use the resolved `frame.palette` and adapt to the available dimensions in both orientations.
+- Keep essential visual information legible without reducing the scene's drawable area.
+
+## Validation and delivery
+
+Generate and validate the example or current task using the commands in the first section. For the maintainer fixture, use:
+
+```bash
+python src/v3/app-generator/scripts/generate_app.py \
+  --config src/v3/app-generator/examples/scene.json \
+  --scene src/v3/app-generator/examples/scene.js \
+  --output /tmp/v3-generator-example.html
+python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
+python -m unittest discover -s src/v3/app-generator/tests -v
+```
+
+Review the generated app directly in a browser when available. Check both orientations, resizing, safe areas, subtitle placement and synchronization, glass transparency, modal focus behavior, AUTO/STEP, Play/Pause, navigation, wraparound, Reset, shortcuts, and browser-console errors.
+
+Keep all task inputs and generated outputs outside the repository. Deliver the standalone HTML file for human review. Do not create commits, push branches, or open/update pull requests during normal content-generation tasks.

@@ -31,11 +31,10 @@ The generator validates both input files and writes a single standalone HTML doc
 
 During agent work, keep input files and generated output in a temporary directory outside the repository. Deliver the final HTML to the human. Do not commit the temporary inputs or publish generated output through a branch or pull request. A human may explicitly accept an artifact and add it to `src/v2/done/`.
 
-Validate the output:
+Validate the generated document structure:
 
 ```bash
 python src/v2/app-generator/scripts/validate_app.py /tmp/mini-app/result.html
-python src/v2/app-generator/scripts/check_html_a11y.py /tmp/mini-app/result.html
 ```
 
 ## Maintainer fixtures

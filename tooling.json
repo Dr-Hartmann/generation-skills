@@ -40,11 +40,45 @@
   "ruff": {
     "targetVersion": "py313",
     "lineLength": 88,
-    "select": [
-      "E4",
-      "E7",
-      "E9",
-      "F"
+    "format": {
+      "indentWidth": 4,
+      "quoteStyle": "double",
+      "lineEnding": "lf",
+      "docstringCodeFormat": true
+    },
+    "rules": [
+      {
+        "code": "E4",
+        "description": "Проверяет синтаксис импортов и корректность импортируемых конструкций."
+      },
+      {
+        "code": "E7",
+        "description": "Выявляет типичные ошибки в операторах и управляющих конструкциях."
+      },
+      {
+        "code": "E9",
+        "description": "Выявляет критические ошибки синтаксиса и исполнения на этапе анализа."
+      },
+      {
+        "code": "F",
+        "description": "Находит неопределённые имена, неиспользуемые импорты и другие ошибки Pyflakes."
+      },
+      {
+        "code": "I",
+        "description": "Сортирует и группирует импорты в едином порядке."
+      },
+      {
+        "code": "B",
+        "description": "Находит распространённые ошибкоопасные конструкции и потенциальные дефекты."
+      },
+      {
+        "code": "UP",
+        "description": "Предлагает современный синтаксис с учётом целевой версии Python."
+      },
+      {
+        "code": "SIM",
+        "description": "Находит избыточные ветвления и упрощаемые конструкции."
+      }
     ],
     "excludeDirectories": [
       ".git",
@@ -59,6 +93,20 @@
     "templateTokens": {
       "pattern": "\\{\\{[A-Z0-9_]+\\}\\}",
       "replacement": "initial"
+    }
+  },
+  "formatting": {
+    "editor": {
+      "formatOnSave": true,
+      "formatOnSaveMode": "file",
+      "insertSpaces": true,
+      "tabSize": 2,
+      "endOfLine": "lf",
+      "insertFinalNewline": true,
+      "trimTrailingWhitespace": true
+    },
+    "python": {
+      "tabSize": 4
     }
   }
 }
