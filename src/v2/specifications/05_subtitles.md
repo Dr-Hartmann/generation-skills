@@ -2,7 +2,7 @@
 
 ## Canonical Content Structure
 
-The topic data is a JSON object passed to the generator in memory. Files under `app-generator/examples/` are maintainer and CI fixtures only; do not create per-task `scene.json` files. The top-level `title` is the single topic name for the mini-video. The ordered `steps` array represents its slides.
+The topic data is stored in a JSON file outside the repository and passed to the generator with `--config`. Files under `src/v2/app-generator/examples/` are maintainer and CI fixtures only; do not place per-task `scene.json` or `scene.js` files in the repository. The top-level `title` is the single topic name for the mini-video. The ordered `steps` array represents its slides.
 
 Every slide object must contain:
 

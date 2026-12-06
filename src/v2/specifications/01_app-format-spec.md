@@ -4,16 +4,11 @@
 
 Create one standalone HTML file through app-generator. Do not assemble the shared document manually.
 
-The generator creates the document structure, metadata, styles, controls, settings dialog, keyboard handling, Canvas setup, and playback runtime. The agent supplies only two logical inputs, both kept in memory:
-
-- **Topic data** — a JSON object with `title`, description, ordered slides containing `heading`, `additional_text`, and `subtitle`, plus any topic-specific slide data.
-- **Scene renderer** — JavaScript source defining `window.AppScene`. It may use Canvas, an isolated DOM scene inside the supplied ShadowRoot, or both.
-
-For a new mini-video, pass these inputs to `generate_app.py --inline` through standard input, separated by the exact line `---APP-SCENE-JS---`. The files in `app-generator/examples/` are maintainer and CI fixtures, not per-task input files.
+The generator creates the document structure, metadata, styles, controls, settings dialog, keyboard handling, Canvas setup, and playback runtime. The agent supplies two explicit files: topic JSON data and JavaScript source defining `window.AppScene`. Keep both files in a temporary directory outside the repository. Invoke the generator with required `--config`, `--scene`, and `--output` paths. The files in `src/v2/app-generator/examples/` are maintainer and CI fixtures, not per-task input files.
 
 ## Document Metadata
 
-The generator emits the complete viewport meta element using the exact value configured in **app-generator/config/app-spec.json**. It must have name="viewport" and the configured content value.
+The generator emits the complete viewport meta element using the exact value configured in **src/v2/app-generator/config/app-spec.json**. It must have name="viewport" and the configured content value.
 
 Do not create a second viewport meta element or add an incomplete viewport meta element.
 
@@ -48,7 +43,7 @@ The topic scene is exposed through `window.AppScene`. The generator accepts thre
 
 The runtime supplies the same frame contract to Canvas `draw` and DOM `render`. It owns the outer document, shared controls, settings, subtitles, playback state, resize handling, and animation loop. Scene-specific markup, styling, and interactions belong only inside the supplied ShadowRoot; do not recreate or modify shared application UI.
 
-Do not implement a second control system, settings dialog, keyboard handler, resize loop, or requestAnimationFrame loop. See **app-generator/README.md** and **07_scene-code-architecture.md** for the complete scene API and lifecycle.
+Do not implement a second control system, settings dialog, keyboard handler, resize loop, or requestAnimationFrame loop. See **src/v2/app-generator/README.md** and **07_scene-code-architecture.md** for the complete scene API and lifecycle.
 
 ## Final Delivery
 

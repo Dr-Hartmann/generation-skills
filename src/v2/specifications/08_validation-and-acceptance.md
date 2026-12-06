@@ -4,33 +4,29 @@
 
 Every application must be built through app-generator. Do not submit manually assembled HTML.
 
-For a new mini-video, pass the topic JSON object and scene renderer source through standard input. Separate them with the exact line `---APP-SCENE-JS---`:
+Prepare topic data and scene-renderer files in a temporary directory outside the repository. Run the file-based generator with explicit paths:
 
 ```bash
-python app-generator/scripts/generate_app.py --inline <<'APP'
-<valid topic JSON object>
----APP-SCENE-JS---
-<window.AppScene JavaScript source>
-APP
+python src/v2/app-generator/scripts/generate_app.py \
+  --config /tmp/mini-app/scene.json \
+  --scene /tmp/mini-app/scene.js \
+  --output /tmp/mini-app/result.html
+python src/v2/app-generator/scripts/validate_app.py /tmp/mini-app/result.html
 ```
 
-The generator writes the final file as `dist/<original-topic-title>.html`; do not create separate `scene.json` or `scene.js` files. Validate the generated file:
+All three path arguments are required. Keep temporary inputs and generated output outside the repository and deliver the validated HTML file to the human.
 
-```bash
-python app-generator/scripts/validate_app.py "dist/<original-topic-title>.html"
-```
-
-If generation or validation fails, fix the in-memory topic data or the canonical template first. Do not disable the validator or edit generated HTML manually.
+If generation or validation fails, fix the temporary topic data or the canonical template first. Do not disable the validator or edit generated HTML manually.
 
 Run the generator unit tests when the environment supports Python:
 
 ```bash
-python -m unittest discover -s app-generator/tests -v
+python -m unittest discover -s src/v2/app-generator/tests -v
 ```
 
 ## Viewport Checks
 
-Verify the application at **TEST-01**, **TEST-02**, and **TEST-03** from **app-generator/config/app-spec.json**.
+Verify the application at **TEST-01**, **TEST-02**, and **TEST-03** from **src/v2/app-generator/config/app-spec.json**.
 
 At each viewport, check:
 
@@ -97,7 +93,7 @@ Verify that Reset returns to the first step and the configured default playback 
 Before accepting generated content, verify that:
 
 - The topic title identifies the mini-video as a whole.
-- The final HTML filename uses the original topic title as its filename stem.
+- The final HTML filename is human-readable and preserves the original topic title.
 - The slide count satisfies the limits configured in `app-spec.json`.
 - Every slide has a non-empty heading.
 - No two slide headings repeat, including differences limited to case or surrounding whitespace.

@@ -2,11 +2,11 @@
 
 ## Runtime Responsibilities
 
-The shared application runtime is implemented in **app-generator/templates/runtime.js**. It owns playback state, the current step, transitions, playback speed, AUTO/STEP behavior, Play/Pause, Reset, subtitle synchronization, and the requestAnimationFrame loop. Frame scheduling follows the browser’s requestAnimationFrame cadence; there is no separate target-FPS throttle.
+The shared application runtime is implemented in **src/v2/app-generator/templates/runtime.js**. It owns playback state, the current step, transitions, playback speed, AUTO/STEP behavior, Play/Pause, Reset, subtitle synchronization, and the requestAnimationFrame loop. Frame scheduling follows the browser’s requestAnimationFrame cadence; there is no separate target-FPS throttle.
 
 Do not implement these mechanisms in the scene renderer. Do not create independent transition timers, step counters, playback state machines, or requestAnimationFrame loops.
 
-Canonical timing parameters are defined in **app-generator/config/app-spec.json**:
+Canonical timing parameters are defined in **src/v2/app-generator/config/app-spec.json**:
 
 - **ANI-01** — automatic-start delay.
 - **ANI-03** — available playback speeds.

@@ -4,9 +4,9 @@
 
 The shared interface is implemented by:
 
-- **app-generator/templates/document.html** — document structure and interface elements.
-- **app-generator/templates/app.css** — layout, visual states, and responsive styling.
-- **app-generator/templates/runtime.js** — control behavior, state synchronization, and keyboard handling.
+- **src/v2/app-generator/templates/document.html** — document structure and interface elements.
+- **src/v2/app-generator/templates/app.css** — layout, visual states, and responsive styling.
+- **src/v2/app-generator/templates/runtime.js** — control behavior, state synchronization, and keyboard handling.
 
 The generator owns the application title, visualization area, HTML subtitles, details presentation, control bar, Play/Pause button, settings button, settings dialog, AUTO/STEP selector, next-step button, playback-speed selector, portrait-frame toggle, Reset button, and current-step indicator.
 
@@ -45,6 +45,6 @@ Do not assume playback shortcuts are available on mobile layouts; Escape remains
 
 ## Canonical Parameters
 
-Interface dimensions, colors, typography, animation, responsive breakpoints, and touch-target sizes are configured in **app-generator/config/app-spec.json** and implemented by the generator templates.
+Interface dimensions, colors, typography, animation, responsive breakpoints, and touch-target sizes are configured in **src/v2/app-generator/config/app-spec.json** and implemented by the generator templates.
 
 If the interface must change, update the canonical configuration or shared templates, add or update regression tests, and synchronize this document. Never patch one generated HTML file to change shared interface behavior.
