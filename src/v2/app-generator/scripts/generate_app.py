@@ -56,38 +56,6 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def read_inline_input(source: str) -> tuple[dict[str, Any], str]:
-    separator = chr(10) + "---APP-SCENE-JS---" + chr(10)
-    if source.count(separator) != 1:
-        raise ValueError(
-            "Inline input must contain one ---APP-SCENE-JS--- separator line."
-        )
-
-    data_source, scene_source = source.split(separator, maxsplit=1)
-    try:
-        data = json.loads(data_source)
-    except json.JSONDecodeError as error:
-        raise ValueError(f"Inline topic data is not valid JSON: {error}") from error
-
-    if not isinstance(data, dict):
-        raise TypeError("Inline topic data must be a JSON object.")
-    if not scene_source.strip():
-        raise ValueError("Inline scene renderer source must not be empty.")
-
-    return data, scene_source.strip()
-
-
-def output_filename(title: str) -> str:
-    illegal = set('<>:"/|?*')
-    illegal.add(chr(92))
-    safe_title = "".join(
-        "-" if char in illegal or ord(char) < 32 else char for char in title
-    ).strip(" .")
-    if not safe_title:
-        raise ValueError("The topic title cannot be used as an HTML filename.")
-    return safe_title + ".html"
-
-
 def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     title = data.get("title")
     description = data.get("description", "")
@@ -432,30 +400,22 @@ def main() -> int:
         description="Generate one deterministic, self-contained HTML mini-app."
     )
     parser.add_argument(
-        "--inline",
-        action="store_true",
-        help="Read topic JSON and window.AppScene renderer source from standard input (Canvas and/or isolated DOM).",
-    )
-    parser.add_argument(
         "--config",
         type=Path,
-        default=None,
-        help="Scene metadata and subtitles JSON file (file-based mode).",
+        required=True,
+        help="Path to the topic data JSON file.",
     )
     parser.add_argument(
         "--scene",
         type=Path,
-        default=None,
-        help="JavaScript file defining window.AppScene (Canvas and/or isolated DOM) (file-based mode).",
+        required=True,
+        help="Path to the JavaScript file defining window.AppScene.",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=None,
-        help=(
-            "Output HTML file for file-based mode. "
-            "Inline mode derives the name from the topic title."
-        ),
+        required=True,
+        help="Path for the generated standalone HTML file.",
     )
     parser.add_argument(
         "--force",
@@ -464,25 +424,12 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.inline and any((args.config, args.scene, args.output)):
-        parser.error("--inline cannot be combined with --config, --scene, or --output.")
-
     try:
         spec = read_json(SPEC_PATH)
-        if args.inline:
-            data, scene_source = read_inline_input(sys.stdin.read())
-        else:
-            config_path = args.config or Path("scene.json")
-            scene_path = args.scene or Path("scene.js")
-            data = read_json(config_path)
-            scene_source = scene_path.read_text(encoding="utf-8")
-
+        data = read_json(args.config)
+        scene_source = args.scene.read_text(encoding="utf-8")
         document = build_html(data, scene_source, spec)
-        output = (
-            Path("dist") / output_filename(data["title"])
-            if args.inline
-            else (args.output or Path("dist/app.html"))
-        ).resolve()
+        output = args.output.resolve()
 
         if output.exists() and not args.force:
             print(
@@ -499,7 +446,6 @@ def main() -> int:
 
     print(f"Generated and validated: {output}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

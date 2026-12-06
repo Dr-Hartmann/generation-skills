@@ -4,12 +4,12 @@
 
 The app-generator owns the shared runtime, outer DOM, application controls, step state, playback timers, transitions, settings, visualization dimensions, keyboard shortcuts, and the animation loop.
 
-For a specific topic, the agent prepares two logical inputs in memory:
+For a specific topic, the agent prepares two explicit input files outside the repository:
 
-- Topic data: title, description, optional theme, optional layout_profile, ordered slides, supplementary text, subtitles, and optional topic-specific fields.
-- Scene renderer: a window.AppScene object using Canvas, an isolated DOM scene, or both.
+- Topic data JSON: title, description, optional theme, optional layout_profile, ordered slides, supplementary text, subtitles, and optional topic-specific fields.
+- Scene renderer JavaScript: a window.AppScene object using Canvas, an isolated DOM scene, or both.
 
-Do not create per-task scene.json or scene.js files. Pass both inputs through the generator's --inline mode. Do not create a second runtime or rewrite the generator's standard features.
+Pass the files through the required --config and --scene arguments and specify the output with --output. Do not place per-task scene.json or scene.js files in the repository. Do not create a second runtime or rewrite the generator's standard features.
 
 ## Supported Scene APIs
 

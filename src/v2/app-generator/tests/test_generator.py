@@ -11,8 +11,6 @@ from generate_app import (  # type: ignore
     SPEC_PATH,
     TEMPLATE_DIR,
     build_html,
-    output_filename,
-    read_inline_input,
     read_json,
     validate_html,
     validate_scene_script,
@@ -32,38 +30,6 @@ class GeneratorTests(unittest.TestCase):
     def build_example(self) -> str:
         return build_html(deepcopy(self.scene_data), self.scene_script, self.spec)
 
-    def test_inline_input_generates_valid_standalone_document(self) -> None:
-        payload = (
-            json.dumps(self.scene_data, ensure_ascii=False)
-            + chr(10)
-            + "---APP-SCENE-JS---"
-            + chr(10)
-            + self.scene_script
-        )
-        data, scene_script = read_inline_input(payload)
-        document = build_html(data, scene_script, self.spec)
-
-        validate_html(document, self.spec["meta"]["viewport"])
-        self.assertIn("window.AppScene", document)
-        self.assertIn('"heading":"Исходное состояние"', document)
-
-    def test_inline_input_requires_one_separator(self) -> None:
-        with self.assertRaisesRegex(ValueError, "one ---APP-SCENE-JS--- separator"):
-            read_inline_input(json.dumps(self.scene_data, ensure_ascii=False))
-
-    def test_inline_input_requires_non_empty_scene_source(self) -> None:
-        payload = (
-            json.dumps(self.scene_data, ensure_ascii=False)
-            + chr(10)
-            + "---APP-SCENE-JS---"
-            + chr(10)
-            + "   "
-        )
-        with self.assertRaisesRegex(
-            ValueError, "Inline scene renderer source must not be empty"
-        ):
-            read_inline_input(payload)
-
     def test_additional_text_is_rendered_in_standard_details_ui(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn(
@@ -73,13 +39,6 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn(
             "elements.mobileDetailsButton.hidden = !hasAdditionalText;", runtime
         )
-
-    def test_output_filename_uses_original_topic_title(self) -> None:
-        self.assertEqual(
-            output_filename("Карьера и старт в IT"),
-            "Карьера и старт в IT.html",
-        )
-        self.assertEqual(output_filename("AI / ML"), "AI - ML.html")
 
     def test_example_generates_valid_standalone_document(self) -> None:
         document = self.build_example()
@@ -211,6 +170,15 @@ class GeneratorTests(unittest.TestCase):
             "  .modal-backdrop,\n  .details-backdrop {\n    right: 0;\n    bottom: 0;",
             css,
         )
+
+    def test_stylesheet_supports_reduced_motion_preferences(self) -> None:
+        css = (TEMPLATE_DIR / "app.css").read_text(encoding="utf-8")
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        reduced_motion = css.split(
+            "@media (prefers-reduced-motion: reduce)", maxsplit=1
+        )[1]
+        self.assertIn("animation-duration", reduced_motion)
+        self.assertIn("transition-duration", reduced_motion)
 
     def test_keyboard_shortcuts_do_not_leak_from_modal(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")

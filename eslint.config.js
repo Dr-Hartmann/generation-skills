@@ -4,11 +4,19 @@ import json from "@eslint/json";
 import markdown from "@eslint/markdown";
 import css from "@eslint/css";
 import shell from "@eslint/shell";
+import sonarjs from "eslint-plugin-sonarjs";
+import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "package-lock.json", "app-generator/templates/app.css"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "package-lock.json",
+      "src/v2/app-generator/templates/app.css",
+    ],
   },
   {
     files: ["**/*.{js,mjs,cjs}"],

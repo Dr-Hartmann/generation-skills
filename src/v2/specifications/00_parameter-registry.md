@@ -1,12 +1,12 @@
 # Parameter Registry
 
-This file is an index of parameter identifiers. Canonical values are stored only in **app-generator/config/app-spec.json**. Do not add duplicate numeric, color, dimension, or timing values here.
+This file is an index of parameter identifiers. Canonical values are stored only in **src/v2/app-generator/config/app-spec.json**. Do not add duplicate numeric, color, dimension, or timing values here.
 
 | ID      | Parameter                      | Canonical source                                         |
 | ------- | ------------------------------ | -------------------------------------------------------- |
-| FMT-01  | Output format                  | app-generator/scripts/generate_app.py                    |
+| FMT-01  | Output format                  | src/v2/app-generator/scripts/generate_app.py                    |
 | FMT-02  | Viewport meta tag              | meta.viewport                                            |
-| FMT-03  | External dependencies          | app-generator/scripts/generate_app.py                    |
+| FMT-03  | External dependencies          | src/v2/app-generator/scripts/generate_app.py                    |
 | VIEW-01 | Root document height           | layout.root_height_fallback, layout.root_height_dynamic  |
 | VIEW-02 | Document overflow              | layout.page_overflow; internal settings-dialog scrolling |
 | LAY-01  | Responsive breakpoint          | layout.breakpoint_px                                     |
@@ -47,5 +47,5 @@ This file is an index of parameter identifiers. Canonical values are stored only
 
 - Change canonical parameter values only in app-spec.json.
 - Parameter identifiers are stable references used by the other specifications.
-- Shared components and styles are implemented in app-generator/templates/.
+- Shared components and styles are implemented in src/v2/app-generator/templates/.
 - Do not create a second palette, configuration file, or copy of shared UI components.
