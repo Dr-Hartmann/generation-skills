@@ -112,7 +112,6 @@ class V3GeneratorTests(unittest.TestCase):
         ):
             self.assertIn('id="' + identifier + '"', modal)
 
-
     def test_subtitle_and_additional_text_are_synchronized(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("elements.subtitleText.textContent = current.subtitle;", runtime)
@@ -146,7 +145,6 @@ class V3GeneratorTests(unittest.TestCase):
         data["theme"] = {"accent": "#36C878"}
         document = self.build_example(data)
         self.assertIn("--app-accent: #36C878", document)
-
 
 
 if __name__ == "__main__":
