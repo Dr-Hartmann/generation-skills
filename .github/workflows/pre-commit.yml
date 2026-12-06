@@ -39,5 +39,9 @@ jobs:
       - name: Install pre-commit
         run: python -m pip install --upgrade pre-commit
 
+      - name: Diagnose Ruff formatting
+        run: |
+          pre-commit run ruff-format --all-files || true
+          git diff -- src/v3/app-generator
       - name: Run all hooks
         run: pre-commit run --all-files
