@@ -7,7 +7,7 @@
   },
   "scripts": {
     "lint:js": "eslint src/v2/app-generator/templates/runtime.js src/v2/app-generator/examples/scene.js src/v3/app-generator/templates/runtime.js src/v3/app-generator/templates/components/control-modal.js src/v3/app-generator/examples/scene.js",
-    "lint:css": "sed -E 's/\\\\{\\\\{[A-Z0-9_]+\\\\}\\\\}/initial/g' src/v2/app-generator/templates/app.css | stylelint --stdin --stdin-filename src/v2/app-generator/templates/app.css && sed -E 's/\\\\{\\\\{[A-Z0-9_]+\\\\}\\\\}/initial/g' src/v3/app-generator/templates/app.css | stylelint --stdin --stdin-filename src/v3/app-generator/templates/app.css && stylelint src/v3/app-generator/templates/components/control-modal.css",
+    "lint:css": "sed -E 's/[{][{][A-Z0-9_]+[}][}]/initial/g' src/v2/app-generator/templates/app.css | stylelint --stdin --stdin-filename src/v2/app-generator/templates/app.css && sed -E 's/[{][{][A-Z0-9_]+[}][}]/initial/g' src/v3/app-generator/templates/app.css | stylelint --stdin --stdin-filename src/v3/app-generator/templates/app.css && stylelint src/v3/app-generator/templates/components/control-modal.css",
     "lint:all": "npm run lint:js && npm run lint:css"
   },
   "devDependencies": {

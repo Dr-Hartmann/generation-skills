@@ -94,7 +94,9 @@ def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
     if isinstance(opacity, bool) or not isinstance(opacity, (int, float)):
         raise TypeError("topic data: 'subtitle_glass_opacity' must be a number.")
     if not 0 <= opacity <= 1:
-        raise ValueError("topic data: 'subtitle_glass_opacity' must be between 0 and 1.")
+        raise ValueError(
+            "topic data: 'subtitle_glass_opacity' must be between 0 and 1."
+        )
 
     steps = data.get("steps")
     subtitle_spec = spec["subtitles"]
@@ -162,7 +164,9 @@ def validate_scene_script(source: str, path: Path) -> None:
         )
 
 
-def css_variables(spec: dict[str, Any], palette: dict[str, str], opacity: float) -> dict[str, str]:
+def css_variables(
+    spec: dict[str, Any], palette: dict[str, str], opacity: float
+) -> dict[str, str]:
     layout = spec["layout"]
     controls = spec["controls"]
     typography = spec["typography"]
@@ -292,7 +296,8 @@ def validate_html(source: str, expected_viewport: str | None = None) -> None:
     duplicate_meta = sorted(key for key, count in parser.meta_keys.items() if count > 1)
     if duplicate_meta:
         raise ValueError(
-            "Generated HTML contains duplicate metadata tags: " + ", ".join(duplicate_meta)
+            "Generated HTML contains duplicate metadata tags: "
+            + ", ".join(duplicate_meta)
         )
 
     for name in ("viewport", "theme-color", "description", "color-scheme"):
@@ -301,23 +306,34 @@ def validate_html(source: str, expected_viewport: str | None = None) -> None:
                 f"Generated HTML must contain exactly one meta[name={name}] tag."
             )
     if parser.meta_keys.get("charset:utf-8", 0) != 1:
-        raise ValueError("Generated HTML must contain exactly one UTF-8 charset meta tag.")
+        raise ValueError(
+            "Generated HTML must contain exactly one UTF-8 charset meta tag."
+        )
 
     duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
     if duplicates:
-        raise ValueError("Generated HTML contains duplicate IDs: " + ", ".join(duplicates))
+        raise ValueError(
+            "Generated HTML contains duplicate IDs: " + ", ".join(duplicates)
+        )
 
     missing = sorted(REQUIRED_IDS.difference(parser.ids))
     if missing:
-        raise ValueError("Generated HTML is missing required elements: " + ", ".join(missing))
+        raise ValueError(
+            "Generated HTML is missing required elements: " + ", ".join(missing)
+        )
 
     if parser.dialog_count != 1:
-        raise ValueError("Generated HTML must contain exactly one shared control dialog.")
+        raise ValueError(
+            "Generated HTML must contain exactly one shared control dialog."
+        )
     if parser.style_count != 1 or parser.script_count != 1:
-        raise ValueError("Generated HTML must contain exactly one inline style and script.")
+        raise ValueError(
+            "Generated HTML must contain exactly one inline style and script."
+        )
     if parser.external_assets:
         raise ValueError(
-            "Generated HTML must not reference external files: " + ", ".join(parser.external_assets)
+            "Generated HTML must not reference external files: "
+            + ", ".join(parser.external_assets)
         )
     if re.search(r"\{\{[A-Z0-9_]+\}\}", source):
         raise ValueError("Generated HTML contains unresolved template tokens.")
@@ -330,9 +346,16 @@ def validate_html(source: str, expected_viewport: str | None = None) -> None:
     ):
         raise ValueError("Generated viewport meta tag differs from app-spec.json.")
 
-    for required in ("requestAnimationFrame", "ResizeObserver", "window.AppScene", "AppControlModal"):
+    for required in (
+        "requestAnimationFrame",
+        "ResizeObserver",
+        "window.AppScene",
+        "AppControlModal",
+    ):
         if required not in source:
-            raise ValueError(f"Generated HTML is missing required runtime feature: {required}.")
+            raise ValueError(
+                f"Generated HTML is missing required runtime feature: {required}."
+            )
 
 
 def build_html(data: dict[str, Any], scene_source: str, spec: dict[str, Any]) -> str:
@@ -347,7 +370,9 @@ def build_html(data: dict[str, Any], scene_source: str, spec: dict[str, Any]) ->
     timing = spec["animation"]
     palette = dict(spec["palette"])
     palette.update(data.get("theme", {}))
-    opacity = float(data.get("subtitle_glass_opacity", spec["subtitles"]["glass_opacity"]))
+    opacity = float(
+        data.get("subtitle_glass_opacity", spec["subtitles"]["glass_opacity"])
+    )
     runtime_config = {
         "steps": data["steps"],
         "palette": palette,
@@ -409,9 +434,15 @@ def main() -> int:
         description="Generate one deterministic, self-contained v3 mini-app."
     )
     parser.add_argument("--config", type=Path, required=True, help="Topic JSON input.")
-    parser.add_argument("--scene", type=Path, required=True, help="AppScene JavaScript input.")
-    parser.add_argument("--output", type=Path, required=True, help="Standalone HTML output.")
-    parser.add_argument("--force", action="store_true", help="Replace an existing output file.")
+    parser.add_argument(
+        "--scene", type=Path, required=True, help="AppScene JavaScript input."
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="Standalone HTML output."
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="Replace an existing output file."
+    )
     args = parser.parse_args()
 
     try:
@@ -422,7 +453,10 @@ def main() -> int:
         output = args.output.resolve()
 
         if output.exists() and not args.force:
-            print(f"Refusing to overwrite {output}. Pass --force to replace it.", file=sys.stderr)
+            print(
+                f"Refusing to overwrite {output}. Pass --force to replace it.",
+                file=sys.stderr,
+            )
             return 2
 
         output.parent.mkdir(parents=True, exist_ok=True)
