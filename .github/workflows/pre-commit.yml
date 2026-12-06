@@ -42,6 +42,3 @@ jobs:
       - name: Run all hooks
         run: pre-commit run --all-files
 
-      - name: Inspect formatter changes
-        if: always()
-        run: git diff -- '*.py'
