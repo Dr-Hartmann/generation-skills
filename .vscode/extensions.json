@@ -1,7 +1,0 @@
-{
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "charliermarsh.ruff",
-    "stylelint.vscode-stylelint"
-  ]
-}
