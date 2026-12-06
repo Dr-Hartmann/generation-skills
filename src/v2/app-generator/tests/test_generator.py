@@ -261,6 +261,5 @@ window.AppScene = {
             self.assertIn(f"Accessibility errors in {bad_file}", stderr.getvalue())
 
 
-
 if __name__ == "__main__":
     unittest.main()
