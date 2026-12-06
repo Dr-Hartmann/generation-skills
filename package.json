@@ -7,7 +7,7 @@
   },
   "scripts": {
     "lint:js": "eslint src/v2/app-generator/templates/runtime.js src/v2/app-generator/examples/scene.js",
-    "lint:css": "stylelint src/v2/app-generator/templates/app.css",
+    "lint:css": "sed -E 's/\\{\\{[A-Z0-9_]+\\}\\}/initial/g' src/v2/app-generator/templates/app.css | stylelint --stdin --stdin-filename src/v2/app-generator/templates/app.css",
     "lint:all": "npm run lint:js && npm run lint:css"
   },
   "devDependencies": {
