@@ -1,0 +1,34 @@
+[project]
+name = "generation-skills"
+version = "0.1.0"
+description = "Versioned task briefs and tooling for interactive educational mini-apps"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# BEGIN GENERATED RUFF CONFIG — edit tooling.json, not this block.
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+# E4, E7, E9, F: core syntax, pycodestyle, and Pyflakes diagnostics.
+# I: keeps imports grouped and sorted consistently.
+# B: catches common bug-prone Python patterns.
+# UP: encourages syntax supported by the configured Python version.
+# SIM: flags unnecessarily complicated or redundant code.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+docstring-code-format = true
+# END GENERATED RUFF CONFIG
