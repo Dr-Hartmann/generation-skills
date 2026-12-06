@@ -222,9 +222,7 @@ def css_variables(
     }
 
 
-def render_css(
-    spec: dict[str, Any], palette: dict[str, str], opacity: float
-) -> str:
+def render_css(spec: dict[str, Any], palette: dict[str, str], opacity: float) -> str:
     template = (TEMPLATE_DIR / "app.css").read_text(encoding="utf-8")
     component_css = (COMPONENT_DIR / "control-modal.css").read_text(encoding="utf-8")
     template = template + "\n\n" + component_css
@@ -394,9 +392,13 @@ def build_html(data: dict[str, Any], scene_source: str, spec: dict[str, Any]) ->
     }
 
     speed_options = chr(10).join(
-        '<button type="button" data-speed="' + str(speed) + '" aria-pressed="' +
-        str(speed == timing["default_speed"]).lower() + '">' +
-        format(float(speed), "g") + "×</button>"
+        '<button type="button" data-speed="'
+        + str(speed)
+        + '" aria-pressed="'
+        + str(speed == timing["default_speed"]).lower()
+        + '">'
+        + format(float(speed), "g")
+        + "×</button>"
         for speed in timing["speeds"]
     )
     if timing["default_speed"] not in timing["speeds"]:

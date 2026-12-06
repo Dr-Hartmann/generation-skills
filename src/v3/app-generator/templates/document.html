@@ -15,13 +15,13 @@
     <div class="ambient-glow" aria-hidden="true"></div>
     <div class="app-root is-horizontal" id="appRoot">
       <div class="frame-shell" id="frameShell">
-        <header class="app-header" aria-label="Заголовок приложения">
+        <div class="app-header">
           <h1 id="appTitle">{{TITLE}}</h1>
           <output class="step-indicator" id="stepIndicator" aria-live="polite">Слайд 1 / 6</output>
-        </header>
+        </div>
 
         <main class="workspace" id="workspace" aria-label="Основная область приложения">
-          <section class="stage" id="stage" aria-label="Область визуализации">
+          <div class="stage" id="stage">
             <div class="visual-frame" id="visualFrame">
               <canvas id="sceneCanvas">Анимированная визуализация</canvas>
               <div class="scene-host" id="sceneHost" aria-live="off"></div>
@@ -38,15 +38,15 @@
                 </svg>
               </button>
             </div>
-          </section>
+          </div>
 
-          <aside class="subtitle-window" id="subtitleWindow" aria-label="Субтитры текущего слайда">
+          <div class="subtitle-window" id="subtitleWindow">
             <div class="subtitle-caption">Текущий слайд</div>
             <div class="subtitle-content">
               <span class="subtitle-glass-text"><span id="subtitleText" aria-live="polite"></span></span>
             </div>
             <p class="additional-text" id="additionalText" hidden></p>
-          </aside>
+          </div>
         </main>
       </div>
     </div>
