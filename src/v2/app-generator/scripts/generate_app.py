@@ -447,5 +447,6 @@ def main() -> int:
     print(f"Generated and validated: {output}")
     return 0
 
+
 if __name__ == "__main__":
     raise SystemExit(main())
