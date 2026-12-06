@@ -1,4 +1,4 @@
-globalThis.AppScene = {
+window.AppScene = {
   draw(context, frame) {
     const { width, height, stepIndex, palette } = frame;
     const heading = frame.step.heading;
