@@ -41,4 +41,3 @@ jobs:
 
       - name: Run all hooks
         run: pre-commit run --all-files
-
