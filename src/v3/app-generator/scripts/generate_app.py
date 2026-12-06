@@ -1,7 +1,5 @@
 """Build a deterministic, self-contained v3 HTML mini-app."""
 
-from __future__ import annotations
-
 import argparse
 import html
 import json

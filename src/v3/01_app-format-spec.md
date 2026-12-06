@@ -19,6 +19,7 @@ The application must open directly from a local HTML file. Do not require a loca
 The input JSON contains a title, optional description, optional theme, optional `subtitle_glass_opacity`, and ordered steps.
 
 Every step contains:
+
 - `heading` — unique, concise slide heading;
 - `additional_text` — supplementary text string; use an empty string when unnecessary;
 - `subtitle` — non-empty text synchronized with the slide.

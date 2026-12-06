@@ -2,11 +2,11 @@
 
 This file is a human-readable index of parameter identifiers. Runtime values are owned by the v2 generator and injected automatically from its internal defaults; they are not read from topic JSON or manually supplied by the agent.
 
-| ID      | Parameter                      | Generator handling                                         |
+| ID      | Parameter                      | Generator handling                                       |
 | ------- | ------------------------------ | -------------------------------------------------------- |
-| FMT-01  | Output format                  | src/v2/app-generator/scripts/generate_app.py                    |
+| FMT-01  | Output format                  | src/v2/app-generator/scripts/generate_app.py             |
 | FMT-02  | Viewport meta tag              | meta.viewport                                            |
-| FMT-03  | External dependencies          | src/v2/app-generator/scripts/generate_app.py                    |
+| FMT-03  | External dependencies          | src/v2/app-generator/scripts/generate_app.py             |
 | VIEW-01 | Root document height           | layout.root_height_fallback, layout.root_height_dynamic  |
 | VIEW-02 | Document overflow              | layout.page_overflow; internal settings-dialog scrolling |
 | LAY-01  | Responsive breakpoint          | layout.breakpoint_px                                     |

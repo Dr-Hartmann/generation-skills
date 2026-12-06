@@ -34,8 +34,8 @@
   const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
   const hasDomScene = Boolean(
     scene &&
-      typeof scene.mount === "function" &&
-      typeof scene.render === "function",
+    typeof scene.mount === "function" &&
+    typeof scene.render === "function",
   );
 
   if (!hasCanvasScene && !hasDomScene) {
@@ -234,7 +234,7 @@
     const orientation = applyOrientation();
     elements.controlsButton.setAttribute(
       "aria-expanded",
-      String(Boolean(controlModal && controlModal.isOpen())),
+      String(Boolean(controlModal?.isOpen())),
     );
     elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
 
@@ -367,7 +367,7 @@
   }
 
   function handleKeyboard(event) {
-    if (event.isComposing || (controlModal && controlModal.isOpen())) return;
+    if (event.isComposing || (controlModal?.isOpen())) return;
     if (isInteractiveTarget(event)) return;
 
     if (event.code === "Space") {

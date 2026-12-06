@@ -21,6 +21,7 @@ Orientation changes update frame geometry, Canvas backing dimensions, and `scene
 The runtime passes CSS-pixel `width` and `height` and includes `orientation` and `isVertical` in the frame. The renderer must adapt its composition to the available dimensions and preserve the proportions of important visual objects.
 
 The scene must:
+
 - calculate Canvas coordinates relative to `frame.width` and `frame.height`;
 - avoid drawing application-level subtitles, controls, or modal elements;
 - preserve essential content in both orientations;

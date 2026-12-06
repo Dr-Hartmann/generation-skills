@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="{{LANGUAGE}}">
   <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8" />
     {{VIEWPORT_META}}
-    <meta name="theme-color" content="{{THEME_COLOR}}">
-    <meta name="description" content="{{DESCRIPTION}}">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="{{THEME_COLOR}}" />
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="color-scheme" content="dark" />
     <title>{{TITLE}}</title>
     <style>
       {{CSS}}
@@ -20,9 +20,7 @@
       <main class="workspace">
         <section class="stage" id="stage" aria-label="Область визуализации">
           <div class="visual-frame" id="visualFrame">
-            <canvas id="sceneCanvas">
-              Анимированная визуализация
-            </canvas>
+            <canvas id="sceneCanvas">Анимированная визуализация </canvas>
             <div class="scene-host" id="sceneHost" aria-live="off"></div>
             <button
               class="details-button"
@@ -90,11 +88,7 @@
       </main>
     </div>
 
-    <div
-      class="details-backdrop"
-      id="detailsBackdrop"
-      hidden
-    >
+    <div class="details-backdrop" id="detailsBackdrop" hidden>
       <dialog
         open
         class="details-dialog"
@@ -186,7 +180,7 @@
 
         <div class="setting-row">
           <label for="portraitToggle">Вертикальная рамка 9:16</label>
-          <input id="portraitToggle" type="checkbox">
+          <input id="portraitToggle" type="checkbox" />
         </div>
 
         <button

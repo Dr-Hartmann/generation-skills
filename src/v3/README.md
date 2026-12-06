@@ -7,10 +7,10 @@ Version 3 creates standalone HTML mini-apps for educational and explanatory vide
 1. Read [AGENT.md](AGENT.md) and [app-generator/SKILL.md](app-generator/SKILL.md).
 2. Read the selected topic brief under this directory.
 3. Provide topic content only; the generator injects its shared frame, palette, typography, timing, and playback defaults. The parameter registry and numbered specifications are human-readable references, not runtime inputs.
-5. Prepare topic data and the `window.AppScene` renderer outside the repository.
-6. Generate the application through the file-based CLI.
-7. Run generator, accessibility, semantic HTML, and regression checks.
-8. Deliver the standalone HTML file for human review.
+4. Prepare topic data and the `window.AppScene` renderer outside the repository.
+5. Generate the application through the file-based CLI.
+6. Run generator, accessibility, semantic HTML, and regression checks.
+7. Deliver the standalone HTML file for human review.
 
 Do not hand-author the shared document, framed layout, grid background, subtitle component, control modal, playback runtime, or keyboard handlers.
 

@@ -23,6 +23,7 @@ Reset returns to the first slide, restores the configured default playback mode,
 ## Frame contract
 
 Each Canvas draw or DOM render receives:
+
 - `stepIndex` and `step` — destination/current slide;
 - `fromStepIndex` and `fromStep` — transition origin;
 - `toStepIndex` and `toStep` — transition destination;

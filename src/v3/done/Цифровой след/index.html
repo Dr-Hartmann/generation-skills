@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F13">
+    <meta name="description" content="Состав цифрового следа, границы удаления информации и практики осознанного управления персональными данными.">
+    <meta name="color-scheme" content="dark">
+    <title>Цифровой след: можно ли стереть свою жизнь из интернета?</title>
+    <style>
+      :root {
+  --app-bg: #0F0F13;
+  --app-panel: rgba(26, 26, 32, 0.92);
+  --app-accent: #2EAC65;
+  --app-accent-dark: #1E7A47;
+  --app-text: #FFFFFF;
+  --app-muted: #A0A0A0;
+  --app-modal-scrim: rgba(0, 0, 0, 0.58);
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-control-bg: rgba(255, 255, 255, 0.07);
+  --app-danger: #E5484D;
+  --app-accent-soft: rgba(46, 172, 101, 0.15);
+  --app-accent-glow: rgba(46, 172, 101, 0.12);
+  --app-control-hover: rgba(255, 255, 255, 0.13);
+  --app-dialog-shadow: rgba(0, 0, 0, 0.62);
+  --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+  --app-grid-line: rgba(255, 255, 255, 0.055);
+  --app-frame-border: rgba(46, 172, 101, 0.35);
+  --app-subtitle-glass: rgba(17, 24, 32, 0.24);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --subtitle-size: clamp(17px, 2vw, 24px);
+  --heading-weight: 800;
+  --body-weight: 400;
+  --vertical-aspect-ratio: 9 / 16;
+  --horizontal-aspect-ratio: 16 / 9;
+  --sidebar-width: clamp(220px, 25vw, 340px);
+  --frame-padding: 16px;
+  --frame-border-width: 2px;
+  --frame-border-radius: 28px;
+  --grid-size: 32px;
+  --touch-target: 44px;
+  --modal-max-height: 90dvh;
+  --subtitle-glass-opacity: 0.24;
+  --subtitle-glass-blur: 14px;
+  --subtitle-duration: 300ms;
+  --modal-entry-scale: 0.95;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+body {
+  color: var(--app-text);
+  font-family: var(--font-family);
+  font-weight: var(--body-weight);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
+
+.ambient-glow {
+  position: fixed;
+  z-index: 0;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--app-accent-glow), transparent 35%),
+    radial-gradient(ellipse at 82% 76%, var(--app-accent-glow), transparent 38%);
+  filter: blur(60px);
+  opacity: .8;
+}
+
+.app-root {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+}
+
+.frame-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  min-width: 0;
+  min-height: 0;
+  padding: var(--frame-padding);
+  overflow: hidden;
+  border: var(--frame-border-width) solid var(--app-frame-border);
+  border-radius: var(--frame-border-radius);
+  background: rgba(15, 15, 19, .82);
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, .72),
+    0 0 32px var(--app-accent-glow);
+  transition:
+    width .28s ease,
+    height .28s ease,
+    border-radius .28s ease;
+}
+
+.app-root.is-vertical .frame-shell {
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app-root.is-horizontal .frame-shell {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 2.2vw, 25px);
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+}
+
+.step-indicator {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: stretch;
+}
+
+.visual-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--app-accent-glow), transparent 66%),
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px),
+    var(--app-bg);
+  background-size: auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), auto;
+}
+
+#sceneCanvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-host {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.controls-button {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+  background: rgba(26, 26, 32, .76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+}
+
+.controls-button:hover {
+  background: var(--app-control-hover);
+}
+
+.controls-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-root.controls-hidden .controls-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subtitle-window {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: rgba(26, 26, 32, .58);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+  text-align: center;
+}
+
+.subtitle-caption {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.subtitle-content {
+  max-width: 100%;
+  color: var(--app-text);
+  font-size: var(--subtitle-size);
+  font-weight: 750;
+  line-height: 1.42;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition:
+    opacity var(--subtitle-duration) ease,
+    transform var(--subtitle-duration) ease;
+}
+
+.subtitle-window.updating .subtitle-content {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.subtitle-glass-text {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: .12em .34em .18em;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .48em;
+  background: var(--app-subtitle-glass);
+  -webkit-backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+}
+
+.additional-text {
+  max-width: 100%;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.additional-text[hidden] {
+  display: none !important;
+}
+
+.app-root.is-vertical .workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.app-root.is-vertical .stage {
+  grid-area: 1 / 1;
+}
+
+.app-root.is-vertical .subtitle-window {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(86%, 520px);
+  max-height: 66%;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.app-root.is-vertical .subtitle-caption {
+  display: none;
+}
+
+.app-root.is-vertical .subtitle-content {
+  width: 100%;
+}
+
+.app-root.is-vertical .additional-text {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, .58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .frame-shell {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .app-header h1 {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+
+  .step-indicator {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .app-root.is-horizontal .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 30vw);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-window {
+    min-height: 0;
+    max-height: 100%;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-caption {
+    display: none;
+  }
+
+  .app-root.is-horizontal .subtitle-content {
+    font-size: clamp(12px, 3vw, 16px);
+  }
+
+  .additional-text {
+    font-size: 11px;
+  }
+
+  .app-root.is-vertical .subtitle-window {
+    width: min(88%, 420px);
+    max-height: 60%;
+  }
+}
+
+@media (max-height: 520px) {
+  .frame-shell {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-header h1 {
+    font-size: 15px;
+  }
+
+  .subtitle-window {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .subtitle-content {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+.control-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--app-modal-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.control-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.control-modal-backdrop.open {
+  display: flex;
+}
+
+.control-modal {
+  width: min(92vw, 390px);
+  max-height: var(--modal-max-height);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  color: var(--app-text);
+  background: var(--app-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px var(--app-dialog-shadow);
+  animation: control-modal-enter .24s cubic-bezier(.2, .7, .3, 1) both;
+  outline: none;
+}
+
+@keyframes control-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--modal-entry-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.control-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.control-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-control-bg);
+}
+
+.modal-close svg {
+  width: 100%;
+  height: 100%;
+}
+
+.control-step {
+  margin: 0 0 14px;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transport-controls,
+.control-segment {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.transport-controls legend,
+.control-segment legend {
+  width: 100%;
+  padding: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport-controls button,
+.control-segment button,
+.reset-control {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text);
+  background: var(--app-control-bg);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+.transport-controls button {
+  flex: 1;
+}
+
+.transport-controls button:first-of-type {
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  border-color: transparent;
+  color: #07130c;
+}
+
+.transport-controls button:hover,
+.control-segment button:hover,
+.reset-control:hover {
+  background: var(--app-control-hover);
+}
+
+.control-segment button {
+  flex: 1;
+}
+
+.control-segment button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  color: #07130c;
+  box-shadow: 0 4px 14px var(--app-accent-glow);
+}
+
+.reset-control {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.control-hotkeys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.control-hotkeys legend {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.control-hotkeys span {
+  display: contents;
+}
+
+kbd {
+  min-width: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  color: var(--app-text);
+  background: var(--app-keyboard-bg);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="app-root is-horizontal" id="appRoot">
+      <div class="frame-shell" id="frameShell">
+        <div class="app-header">
+          <h1 id="appTitle">Цифровой след: можно ли стереть свою жизнь из интернета?</h1>
+          <output class="step-indicator" id="stepIndicator" aria-live="polite">Слайд 1 / 6</output>
+        </div>
+
+        <main class="workspace" id="workspace" aria-label="Основная область приложения">
+          <div class="stage" id="stage">
+            <div class="visual-frame" id="visualFrame">
+              <canvas id="sceneCanvas">Анимированная визуализация</canvas>
+              <div class="scene-host" id="sceneHost" aria-live="off"></div>
+              <button
+                class="controls-button"
+                id="controlsButton"
+                type="button"
+                aria-label="Открыть управление слайдами"
+                aria-haspopup="dialog"
+                aria-controls="controlDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="subtitle-window" id="subtitleWindow">
+            <div class="subtitle-caption">Текущий слайд</div>
+            <div class="subtitle-content">
+              <span class="subtitle-glass-text"><span id="subtitleText" aria-live="polite"></span></span>
+            </div>
+            <p class="additional-text" id="additionalText" hidden></p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="control-modal-backdrop" id="controlBackdrop" hidden aria-hidden="true">
+  <dialog
+    class="control-modal"
+    id="controlDialog"
+    open
+    aria-modal="true"
+    aria-labelledby="controlTitle"
+    tabindex="-1"
+  >
+    <div class="control-modal-header">
+      <h2 id="controlTitle">Управление слайдами</h2>
+      <button
+        class="modal-close"
+        id="closeControlButton"
+        type="button"
+        aria-label="Закрыть окно управления"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="control-step" id="controlStepLabel">Слайд 1 / 6</p>
+
+    <fieldset class="transport-controls">
+      <legend>Воспроизведение и навигация</legend>
+      <button id="playToggleButton" type="button" data-control-action="play">Пуск</button>
+      <button id="previousStepButton" type="button" data-control-action="previous">← Назад</button>
+      <button id="nextStepButton" type="button" data-control-action="next">Вперёд →</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Автоматическое переключение</legend>
+      <button id="autoModeButton" type="button" data-mode="auto" aria-pressed="true">AUTO</button>
+      <button id="stepModeButton" type="button" data-mode="step" aria-pressed="false">STEP</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Скорость воспроизведения</legend>
+      <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+<button type="button" data-speed="1" aria-pressed="true">1×</button>
+<button type="button" data-speed="2" aria-pressed="false">2×</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Ориентация окна</legend>
+      <button id="verticalModeButton" type="button" data-orientation="vertical" aria-pressed="false">Вертикальная</button>
+      <button id="horizontalModeButton" type="button" data-orientation="horizontal" aria-pressed="true">Горизонтальная</button>
+    </fieldset>
+
+    <button class="reset-control" id="resetButton" type="button" data-control-action="reset">Сбросить воспроизведение</button>
+
+    <fieldset class="control-hotkeys">
+      <legend>Горячие клавиши</legend>
+      <span><kbd>Space</kbd> скрыть или показать кнопку управления</span>
+      <span><kbd>←</kbd> предыдущий слайд</span>
+      <span><kbd>→</kbd> следующий слайд</span>
+      <span><kbd>R</kbd> сбросить</span>
+      <span><kbd>S</kbd> AUTO / STEP</span>
+      <span><kbd>V</kbd> вертикальный / горизонтальный режим</span>
+      <span><kbd>Esc</kbd> закрыть окно</span>
+    </fieldset>
+  </dialog>
+</div>
+
+    <script>
+      const APP_CONFIG = {"steps":[{"heading":"След из данных","subtitle":"Цифровой след шире списка опубликованных фотографий.","additional_text":"Цифровой след — совокупность сведений, которые человек оставляет или которые собираются о его действиях в цифровой среде."},{"heading":"Активные и пассивные данные","subtitle":"Не все данные о тебе ты вводишь вручную.","additional_text":"Активный след создаётся публикациями и заполненными формами. Пассивный может включать журналы посещений, идентификаторы и технические метаданные."},{"heading":"Как строится профиль","subtitle":"Профиль — модель поведения, а не полная личность.","additional_text":"Сервисы могут объединять действия и сведения, чтобы персонализировать рекомендации, рекламу и функции. Выводы профиля вероятностны и могут быть ошибочными."},{"heading":"След влияет на контекст","subtitle":"Одна публикация может восприниматься вне исходного контекста.","additional_text":"Публичные публикации и профили могут быть видны будущим работодателям, учебным организациям и знакомым. Значение зависит от контекста и достоверности информации."},{"heading":"Можно ли удалить всё?","subtitle":"Право на удаление не означает стирание всех копий.","additional_text":"В некоторых правовых режимах можно запросить удаление данных при определённых условиях. Исключения, законное хранение, резервные копии и чужие копии могут ограничить результат."},{"heading":"Как управлять следом","subtitle":"Регулярная проверка настроек снижает лишний сбор данных.","additional_text":"Проверяй настройки приватности, доступы приложений и список активных аккаунтов. Перед публикацией оценивай аудиторию, срок хранения и чувствительность данных."},{"heading":"Репутация — не вся личность","subtitle":"Управляй следом, но не своди личность к профилю.","additional_text":"Цифровой след показывает отдельные фрагменты поведения и не описывает человека целиком. Осознанность важнее стремления к недостижимому абсолютному обнулению."}],"palette":{"background":"#0F0F13","panel":"rgba(26, 26, 32, 0.92)","accent":"#2EAC65","accent_dark":"#1E7A47","text":"#FFFFFF","muted_text":"#A0A0A0","subtitle_glass_color":"#111820","grid_line":"rgba(255, 255, 255, 0.055)","frame_border":"rgba(46, 172, 101, 0.35)","modal_scrim":"rgba(0, 0, 0, 0.58)","border":"rgba(255, 255, 255, 0.12)","control_background":"rgba(255, 255, 255, 0.07)","control_hover":"rgba(255, 255, 255, 0.13)","keyboard_background":"rgba(255, 255, 255, 0.06)","danger":"#E5484D","accent_soft":"rgba(46, 172, 101, 0.15)","accent_glow":"rgba(46, 172, 101, 0.12)","dialog_shadow":"rgba(0, 0, 0, 0.62)"},"visualizationFit":"contain","subtitleGlassOpacity":0.24,"timing":{"autoStartDelayMs":500,"transitionMs":600,"autoStepIntervalMs":5000,"speeds":[0.5,1,2],"defaultSpeed":1,"minSteps":6,"maxSteps":10},"behavior":{"defaultMode":"auto","defaultOrientation":"auto"}};
+      /* Цифровой след — v3 Canvas scene: семь слайдов, разные композиции. */
+(() => {
+  "use strict";
+
+  const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const TAU = Math.PI * 2;
+  const RESTART_MS = 700;
+
+  const FALLBACK = {
+    accent: "#2EAC65",
+    accent_dark: "#1E7A47",
+    text: "#FFFFFF",
+    muted_text: "#A0A0A0",
+    panel: "rgba(26, 26, 32, 0.92)",
+    border: "rgba(255, 255, 255, 0.12)",
+    danger: "#E5484D",
+    accent_soft: "rgba(46, 172, 101, 0.15)",
+    accent_glow: "rgba(46, 172, 101, 0.12)",
+    background: "#0F0F13",
+  };
+
+  /* ---------- математика и easing ---------- */
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeOutBack = (t) => {
+    const c = 1.35;
+    const x = clamp01(t);
+    return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+  };
+  const reveal = (local, delay, dur) => clamp01((local - delay) / dur);
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- текст ---------- */
+
+  function setFont(ctx, size, weight) {
+    ctx.font = (weight || 400) + " " + Math.max(1, size) + "px " + FONT;
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? line + " " + word : word;
+      if (!line || ctx.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+      } else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function fitText(ctx, text, maxWidth, maxLines, startSize, minSize, weight) {
+    let size = Math.max(minSize, startSize);
+    for (;;) {
+      setFont(ctx, size, weight);
+      const lines = wrapText(ctx, text, maxWidth);
+      if (lines.length <= maxLines || size <= minSize) return { lines, size };
+      size -= Math.max(1, Math.round(size * 0.06));
+    }
+  }
+
+  /* ---------- примитивы ---------- */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function panel(ctx, pal, x, y, w, h, opts) {
+    const o = opts || {};
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+    roundRect(ctx, x, y, w, h, o.radius === undefined ? 14 : o.radius);
+    ctx.fillStyle = o.fill || pal.panel;
+    ctx.fill();
+    ctx.lineWidth = o.lineWidth || 1.5;
+    if (o.glow) {
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 22;
+    }
+    ctx.strokeStyle = o.accent ? pal.accent : pal.border;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function chip(ctx, pal, cx, cy, text, opts) {
+    const o = opts || {};
+    setFont(ctx, o.size || 12, o.weight || 700);
+    const padX = o.padX === undefined ? (o.size || 12) * 0.85 : o.padX;
+    const w = ctx.measureText(text).width + padX * 2;
+    const h = (o.size || 12) * 1.95;
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+    roundRect(ctx, x, y, w, h, h / 2);
+    ctx.fillStyle = o.fill || pal.accent_soft;
+    ctx.fill();
+    if (o.stroke !== "none") {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = o.stroke || "rgba(46, 172, 101, 0.42)";
+      ctx.stroke();
+    }
+    ctx.fillStyle = o.color || pal.text;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 0.5);
+    ctx.restore();
+    return { x, y, w, h };
+  }
+
+  function caption(ctx, env, text, cx, y, maxW, size, alpha, maxLines) {
+    const minSize = Math.max(9, size - 3);
+    const fit = fitText(ctx, text, maxW, maxLines || 2, size, minSize, 400);
+    ctx.save();
+    ctx.globalAlpha *= alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = env.pal.muted_text;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const lh = fit.size * 1.32;
+    fit.lines.forEach((line, i) => ctx.fillText(line, cx, y + i * lh));
+    ctx.restore();
+    return fit.lines.length * lh;
+  }
+
+  function arrow(ctx, pal, x1, y1, x2, y2, opts) {
+    const o = opts || {};
+    ctx.save();
+    ctx.globalAlpha *= o.alpha === undefined ? 1 : o.alpha;
+    ctx.strokeStyle = o.color || pal.accent;
+    ctx.lineWidth = o.width || 2;
+    if (o.dash) {
+      ctx.setLineDash(o.dash);
+      ctx.lineDashOffset = -((o.time || 0) * 0.02) % 40;
+    }
+    const mx = (x1 + x2) / 2 + (o.bend || 0);
+    const my = (y1 + y2) / 2 + (o.bendY || 0);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(mx, my, x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(y2 - my, x2 - mx);
+    const s = o.head || 7;
+    ctx.beginPath();
+    ctx.moveTo(x2 + s * 0.4 * Math.cos(ang), y2 + s * 0.4 * Math.sin(ang));
+    ctx.lineTo(x2 - s * Math.cos(ang - 0.45), y2 - s * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - s * Math.cos(ang + 0.45), y2 - s * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fillStyle = o.color || pal.accent;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function withReveal(ctx, k, cx, cy, fn) {
+    if (k <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, k * 1.35);
+    const s = 0.9 + 0.1 * easeOutCubic(k);
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.translate(-cx, -cy);
+    fn();
+    ctx.restore();
+  }
+
+  /* ---------- иконки (линейные, внутри квадрата s) ---------- */
+
+  function drawIcon(ctx, name, cx, cy, s, color, lw, opts) {
+    const o = opts || {};
+    const r = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || Math.max(1.3, s * 0.085);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    switch (name) {
+      case "photo": {
+        roundRect(ctx, cx - r, cy - r * 0.72, 2 * r, r * 1.44, r * 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.42, cy - r * 0.26, r * 0.16, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.68, cy + r * 0.5);
+        ctx.lineTo(cx - r * 0.1, cy - r * 0.12);
+        ctx.lineTo(cx + r * 0.32, cy + r * 0.3);
+        ctx.lineTo(cx + r * 0.68, cy + r * 0.02);
+        ctx.stroke();
+        break;
+      }
+      case "user": {
+        ctx.arc(cx, cy - r * 0.34, r * 0.32, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.62, r * 0.56, Math.PI, TAU);
+        ctx.stroke();
+        break;
+      }
+      case "search": {
+        ctx.arc(cx - r * 0.14, cy - r * 0.14, r * 0.44, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.16, cy + r * 0.16);
+        ctx.lineTo(cx + r * 0.58, cy + r * 0.58);
+        ctx.stroke();
+        break;
+      }
+      case "chip": {
+        roundRect(ctx, cx - r * 0.55, cy - r * 0.55, r * 1.1, r * 1.1, r * 0.15);
+        ctx.stroke();
+        ctx.strokeRect(cx - r * 0.22, cy - r * 0.22, r * 0.44, r * 0.44);
+        for (const t of [-0.32, 0, 0.32]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + t * r, cy - r * 0.55);
+          ctx.lineTo(cx + t * r, cy - r * 0.92);
+          ctx.moveTo(cx + t * r, cy + r * 0.55);
+          ctx.lineTo(cx + t * r, cy + r * 0.92);
+          ctx.moveTo(cx - r * 0.55, cy + t * r);
+          ctx.lineTo(cx - r * 0.92, cy + t * r);
+          ctx.moveTo(cx + r * 0.55, cy + t * r);
+          ctx.lineTo(cx + r * 0.92, cy + t * r);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "eye": {
+        ctx.moveTo(cx - r, cy);
+        ctx.quadraticCurveTo(cx, cy - r * 0.8, cx + r, cy);
+        ctx.quadraticCurveTo(cx, cy + r * 0.8, cx - r, cy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + (o.pupilDx || 0), cy, r * 0.26, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case "doc": {
+        roundRect(ctx, cx - r * 0.55, cy - r * 0.7, r * 1.1, r * 1.4, r * 0.14);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.3, cy - r * 0.1);
+        ctx.lineTo(cx + r * 0.3, cy - r * 0.1);
+        ctx.moveTo(cx - r * 0.3, cy + r * 0.22);
+        ctx.lineTo(cx + r * 0.12, cy + r * 0.22);
+        ctx.stroke();
+        break;
+      }
+      case "lock": {
+        roundRect(ctx, cx - r * 0.52, cy - r * 0.02, r * 1.04, r * 0.86, r * 0.16);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.04, r * 0.3, Math.PI, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.36, r * 0.09, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case "trash": {
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.55, cy - r * 0.4);
+        ctx.lineTo(cx + r * 0.55, cy - r * 0.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.16, cy - r * 0.4);
+        ctx.lineTo(cx - r * 0.16, cy - r * 0.62);
+        ctx.lineTo(cx + r * 0.16, cy - r * 0.62);
+        ctx.lineTo(cx + r * 0.16, cy - r * 0.4);
+        ctx.stroke();
+        roundRect(ctx, cx - r * 0.42, cy - r * 0.28, r * 0.84, r * 1.0, r * 0.12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.14, cy - r * 0.05);
+        ctx.lineTo(cx - r * 0.14, cy + r * 0.45);
+        ctx.moveTo(cx + r * 0.14, cy - r * 0.05);
+        ctx.lineTo(cx + r * 0.14, cy + r * 0.45);
+        ctx.stroke();
+        break;
+      }
+      case "shield": {
+        ctx.moveTo(cx, cy - r * 0.72);
+        ctx.lineTo(cx + r * 0.55, cy - r * 0.45);
+        ctx.lineTo(cx + r * 0.55, cy + r * 0.12);
+        ctx.quadraticCurveTo(cx + r * 0.5, cy + r * 0.55, cx, cy + r * 0.78);
+        ctx.quadraticCurveTo(cx - r * 0.5, cy + r * 0.55, cx - r * 0.55, cy + r * 0.12);
+        ctx.lineTo(cx - r * 0.55, cy - r * 0.45);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.26, cy - r * 0.05);
+        ctx.lineTo(cx + r * 0.26, cy + r * 0.32);
+        ctx.stroke();
+        break;
+      }
+      case "refresh": {
+        ctx.arc(cx, cy, r * 0.5, -0.5, Math.PI * 1.35);
+        ctx.stroke();
+        const ax = cx + Math.cos(Math.PI * 1.35) * r * 0.5;
+        const ay = cy + Math.sin(Math.PI * 1.35) * r * 0.5;
+        const tang = Math.PI * 1.35 + Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(ax + Math.cos(tang) * r * 0.22, ay + Math.sin(tang) * r * 0.22);
+        ctx.lineTo(ax + Math.cos(tang - 2.5) * r * 0.2, ay + Math.sin(tang - 2.5) * r * 0.2);
+        ctx.lineTo(ax + Math.cos(tang + 0.7) * r * 0.24, ay + Math.sin(tang + 0.7) * r * 0.24);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
+      case "bubble": {
+        roundRect(ctx, cx - r * 0.85, cy - r * 0.62, r * 1.7, r * 1.14, r * 0.3);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.12, cy + r * 0.52);
+        ctx.lineTo(cx - r * 0.3, cy + r * 0.88);
+        ctx.lineTo(cx + r * 0.14, cy + r * 0.52);
+        ctx.stroke();
+        for (const dx of [-0.34, 0, 0.34]) {
+          ctx.beginPath();
+          ctx.arc(cx + dx * r, cy - r * 0.05, r * 0.07, 0, TAU);
+          ctx.fill();
+        }
+        break;
+      }
+      case "gear": {
+        ctx.arc(cx, cy, r * 0.34, 0, TAU);
+        ctx.stroke();
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i * TAU) / 8;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r * 0.44, cy + Math.sin(a) * r * 0.44);
+          ctx.lineTo(cx + Math.cos(a) * r * 0.64, cy + Math.sin(a) * r * 0.64);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.1, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case "calendar": {
+        roundRect(ctx, cx - r * 0.68, cy - r * 0.52, r * 1.36, r * 1.26, r * 0.14);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.32, cy - r * 0.74);
+        ctx.lineTo(cx - r * 0.32, cy - r * 0.44);
+        ctx.moveTo(cx + r * 0.32, cy - r * 0.74);
+        ctx.lineTo(cx + r * 0.32, cy - r * 0.44);
+        ctx.moveTo(cx - r * 0.68, cy - r * 0.14);
+        ctx.lineTo(cx + r * 0.68, cy - r * 0.14);
+        ctx.stroke();
+        break;
+      }
+      case "footprint": {
+        ctx.ellipse(cx, cy - r * 0.32, r * 0.26, r * 0.4, 0, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.5, r * 0.13, 0, TAU);
+        ctx.stroke();
+        break;
+      }
+      default:
+        ctx.arc(cx, cy, r * 0.4, 0, TAU);
+        ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- раскладка зон ---------- */
+
+  function layout(env) {
+    const { w, h, isVertical } = env;
+    return {
+      headTop: h * (isVertical ? 0.055 : 0.075),
+      headCx: w / 2,
+      headMaxW: w * (isVertical ? 0.88 : 0.8),
+      headMaxSize: Math.min(w * 0.075, h * 0.085, 46),
+      headMinSize: Math.max(15, Math.min(w, h) * 0.03),
+      main: isVertical
+        ? { x: w * 0.045, y: h * 0.648, w: w * 0.91, h: h * 0.276 }
+        : { x: w * 0.035, y: h * 0.3, w: w * 0.93, h: h < 520 ? h * 0.51 : h * 0.65 },
+      strip: isVertical
+        ? { x: w * 0.08, y: h * 0.218, w: w * 0.84, h: h * 0.08 }
+        : { x: w * 0.1, y: h * 0.222, w: w * 0.8, h: h * 0.05 },
+    };
+  }
+
+  /* ---------- заголовок слайда (heading — главный заголовок) ---------- */
+
+  function drawHeading(ctx, env, z) {
+    const { pal, step, local } = env;
+    const k = easeOutCubic(reveal(local, 0, 480));
+    const fit = fitText(ctx, step.heading, z.headMaxW, 2, z.headMaxSize, z.headMinSize, 800);
+    const lineH = fit.size * 1.16;
+    const totalH = fit.lines.length * lineH;
+    ctx.save();
+    ctx.globalAlpha *= k;
+    ctx.translate(0, (1 - k) * 12);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = pal.text;
+    setFont(ctx, fit.size, 800);
+    fit.lines.forEach((line, i) => ctx.fillText(line, z.headCx, z.headTop + i * lineH));
+    const uw = Math.min(z.headMaxW * 0.24, fit.size * 3.4);
+    const uh = Math.max(3, fit.size * 0.09);
+    const uy = z.headTop + totalH + Math.max(6, fit.size * 0.26);
+    roundRect(ctx, z.headCx - (uw * k) / 2, uy, uw * k, uh, uh / 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
+    ctx.restore();
+    return uy + uh;
+  }
+
+  /* ---------- фоновые частицы ---------- */
+
+  function paintAmbient(ctx, env) {
+    const { w, h, pal, time } = env;
+    const rnd = mulberry32(91);
+    ctx.save();
+    ctx.fillStyle = pal.text;
+    for (let i = 0; i < 14; i += 1) {
+      const bx = rnd() * w;
+      const baseY = rnd() * h;
+      const speed = 6 + rnd() * 14;
+      const y = (((baseY - time * 0.001 * speed) % h) + h) % h;
+      const tw = 0.05 + 0.06 * (0.5 + 0.5 * Math.sin(time / 900 + i * 1.7));
+      ctx.globalAlpha = tw;
+      ctx.beginPath();
+      ctx.arc(bx, y, 1 + rnd() * 1.4, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- общие компоненты ---------- */
+
+  function iconBadge(ctx, pal, cx, cy, radius, name, opts) {
+    const o = opts || {};
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TAU);
+    ctx.fillStyle = o.fill || pal.accent_soft;
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = o.stroke || "rgba(46, 172, 101, 0.45)";
+    ctx.stroke();
+    drawIcon(ctx, name, cx, cy, radius * 1.15, o.color || pal.accent, Math.max(1.4, radius * 0.13));
+    ctx.restore();
+  }
+
+  function cardTextColumn(ctx, env, r, title, cap, opts) {
+    const o = opts || {};
+    const { pal } = env;
+    const pad = r.w * 0.07 + 4;
+    const titleSize = o.titleSize || Math.max(12, Math.min(17, r.w * 0.085, r.h * 0.16));
+    const fit = fitText(ctx, title, r.w - pad * 2, 1, titleSize, Math.max(10, titleSize - 5), 800);
+    ctx.save();
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    setFont(ctx, fit.size, 800);
+    ctx.fillText(fit.lines[0] || "", r.x + r.w / 2, r.y + r.h * (o.titleY || 0.42));
+    ctx.restore();
+    if (cap) {
+      caption(ctx, env, cap, r.x + r.w / 2, r.y + r.h * (o.capY || 0.42) + fit.size * 1.35, r.w - pad * 2, Math.max(10, fit.size * 0.72), 0.95, o.capLines || 2);
+    }
+  }
+
+  function cardTextRow(ctx, env, r, title, cap, opts) {
+    const o = opts || {};
+    const { pal } = env;
+    const iconR = o.iconR || Math.min(r.h * 0.28, r.w * 0.16, 34);
+    const iconCx = r.x + iconR + r.w * 0.08;
+    const textX = iconCx + iconR + r.w * 0.05;
+    const maxW = r.x + r.w - textX - r.w * 0.06;
+    const titleSize = o.titleSize || Math.max(13, Math.min(20, r.h * 0.2));
+    const maxLines = o.titleLines || 1;
+    const fit = fitText(ctx, title, maxW, maxLines, titleSize, Math.max(10, titleSize - 6), 800);
+    ctx.save();
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    setFont(ctx, fit.size, 800);
+    const lineH = fit.size * 1.22;
+    fit.lines.forEach((line, i) => ctx.fillText(line, textX, r.y + r.h * 0.2 + i * lineH));
+    ctx.restore();
+    if (cap) {
+      captionLeft(ctx, env, cap, textX, r.y + r.h * 0.2 + fit.lines.length * lineH + 2, maxW, Math.max(10, fit.size * 0.66), 0.95, 2);
+    }
+    return { iconCx, iconCy: r.y + r.h / 2, iconR, textX };
+  }
+
+  function captionLeft(ctx, env, text, x, y, maxW, size, alpha, maxLines) {
+    const minSize = Math.max(9, size - 3);
+    const fit = fitText(ctx, text, maxW, maxLines || 2, size, minSize, 400);
+    ctx.save();
+    ctx.globalAlpha *= alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = env.pal.muted_text;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    const lh = fit.size * 1.32;
+    fit.lines.forEach((line, i) => ctx.fillText(line, x, y + i * lh));
+    ctx.restore();
+    return fit.lines.length * lh;
+  }
+
+  function chipsFlow(ctx, env, texts, cxCenter, yTop, maxW, size, style) {
+    const { pal } = env;
+    setFont(ctx, size, 700);
+    const padX = size * 0.85;
+    const chipH = size * 1.95;
+    const gap = size * 0.55;
+    const rows = [];
+    let row = [];
+    let rowW = 0;
+    for (const t of texts) {
+      const tw = ctx.measureText(t).width + padX * 2;
+      if (row.length && rowW + gap + tw > maxW) {
+        rows.push({ items: row, w: rowW });
+        row = [];
+        rowW = 0;
+      }
+      row.push({ t, w: tw });
+      rowW += (row.length > 1 ? gap : 0) + tw;
+    }
+    if (row.length) rows.push({ items: row, w: rowW });
+    let y = yTop;
+    for (const rowData of rows) {
+      let x = cxCenter - rowData.w / 2;
+      for (const item of rowData.items) {
+        chip(ctx, pal, x + item.w / 2, y + chipH / 2, item.t, {
+          size,
+          fill: style && style.fill ? style.fill : "rgba(255, 255, 255, 0.05)",
+          stroke: style && style.stroke ? style.stroke : "rgba(255, 255, 255, 0.16)",
+          color: style && style.color ? style.color : pal.muted_text,
+        });
+        x += item.w + gap;
+      }
+      y += chipH + gap * 0.8;
+    }
+    return y - yTop;
+  }
+
+  function trailStrip(ctx, env, x, y, w, h, count) {
+    const { pal, local, time } = env;
+    const active = Math.floor(time / 900) % count;
+    for (let i = 0; i < count; i += 1) {
+      const p = count > 1 ? i / (count - 1) : 0;
+      const fx = x + w * (0.06 + 0.88 * p);
+      const side = i % 2 === 0 ? 1 : -1;
+      const fy = y + h * 0.52 + side * h * 0.14;
+      const k = easeOutBack(reveal(local, 80 + i * 120, 420));
+      if (k <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha *= 0.9 * Math.min(1, k * 1.3);
+      ctx.translate(fx, fy);
+      ctx.rotate(side * 0.14);
+      drawIcon(ctx, "footprint", 0, 0, h * 0.52, i === active ? pal.accent : pal.muted_text, Math.max(1.2, h * 0.045));
+      ctx.restore();
+      if (i === active) {
+        const phase = (time % 900) / 900;
+        ctx.save();
+        ctx.globalAlpha = (1 - phase) * 0.5;
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(fx, fy, h * 0.3 + phase * h * 0.35, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ---------- слайд 1: След из данных ---------- */
+
+  function slide1(ctx, env, z) {
+    const { pal, local, time, w } = env;
+    const items = [
+      { icon: "photo", t: "Публикации", c: "Фото и комментарии" },
+      { icon: "user", t: "Аккаунты", c: "Профили и настройки" },
+      { icon: "search", t: "Действия", c: "Поиск и просмотры" },
+      { icon: "chip", t: "Устройства", c: "Технические сведения" },
+    ];
+    const m = z.main;
+    if (env.isVertical) {
+      trailStrip(ctx, env, z.strip.x, z.strip.y, z.strip.w, z.strip.h, 4);
+      const gap = Math.min(m.w, m.h) * 0.05;
+      const cw = (m.w - gap) / 2;
+      const ch = (m.h - gap) / 2;
+      items.forEach((it, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const r = { x: m.x + col * (cw + gap), y: m.y + row * (ch + gap), w: cw, h: ch };
+        const k = easeOutBack(reveal(local, 140 + i * 150, 520));
+        withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+          panel(ctx, pal, r.x, r.y, r.w, r.h, { radius: Math.min(16, r.h * 0.18) });
+          iconBadge(ctx, pal, r.x + r.w / 2, r.y + r.h * 0.26, Math.min(r.h * 0.17, r.w * 0.13), it.icon);
+          cardTextColumn(ctx, env, r, it.t, it.c, { titleY: 0.5, capY: 0.5 });
+        });
+      });
+    } else {
+      const trailRect = { x: m.x + m.w * 0.04, y: m.y + m.h * 0.02, w: m.w * 0.92, h: m.h * 0.4 };
+      trailStrip(ctx, env, trailRect.x, trailRect.y, trailRect.w, trailRect.h, 6);
+      const rowY = m.y + m.h * 0.52;
+      const rowH = m.h * 0.44;
+      const gap = m.w * 0.022;
+      const cw = (m.w - gap * 3) / 4;
+      items.forEach((it, i) => {
+        const r = { x: m.x + i * (cw + gap), y: rowY, w: cw, h: rowH };
+        const k = easeOutBack(reveal(local, 160 + i * 150, 520));
+        const anchorX = trailRect.x + trailRect.w * (0.1 + 0.8 * (i / 3));
+        arrow(ctx, pal, r.x + r.w / 2, rowY - 6, anchorX, trailRect.y + trailRect.h * 0.78, {
+          alpha: 0.4 * easeOutCubic(reveal(local, 380 + i * 130, 500)),
+          dash: [5, 7],
+          time,
+          width: 1.6,
+          head: 6,
+        });
+        withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+          panel(ctx, pal, r.x, r.y, r.w, r.h, { radius: Math.min(18, r.h * 0.2) });
+          iconBadge(ctx, pal, r.x + r.w / 2, r.y + r.h * 0.3, Math.min(r.h * 0.17, cw * 0.12), it.icon);
+          cardTextColumn(ctx, env, r, it.t, it.c, { titleY: 0.52, capY: 0.52 });
+        });
+      });
+    }
+    void w;
+  }
+
+  /* ---------- слайд 2: Активные и пассивные данные ---------- */
+
+  function slide2(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const gap = m.w * 0.04;
+    const cw = (m.w - gap) / 2;
+    const rL = { x: m.x, y: m.y, w: cw, h: m.h };
+    const rR = { x: m.x + cw + gap, y: m.y, w: cw, h: m.h };
+    const kL = easeOutBack(reveal(local, 60, 540));
+    const kR = easeOutBack(reveal(local, 260, 540));
+
+    withReveal(ctx, kL, rL.x + rL.w / 2, rL.y + rL.h / 2, () => {
+      panel(ctx, pal, rL.x, rL.y, rL.w, rL.h, { accent: true, glow: true, radius: Math.min(20, rL.h * 0.1) });
+      const icR = Math.min(rL.w * 0.13, rL.h * 0.13, 40);
+      const icY = rL.y + rL.h * 0.18;
+      for (let i = 0; i < 3; i += 1) {
+        const phase = ((time / 1500 + i / 3) % 1);
+        ctx.save();
+        ctx.globalAlpha = (1 - phase) * 0.4;
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rL.x + rL.w / 2, icY, icR * (1 + phase * 1.6), 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+      iconBadge(ctx, pal, rL.x + rL.w / 2, icY, icR, "user", { fill: pal.accent_soft });
+      cardTextColumn(ctx, env, rL, "Активный след", "Публикую и сообщаю", { titleY: 0.36, capY: 0.36, titleSize: Math.max(13, Math.min(19, rL.w * 0.075)) });
+      chipsFlow(ctx, env, ["Публикации", "Заполненные формы"], rL.x + rL.w / 2, rL.y + rL.h * 0.56, rL.w * 0.86, Math.max(10, Math.min(12, rL.w * 0.055)));
+      caption(ctx, env, "Данные вводишь ты сам", rL.x + rL.w / 2, rL.y + rL.h * 0.87, rL.w * 0.8, 11, 0.75, 1);
+    });
+
+    withReveal(ctx, kR, rR.x + rR.w / 2, rR.y + rR.h / 2, () => {
+      panel(ctx, pal, rR.x, rR.y, rR.w, rR.h, { radius: Math.min(20, rR.h * 0.1) });
+      const icR = Math.min(rR.w * 0.13, rR.h * 0.13, 40);
+      const icY = rR.y + rR.h * 0.18;
+      const icCx = rR.x + rR.w / 2;
+      ctx.save();
+      ctx.globalAlpha *= 1;
+      ctx.beginPath();
+      ctx.moveTo(icCx - icR * 0.95, icY);
+      ctx.quadraticCurveTo(icCx, icY - icR * 0.78, icCx + icR * 0.95, icY);
+      ctx.quadraticCurveTo(icCx, icY + icR * 0.78, icCx - icR * 0.95, icY);
+      ctx.strokeStyle = pal.muted_text;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(icCx + Math.sin(time / 1100) * icR * 0.22, icY, icR * 0.26, 0, TAU);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+      ctx.restore();
+      cardTextColumn(ctx, env, rR, "Пассивный след", "Сервис фиксирует события", { titleY: 0.36, capY: 0.36, titleSize: Math.max(13, Math.min(19, rR.w * 0.075)) });
+      chipsFlow(ctx, env, ["Журналы посещений", "Идентификаторы", "Метаданные"], rR.x + rR.w / 2, rR.y + rR.h * 0.56, rR.w * 0.86, Math.max(10, Math.min(12, rR.w * 0.055)));
+      const n = 16;
+      const stripW = rR.w * 0.66;
+      const sy = rR.y + rR.h - 9;
+      const p = (time / 380) % (n + 6);
+      for (let i = 0; i < n; i += 1) {
+        const dx = icCx - stripW / 2 + (stripW / (n - 1)) * i;
+        const lit = i < p ? clamp01(1 - (p - i) / 5) : 0;
+        ctx.save();
+        ctx.globalAlpha = 0.18 + lit * 0.7;
+        ctx.strokeStyle = lit > 0.05 ? pal.accent : pal.muted_text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dx, sy - 3.5);
+        ctx.lineTo(dx, sy + 3.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+
+  /* ---------- слайд 3: Как строится профиль ---------- */
+
+  function slide3(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const isV = env.isVertical;
+    const sigW = m.w * (isV ? 0.32 : 0.24);
+    const sigH = m.h * (isV ? 0.42 : 0.3);
+    const profW = m.w * (isV ? 0.44 : 0.36);
+    const profH = m.h * (isV ? 0.94 : 0.78);
+    const profX = m.x + m.w - profW;
+    const profY = m.y + (m.h - profH) / 2;
+    const hubX = m.x + sigW + (m.w - sigW - profW) * 0.5;
+    const hubY = m.y + m.h * 0.42;
+    const hubR = Math.min(m.h * 0.1, 26);
+    const signals = [
+      { icon: "search", t: "Действия" },
+      { icon: "gear", t: "Настройки" },
+    ];
+
+    signals.forEach((sg, i) => {
+      const r = { x: m.x, y: m.y + i * (sigH + m.h * 0.1), w: sigW, h: sigH };
+      const k = easeOutBack(reveal(local, 100 + i * 180, 520));
+      withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+        panel(ctx, pal, r.x, r.y, r.w, r.h, { radius: Math.min(14, r.h * 0.16) });
+        iconBadge(ctx, pal, r.x + r.w / 2, r.y + r.h * 0.3, Math.min(r.h * 0.19, r.w * 0.16), sg.icon);
+        cardTextColumn(ctx, env, r, sg.t, null, { titleY: 0.58, titleSize: Math.max(11, Math.min(15, r.w * 0.09)) });
+      });
+      arrow(ctx, pal, r.x + r.w, r.y + r.h / 2, hubX - hubR * 0.7, hubY + (i - 0.5) * hubR, {
+        alpha: 0.55 * easeOutCubic(reveal(local, 420 + i * 120, 500)),
+        dash: [4, 6],
+        time,
+        width: 1.6,
+        head: 6,
+      });
+    });
+
+    const rnd = mulberry32(7);
+    for (let i = 0; i < 3; i += 1) {
+      const dx = m.x + sigW * 0.4 + rnd() * sigW * 0.7;
+      const dy = m.y + m.h * (0.12 + rnd() * 0.76);
+      const k = reveal(local, 300 + i * 140, 500);
+      ctx.save();
+      ctx.globalAlpha = 0.5 * k;
+      ctx.fillStyle = pal.muted_text;
+      ctx.beginPath();
+      ctx.arc(dx, dy + Math.sin(time / 800 + i * 2.1) * 3, Math.max(2.5, m.h * 0.014), 0, TAU);
+      ctx.fill();
+      ctx.restore();
+      arrow(ctx, pal, dx, dy, hubX - hubR * 0.8, hubY, {
+        alpha: 0.3 * k,
+        dash: [3, 6],
+        time,
+        width: 1.2,
+        head: 5,
+        color: pal.muted_text,
+      });
+    }
+
+    const kHub = easeOutBack(reveal(local, 360, 520));
+    withReveal(ctx, kHub, hubX, hubY, () => {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i * TAU) / 6 + time / 2600;
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(hubX + Math.cos(a) * hubR * 0.7, hubY + Math.sin(a) * hubR * 0.7);
+        ctx.lineTo(hubX + Math.cos(a) * hubR * 1.35, hubY + Math.sin(a) * hubR * 1.35);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(hubX, hubY, hubR * 0.62, 0, TAU);
+      ctx.fillStyle = pal.accent_soft;
+      ctx.fill();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+      chip(ctx, pal, hubX, hubY + hubR * 1.9, isV ? "Связи" : "Сопоставление данных", { size: Math.max(9.5, Math.min(11.5, m.h * 0.05)), alpha: kHub });
+    });
+
+    const kP = easeOutBack(reveal(local, 480, 560));
+    withReveal(ctx, kP, profX + profW / 2, profY + profH / 2, () => {
+      panel(ctx, pal, profX, profY, profW, profH, { accent: true, glow: true, radius: Math.min(18, profH * 0.12) });
+      iconBadge(ctx, pal, profX + profW / 2, profY + profH * 0.14, Math.min(profH * 0.11, profW * 0.14), "user");
+      cardTextColumn(ctx, env, { x: profX, y: profY, w: profW, h: profH }, "Профиль", null, { titleY: 0.26, titleSize: Math.max(13, Math.min(18, profW * 0.09)) });
+      caption(ctx, env, "Предположения о предпочтениях", profX + profW / 2, profY + profH * 0.26 + Math.max(13, Math.min(18, profW * 0.09)) * 1.4, profW * 0.86, 11, 0.9, 2);
+      const bars = [0.72, 0.48, 0.86];
+      const barMaxW = profW * 0.62;
+      const barY0 = profY + profH * 0.54;
+      bars.forEach((bw, i) => {
+        const wob = 0.94 + 0.06 * Math.sin(time / 700 + i * 1.4);
+        const bw2 = barMaxW * bw * wob;
+        const by = barY0 + i * profH * 0.13;
+        const bx = profX + profW * 0.12;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.2;
+        roundRect(ctx, bx, by, barMaxW, Math.max(7, profH * 0.05), profH * 0.025);
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        roundRect(ctx, bx, by, Math.max(6, bw2), Math.max(7, profH * 0.05), profH * 0.025);
+        ctx.fillStyle = pal.accent_soft;
+        ctx.fill();
+        ctx.restore();
+        setFont(ctx, Math.max(10, profH * 0.055), 700);
+        ctx.fillStyle = pal.muted_text;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("?", bx + barMaxW + profW * 0.05, by + profH * 0.025);
+      });
+      caption(ctx, env, "Могут быть неточными", profX + profW / 2, profY + profH * 0.92, profW * 0.9, 10, 0.7, 1);
+    });
+  }
+
+  /* ---------- слайд 4: След влияет на контекст ---------- */
+
+  function slide4(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const isV = env.isVertical;
+    const audiences = ["Работодатель", "Учебная организация", "Знакомые"];
+    const postW = m.w * (isV ? 0.44 : 0.3);
+    const postH = m.h * (isV ? 0.78 : 0.6);
+    const post = { x: m.x, y: m.y + (m.h - postH) / 2, w: postW, h: postH };
+
+    const kPost = easeOutBack(reveal(local, 60, 540));
+    withReveal(ctx, kPost, post.x + post.w / 2, post.y + post.h / 2, () => {
+      panel(ctx, pal, post.x, post.y, post.w, post.h, { accent: true, glow: true, radius: Math.min(18, postH * 0.14) });
+      for (let i = 0; i < 3; i += 1) {
+        const phase = (time / 1700 + i / 3) % 1;
+        ctx.save();
+        ctx.globalAlpha = (1 - phase) * 0.32;
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, post.x - phase * post.w * 0.12, post.y - phase * post.h * 0.14, post.w * (1 + phase * 0.24), post.h * (1 + phase * 0.28), Math.min(24, postH * 0.18));
+        ctx.stroke();
+        ctx.restore();
+      }
+      iconBadge(ctx, pal, post.x + post.w / 2, post.y + post.h * 0.24, Math.min(post.h * 0.14, post.w * 0.16), "photo");
+      cardTextColumn(ctx, env, post, "Публикация", "Исходный смысл", { titleY: 0.45, capY: 0.45, titleSize: Math.max(13, Math.min(18, postW * 0.1)) });
+      chip(ctx, pal, post.x + post.w / 2, post.y + post.h * 0.76, "Дата · обстоятельства", { size: Math.max(9.5, Math.min(11.5, postW * 0.06)), alpha: kPost });
+    });
+
+    const grpX = m.x + postW + m.w * 0.06;
+    const grpW = m.x + m.w - grpX;
+    if (isV) {
+      const cardH = m.h * 0.21;
+      const gapY = m.h * 0.04;
+      audiences.forEach((name, i) => {
+        const r = { x: grpX, y: m.y + i * (cardH + gapY), w: grpW, h: cardH };
+        const k = easeOutBack(reveal(local, 260 + i * 170, 520));
+        arrow(ctx, pal, post.x + post.w, post.y + post.h / 2, r.x - 4, r.y + r.h / 2, {
+          alpha: 0.5 * easeOutCubic(reveal(local, 420 + i * 140, 500)),
+          dash: [5, 7],
+          time,
+          width: 1.6,
+          head: 6,
+          bendY: (i - 1) * 18,
+        });
+        withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+          panel(ctx, pal, r.x, r.y, r.w, r.h, { radius: Math.min(14, r.h * 0.24) });
+          const badge = cardTextRow(ctx, env, r, name, null, { iconR: Math.min(r.h * 0.26, 13), titleSize: Math.max(10.5, Math.min(14, r.w * 0.075)), titleLines: 2 });
+          iconBadge(ctx, pal, badge.iconCx, badge.iconCy, badge.iconR, "bubble");
+        });
+      });
+      chip(ctx, pal, m.x + m.w / 2, m.y + m.h - 4, "Аудитория · разные интерпретации", { size: Math.max(9.5, Math.min(11, m.w * 0.031)), alpha: easeOutCubic(reveal(local, 700, 500)) });
+    } else {
+      const rowY = m.y + m.h * 0.34;
+      const cardH = m.h * 0.36;
+      const gapX = m.w * 0.025;
+      const cardW = (grpW - gapX * 2) / 3;
+      chip(ctx, pal, grpX + grpW / 2, m.y + m.h * 0.16, "Аудитория · разные интерпретации", { size: 12, alpha: easeOutCubic(reveal(local, 700, 500)) });
+      audiences.forEach((name, i) => {
+        const r = { x: grpX + i * (cardW + gapX), y: rowY, w: cardW, h: cardH };
+        const k = easeOutBack(reveal(local, 260 + i * 170, 520));
+        arrow(ctx, pal, post.x + post.w, post.y + post.h / 2, r.x - 4, r.y + r.h / 2, {
+          alpha: 0.5 * easeOutCubic(reveal(local, 420 + i * 140, 500)),
+          dash: [5, 7],
+          time,
+          width: 1.6,
+          head: 6,
+          bendY: (i - 1) * 26,
+        });
+        withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+          panel(ctx, pal, r.x, r.y, r.w, r.h, { radius: 16 });
+          iconBadge(ctx, pal, r.x + r.w / 2, r.y + r.h * 0.3, Math.min(r.h * 0.18, r.w * 0.14), "bubble");
+          cardTextColumn(ctx, env, r, name, null, { titleY: 0.56, titleSize: Math.max(12, Math.min(15, r.w * 0.075)) });
+        });
+      });
+      caption(ctx, env, "Каждая аудитория видит запись по-своему", grpX + grpW / 2, rowY + cardH + 14, grpW, 12, 0.75, 1);
+    }
+  }
+
+  /* ---------- слайд 5: Можно ли удалить всё? ---------- */
+
+  function slide5(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const isV = env.isVertical;
+    const nodeR = Math.min(m.h * 0.17, m.w * 0.11, 44);
+    const nodeCx = m.x + m.w / 2;
+    const nodeCy = m.y + (isV ? m.h * 0.15 : m.h * 0.4);
+
+    const kNode = easeOutBack(reveal(local, 60, 540));
+    withReveal(ctx, kNode, nodeCx, nodeCy, () => {
+      ctx.save();
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.arc(nodeCx, nodeCy, nodeR, 0, TAU);
+      ctx.fillStyle = pal.accent_soft;
+      ctx.fill();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      drawIcon(ctx, "trash", nodeCx, nodeCy, nodeR * 1.05, pal.accent, Math.max(1.6, nodeR * 0.1));
+      chip(ctx, pal, nodeCx, nodeCy + nodeR + 12, "Запрос на удаление", { size: Math.max(10, Math.min(12.5, m.w * 0.034)), alpha: kNode });
+    });
+
+    const groupsY = m.y + (isV ? m.h * 0.46 : m.h * 0.1);
+    const groupsH = m.y + m.h - groupsY;
+    const leftW = m.w * (isV ? 0.45 : 0.27);
+    const rightW = m.w * (isV ? 0.5 : 0.3);
+    const leftR = { x: m.x, y: groupsY, w: leftW, h: groupsH };
+    const rightR = { x: m.x + m.w - rightW, y: groupsY, w: rightW, h: groupsH };
+
+    arrow(ctx, pal, nodeCx - nodeR * 0.8, nodeCy + nodeR * 0.55, leftR.x + leftR.w * 0.55, leftR.y - 6, {
+      alpha: 0.55 * easeOutCubic(reveal(local, 360, 500)),
+      dash: [5, 7],
+      time,
+      width: 1.8,
+      head: 7,
+    });
+    arrow(ctx, pal, nodeCx + nodeR * 0.8, nodeCy + nodeR * 0.55, rightR.x + rightR.w * 0.5, rightR.y - 6, {
+      alpha: 0.45 * easeOutCubic(reveal(local, 480, 500)),
+      dash: [5, 7],
+      time,
+      width: 1.8,
+      head: 7,
+      color: pal.danger,
+    });
+    const midX = (nodeCx + rightR.x + rightR.w * 0.5) / 2;
+    const midY = (nodeCy + rightR.y) / 2;
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(reveal(local, 560, 400)) * 0.9;
+    setFont(ctx, Math.max(11, nodeR * 0.4), 800);
+    ctx.fillStyle = pal.danger;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("×", midX, midY);
+    ctx.restore();
+
+    const kL = easeOutBack(reveal(local, 300, 540));
+    withReveal(ctx, kL, leftR.x + leftR.w / 2, leftR.y + leftR.h / 2, () => {
+      panel(ctx, pal, leftR.x, leftR.y, leftR.w, leftR.h, { radius: Math.min(16, leftR.h * 0.14) });
+      chip(ctx, pal, leftR.x + leftR.w / 2, leftR.y + leftR.h * 0.16, "Можно запросить", { size: Math.max(9.5, Math.min(11.5, leftR.w * 0.06)) });
+      const tileCy = leftR.y + leftR.h * 0.52;
+      const phase = (time / 2600 + 0.25) % 1;
+      let tileAlpha = 1;
+      if (phase > 0.5 && phase < 0.72) tileAlpha = 1 - (phase - 0.5) / 0.22;
+      else if (phase >= 0.72 && phase < 0.85) tileAlpha = 0;
+      else if (phase >= 0.85) tileAlpha = (phase - 0.85) / 0.15;
+      ctx.save();
+      ctx.globalAlpha *= tileAlpha;
+      iconBadge(ctx, pal, leftR.x + leftR.w / 2, tileCy - 8, Math.min(leftR.h * 0.18, leftR.w * 0.14, 18), "doc");
+      caption(ctx, env, "Данные у контролёра", leftR.x + leftR.w / 2, tileCy + 10, leftR.w * 0.9, Math.max(10, Math.min(11.5, leftR.w * 0.075)), 0.95, 1);
+      ctx.restore();
+      if (phase > 0.45 && phase < 0.8) {
+        const q = (phase - 0.45) / 0.35;
+        const rndD = mulberry32(23);
+        for (let i = 0; i < 9; i += 1) {
+          const ang = rndD() * TAU;
+          const dist = q * leftR.w * 0.4;
+          ctx.save();
+          ctx.globalAlpha = (1 - q) * 0.7;
+          ctx.fillStyle = pal.muted_text;
+          ctx.beginPath();
+          ctx.arc(leftR.x + leftR.w / 2 + Math.cos(ang) * dist, tileCy + Math.sin(ang) * dist * 0.6, 2, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    });
+
+    const kR = easeOutBack(reveal(local, 440, 540));
+    withReveal(ctx, kR, rightR.x + rightR.w / 2, rightR.y + rightR.h / 2, () => {
+      panel(ctx, pal, rightR.x, rightR.y, rightR.w, rightR.h, { radius: Math.min(16, rightR.h * 0.14) });
+      chip(ctx, pal, rightR.x + rightR.w / 2, rightR.y + rightR.h * 0.16, "Могут сохраниться", { size: Math.max(9.5, Math.min(11.5, rightR.w * 0.06)) });
+      const rows = ["Исключения", "Резервные копии", "Чужие копии"];
+      const rowH = rightR.h * 0.22;
+      rows.forEach((name, i) => {
+        const ry = rightR.y + rightR.h * (0.36 + i * 0.2);
+        const shake = Math.sin(time / 130 + i * 2.4) * 0.8;
+        ctx.save();
+        ctx.translate(shake, 0);
+        roundRect(ctx, rightR.x + rightR.w * 0.08, ry - rowH * 0.42, rightR.w * 0.84, rowH * 0.84, Math.min(10, rowH * 0.35));
+        ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.border;
+        ctx.stroke();
+        drawIcon(ctx, "lock", rightR.x + rightR.w * 0.19, ry, Math.min(rowH * 0.62, 17), pal.muted_text, 1.4);
+        setFont(ctx, Math.max(9.5, Math.min(11, rightR.w * 0.066)), 600);
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(name, rightR.x + rightR.w * 0.29, ry + 0.5);
+        ctx.restore();
+      });
+    });
+  }
+
+  /* ---------- слайд 6: Как управлять следом ---------- */
+
+  function slide6(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const isV = env.isVertical;
+    const steps = [
+      { icon: "search", t: "Проверить", c: "Аккаунты и настройки" },
+      { icon: "shield", t: "Ограничить", c: "Лишние разрешения" },
+      { icon: "trash", t: "Удалить", c: "Ненужные публикации" },
+      { icon: "refresh", t: "Контролировать", c: "Повторять проверку" },
+    ];
+    const active = Math.floor(time / 1700) % 4;
+    const cells = [];
+    if (isV) {
+      const cw = m.w * 0.44;
+      const ch = m.h * 0.42;
+      cells.push(
+        { x: m.x, y: m.y, w: cw, h: ch },
+        { x: m.x + m.w - cw, y: m.y, w: cw, h: ch },
+        { x: m.x + m.w - cw, y: m.y + m.h - ch, w: cw, h: ch },
+        { x: m.x, y: m.y + m.h - ch, w: cw, h: ch },
+      );
+    } else {
+      const gapX = m.w * 0.045;
+      const cw = (m.w - gapX * 3) / 4;
+      const ch = m.h * 0.52;
+      const cy = m.y + m.h * 0.22;
+      for (let i = 0; i < 4; i += 1) cells.push({ x: m.x + i * (cw + gapX), y: cy, w: cw, h: ch });
+    }
+
+    const edges = [
+      [cells[0], cells[1]],
+      [cells[1], cells[2]],
+      [cells[2], cells[3]],
+      [cells[3], cells[0]],
+    ];
+    edges.forEach((pair, i) => {
+      const [a, b] = pair;
+      const isActive = i === active;
+      const k = reveal(local, 200 + i * 130, 480);
+      if (isV) {
+        const from = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+        const to = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+        const dx = Math.sign(to.x - from.x);
+        const dy = Math.sign(to.y - from.y);
+        arrow(ctx, pal, from.x + dx * a.w * 0.52, from.y + dy * a.h * 0.52, to.x - dx * b.w * 0.5, to.y - dy * b.h * 0.5, {
+          alpha: (isActive ? 0.85 : 0.3) * k,
+          dash: [4, 6],
+          time,
+          width: isActive ? 2.2 : 1.6,
+          head: 7,
+        });
+      } else {
+        arrow(ctx, pal, a.x + a.w + 3, a.y + a.h / 2, b.x - 5, b.y + b.h / 2, {
+          alpha: (isActive ? 0.85 : 0.3) * k,
+          dash: [4, 6],
+          time,
+          width: isActive ? 2.2 : 1.6,
+          head: 7,
+        });
+      }
+    });
+    if (!isV) {
+      const a = cells[3];
+      const b = cells[0];
+      const k = reveal(local, 620, 500);
+      ctx.save();
+      ctx.globalAlpha = 0.4 * k;
+      ctx.strokeStyle = pal.muted_text;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 7]);
+      ctx.lineDashOffset = -(time * 0.02) % 40;
+      ctx.beginPath();
+      ctx.moveTo(a.x + a.w * 0.72, a.y - 6);
+      ctx.quadraticCurveTo(m.x + m.w / 2, a.y - m.h * 0.22, b.x + b.w * 0.28, b.y - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    const qa = (time % 1700) / 1700;
+    const q = easeInOut(qa);
+    const [fa, ta] = edges[active];
+    const dotFrom = { x: fa.x + fa.w / 2, y: fa.y + fa.h / 2 };
+    const dotTo = { x: ta.x + ta.w / 2, y: ta.y + ta.h / 2 };
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.shadowColor = pal.accent_glow;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath();
+    ctx.arc(lerp(dotFrom.x, dotTo.x, q), lerp(dotFrom.y, dotTo.y, q), Math.max(4, m.h * 0.022), 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    steps.forEach((st, i) => {
+      const r = cells[i];
+      const isActive = i === active;
+      const k = easeOutBack(reveal(local, 80 + i * 150, 520));
+      withReveal(ctx, k, r.x + r.w / 2, r.y + r.h / 2, () => {
+        panel(ctx, pal, r.x, r.y, r.w, r.h, { accent: isActive, glow: isActive, radius: Math.min(16, r.h * 0.18) });
+        iconBadge(ctx, pal, r.x + r.w / 2, r.y + r.h * 0.26, Math.min(r.h * 0.16, r.w * 0.13), st.icon, {
+          fill: isActive ? pal.accent_soft : "rgba(255, 255, 255, 0.05)",
+          stroke: isActive ? "rgba(46, 172, 101, 0.55)" : "rgba(255, 255, 255, 0.16)",
+          color: isActive ? pal.accent : pal.muted_text,
+        });
+        cardTextColumn(ctx, env, r, st.t, st.c, {
+          titleY: 0.48,
+          capY: 0.48,
+          titleSize: Math.max(12, Math.min(16, r.w * 0.088)),
+          capLines: 2,
+        });
+      });
+    });
+  }
+
+  function easeInOut(t) {
+    const x = clamp01(t);
+    return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  }
+
+  /* ---------- слайд 7: Репутация — не вся личность ---------- */
+
+  function slide7(ctx, env, z) {
+    const { pal, local, time } = env;
+    const m = z.main;
+    const isV = env.isVertical;
+    const midX = m.x + m.w * 0.5;
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(midX, m.y + m.h * 0.06);
+    ctx.lineTo(midX, m.y + m.h * 0.94);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    const unit = isV ? Math.min(m.h * 0.62, m.w * 0.42) : Math.min(m.h * 0.52, m.w * 0.2);
+
+    const profCx = m.x + m.w * 0.24;
+    const profCy = m.y + m.h * 0.4;
+    const kProf = easeOutBack(reveal(local, 80, 560));
+    withReveal(ctx, kProf, profCx, profCy, () => {
+      const cell = unit * 0.115;
+      const pattern = [
+        [0, 1, 1, 0],
+        [1, 1, 1, 1],
+        [1, 1, 0, 1],
+        [0, 1, 1, 0],
+        [1, 0, 1, 0],
+      ];
+      const rndP = mulberry32(41);
+      pattern.forEach((rowCols, row) => {
+        rowCols.forEach((v, col) => {
+          if (!v) return;
+          const px = profCx + (col - 1.5) * cell * 1.18;
+          const py = profCy + (row - 2.5) * cell * 1.18 + Math.sin(time / 1300 + row * 1.3 + col) * cell * 0.1;
+          const isAccent = rndP() < 0.22;
+          ctx.save();
+          ctx.globalAlpha *= isAccent ? 0.95 : 0.5;
+          roundRect(ctx, px - cell * 0.44, py - cell * 0.44, cell * 0.88, cell * 0.88, cell * 0.22);
+          ctx.fillStyle = isAccent ? pal.accent : pal.muted_text;
+          ctx.fill();
+          ctx.restore();
+        });
+      });
+      chip(ctx, pal, profCx, m.y + m.h * 0.74, "Цифровой профиль", { size: Math.max(10, Math.min(12.5, unit * 0.09)), alpha: kProf });
+      caption(ctx, env, "Фрагменты и сигналы", profCx, m.y + m.h * 0.8, m.w * 0.4, 11, 0.75, 1);
+    });
+
+    const persCx = m.x + m.w * 0.75;
+    const persCy = m.y + m.h * 0.38;
+    const kPers = easeOutBack(reveal(local, 260, 620));
+    withReveal(ctx, kPers, persCx, persCy, () => {
+      ctx.save();
+      ctx.globalAlpha *= 0.4;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.ellipse(persCx, persCy, unit * 0.56, unit * 0.28, -0.18, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 26;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = Math.max(2, unit * 0.03);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(persCx, persCy - unit * 0.3, unit * 0.17, 0, TAU);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(persCx, persCy + unit * 0.42, unit * 0.34, Math.PI, TAU);
+      ctx.stroke();
+      ctx.restore();
+      const orbit = [
+        { t: "Опыт", a: 0.4 },
+        { t: "Цели", a: 0.4 + (TAU / 3) },
+        { t: "Поступки", a: 0.4 + (TAU * 2) / 3 },
+      ];
+      orbit.forEach((o) => {
+        const ang = o.a + time / 3200;
+        const ox = persCx + Math.cos(ang) * unit * 0.56;
+        const oy = persCy + Math.sin(ang) * unit * 0.28 - unit * 0.06;
+        chip(ctx, pal, ox, oy, o.t, {
+          size: Math.max(9.5, Math.min(11.5, unit * 0.08)),
+          alpha: kPers * 0.95,
+          fill: "rgba(14, 17, 23, 0.92)",
+          stroke: "rgba(46, 172, 101, 0.5)",
+          color: pal.text,
+        });
+      });
+      chip(ctx, pal, persCx, m.y + m.h * 0.74, "Человек", { size: Math.max(10, Math.min(12.5, unit * 0.09)), alpha: kPers, fill: pal.accent_soft });
+      caption(ctx, env, "Опыт, цели и поступки", persCx, m.y + m.h * 0.8, m.w * 0.44, 11, 0.75, 1);
+    });
+  }
+
+  /* ---------- время слайда ---------- */
+
+  const seenSteps = new Map();
+  let lastElapsed = -1;
+
+  function computeLocal(frame) {
+    const t = frame.elapsedMs;
+    if (t < lastElapsed) seenSteps.clear();
+    lastElapsed = t;
+    const idx = frame.stepIndex;
+    const stored = seenSteps.get(idx);
+    const inTransition = frame.fromStepIndex !== frame.toStepIndex;
+    if (inTransition && idx === frame.toStepIndex) {
+      if (stored === undefined || stored > t || t - stored > RESTART_MS) seenSteps.set(idx, t);
+    } else if (stored === undefined) {
+      seenSteps.set(idx, t);
+    }
+    return Math.max(0, t - seenSteps.get(idx));
+  }
+
+  /* ---------- точка входа ---------- */
+
+  const PAINTERS = [slide1, slide2, slide3, slide4, slide5, slide6, slide7];
+
+  window.AppScene = {
+    reset() {
+      seenSteps.clear();
+      lastElapsed = -1;
+    },
+    draw(context, frame) {
+      const w = frame.width;
+      const h = frame.height;
+      if (!w || !h || w < 10 || h < 10) return;
+      const pal = Object.assign({}, FALLBACK, frame.palette || {});
+      const env = {
+        w,
+        h,
+        pal,
+        isVertical: Boolean(frame.isVertical),
+        step: frame.step,
+        stepIndex: frame.stepIndex,
+        time: frame.elapsedMs,
+        local: computeLocal(frame),
+      };
+      paintAmbient(context, env);
+      const z = layout(env);
+      drawHeading(context, env, z);
+      const painter = PAINTERS[frame.stepIndex % PAINTERS.length];
+      painter(context, env, z);
+    },
+  };
+})();
+      (() => {
+  "use strict";
+
+  function init(options) {
+    const root = options.root;
+    const appRoot = options.appRoot;
+    const onAction = options.onAction;
+    const dialog = root.querySelector("#controlDialog");
+    const closeButton = root.querySelector("#closeControlButton");
+    let returnFocusTo = null;
+
+    function isOpen() {
+      return root.classList.contains("open");
+    }
+
+    function open() {
+      if (isOpen()) return;
+      returnFocusTo = document.activeElement;
+      root.hidden = false;
+      root.setAttribute("aria-hidden", "false");
+      root.classList.add("open");
+      document.body.classList.add("modal-open");
+      appRoot.inert = true;
+      dialog.focus();
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      root.classList.remove("open");
+      root.hidden = true;
+      root.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      appRoot.inert = false;
+      if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+        returnFocusTo.focus();
+      }
+    }
+
+    function dispatch(action, value) {
+      if (typeof onAction === "function") onAction(action, value);
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+
+      if (button === closeButton) {
+        close();
+        return;
+      }
+
+      if (button.dataset.controlAction) {
+        dispatch(button.dataset.controlAction);
+        return;
+      }
+
+      if (button.dataset.mode) {
+        dispatch("mode", button.dataset.mode);
+        return;
+      }
+
+      if (button.dataset.speed) {
+        dispatch("speed", Number(button.dataset.speed));
+        return;
+      }
+
+      if (button.dataset.orientation) {
+        dispatch("orientation", button.dataset.orientation);
+      }
+    }
+
+    function handleKeydown(event) {
+      if (!isOpen()) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          "button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex='-1'])",
+        ),
+      ).filter((element) => !element.hasAttribute("hidden"));
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) {
+        event.preventDefault();
+        dialog.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function sync(state) {
+      const label = "Слайд " + (state.stepIndex + 1) + " / " + state.totalSteps;
+      root.querySelector("#controlStepLabel").textContent = label;
+      root.querySelector("#playToggleButton").textContent =
+        state.isPlaying ? "Пауза" : "Пуск";
+
+      root.querySelectorAll("[data-mode]").forEach((button) => {
+        const active = button.dataset.mode === state.mode;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-speed]").forEach((button) => {
+        const active = Number(button.dataset.speed) === state.speed;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-orientation]").forEach((button) => {
+        const active = button.dataset.orientation === state.orientation;
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    root.addEventListener("click", handleClick);
+    root.addEventListener("click", (event) => {
+      if (event.target === root) close();
+    });
+    document.addEventListener("keydown", handleKeydown, true);
+
+    return Object.freeze({ open, close, isOpen, sync });
+  }
+
+  window.AppControlModal = Object.freeze({ init });
+})();
+      (() => {
+  "use strict";
+
+  const scene = window.AppScene;
+  const steps = APP_CONFIG.steps;
+  const timing = APP_CONFIG.timing;
+  const behavior = APP_CONFIG.behavior;
+  const get = (id) => document.getElementById(id);
+
+  const elements = {
+    appRoot: get("appRoot"),
+    frameShell: get("frameShell"),
+    visualFrame: get("visualFrame"),
+    canvas: get("sceneCanvas"),
+    sceneHost: get("sceneHost"),
+    subtitleWindow: get("subtitleWindow"),
+    subtitleText: get("subtitleText"),
+    additionalText: get("additionalText"),
+    stepIndicator: get("stepIndicator"),
+    controlsButton: get("controlsButton"),
+    controlBackdrop: get("controlBackdrop"),
+  };
+
+  function showFatalError(message) {
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "alert");
+    panel.style.cssText =
+      "position:fixed;inset:16px;z-index:50;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:16px;background:var(--app-panel);color:var(--app-text);text-align:center;font:700 16px/1.5 system-ui";
+    panel.textContent = message;
+    document.body.appendChild(panel);
+    console.error("[app-generator-v3]", message);
+  }
+
+  const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
+  const hasDomScene = Boolean(
+    scene &&
+      typeof scene.mount === "function" &&
+      typeof scene.render === "function",
+  );
+
+  if (!hasCanvasScene && !hasDomScene) {
+    showFatalError(
+      "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
+    );
+    return;
+  }
+
+  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
+    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
+    return;
+  }
+
+  const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
+
+  if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
+    showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+    return;
+  }
+
+  const sceneRoot = hasDomScene
+    ? elements.sceneHost.attachShadow({ mode: "open" })
+    : null;
+
+  const state = {
+    mode: behavior.defaultMode,
+    isPlaying: false,
+    currentStep: 0,
+    speed: timing.defaultSpeed,
+    orientation: behavior.defaultOrientation,
+    elapsedMs: 0,
+    waitElapsedMs: 0,
+    deltaMs: 0,
+    transition: null,
+    controlsHidden: false,
+  };
+
+  let cssWidth = 0;
+  let cssHeight = 0;
+  let pixelRatio = 1;
+  let lastTimestamp = 0;
+  let animationFrameId = 0;
+  let subtitleRevision = 0;
+  let sceneInitialized = false;
+  let controlModal = null;
+
+  function resolvedOrientation() {
+    if (state.orientation !== "auto") return state.orientation;
+    return window.innerWidth > window.innerHeight ? "horizontal" : "vertical";
+  }
+
+  function applyOrientation() {
+    const orientation = resolvedOrientation();
+    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
+    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
+    return orientation;
+  }
+
+  function setCanvasSize(canvas) {
+    if (!canvas) return;
+    canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+    canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+  }
+
+  function resizeCanvas() {
+    const orientation = applyOrientation();
+    const rect = elements.visualFrame.getBoundingClientRect();
+    cssWidth = rect.width;
+    cssHeight = rect.height;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    if (hasCanvasScene) {
+      setCanvasSize(elements.canvas);
+      setCanvasSize(previousCanvas);
+      setCanvasSize(currentCanvas);
+    }
+
+    if (!sceneInitialized) return;
+
+    if (typeof scene.resize === "function") {
+      scene.resize({ width: cssWidth, height: cssHeight, pixelRatio, orientation });
+    }
+
+    drawFrame();
+  }
+
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    const orientation = resolvedOrientation();
+    return {
+      stepIndex,
+      step: steps[stepIndex],
+      fromStepIndex,
+      fromStep: steps[fromStepIndex],
+      toStepIndex: stepIndex,
+      toStep: steps[stepIndex],
+      width: cssWidth,
+      height: cssHeight,
+      elapsedMs: state.elapsedMs,
+      deltaMs: state.deltaMs,
+      transitionProgress,
+      speed: state.speed,
+      orientation,
+      isVertical: orientation === "vertical",
+      videoMode: orientation === "vertical",
+      palette: APP_CONFIG.palette,
+      fit: APP_CONFIG.visualizationFit,
+    };
+  }
+
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    if (!targetContext) return;
+    targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    targetContext.clearRect(0, 0, cssWidth, cssHeight);
+    targetContext.save();
+    try {
+      scene.draw(
+        targetContext,
+        createFrame(stepIndex, transitionProgress, fromStepIndex),
+      );
+    } finally {
+      targetContext.restore();
+    }
+  }
+
+  function drawFrame() {
+    if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+    const progress = state.transition
+      ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+      : 1;
+    const fromStepIndex = state.transition
+      ? state.transition.from
+      : state.currentStep;
+    const toStepIndex = state.transition
+      ? state.transition.to
+      : state.currentStep;
+
+    if (hasDomScene) {
+      scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+    }
+
+    if (!hasCanvasScene) return;
+
+    if (state.transition) {
+      drawTo(previousContext, state.transition.from, progress, state.transition.from);
+      drawTo(currentContext, state.transition.to, progress, state.transition.from);
+
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+      context.globalAlpha = 1 - progress;
+      context.drawImage(previousCanvas, 0, 0);
+      context.globalAlpha = progress;
+      context.drawImage(currentCanvas, 0, 0);
+      context.globalAlpha = 1;
+      return;
+    }
+
+    drawTo(context, state.currentStep, 1);
+  }
+
+  function updateIndicators(animateSubtitle) {
+    const current = steps[state.currentStep];
+    elements.stepIndicator.textContent =
+      "Слайд " + (state.currentStep + 1) + " / " + steps.length;
+    elements.additionalText.textContent = current.additional_text || "";
+    elements.additionalText.hidden = !(current.additional_text || "").trim();
+
+    const revision = ++subtitleRevision;
+    if (animateSubtitle) elements.subtitleWindow.classList.add("updating");
+    elements.subtitleText.textContent = current.subtitle;
+
+    if (animateSubtitle) {
+      requestAnimationFrame(() => {
+        if (revision !== subtitleRevision) return;
+        requestAnimationFrame(() => {
+          if (revision === subtitleRevision) {
+            elements.subtitleWindow.classList.remove("updating");
+          }
+        });
+      });
+    } else {
+      elements.subtitleWindow.classList.remove("updating");
+    }
+
+    updateControls();
+  }
+
+  function updateControls() {
+    const orientation = applyOrientation();
+    elements.controlsButton.setAttribute(
+      "aria-expanded",
+      String(Boolean(controlModal && controlModal.isOpen())),
+    );
+    elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
+
+    if (controlModal) {
+      controlModal.sync({
+        stepIndex: state.currentStep,
+        totalSteps: steps.length,
+        isPlaying: state.isPlaying,
+        mode: state.mode,
+        speed: state.speed,
+        orientation,
+      });
+    }
+  }
+
+  function startTransition(nextIndex) {
+    if (state.transition || nextIndex === state.currentStep) return;
+    state.transition = {
+      from: state.currentStep,
+      to: nextIndex,
+      elapsedMs: 0,
+    };
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setMode(mode) {
+    if (mode !== "auto" && mode !== "step") return;
+    if (state.mode === mode) return;
+    state.mode = mode;
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setPlaying(playing) {
+    state.isPlaying = Boolean(playing);
+    updateControls();
+  }
+
+  function navigate(direction) {
+    if (state.transition) return;
+    const target = (state.currentStep + direction + steps.length) % steps.length;
+    state.isPlaying = true;
+    startTransition(target);
+    updateControls();
+  }
+
+  function setSpeed(value) {
+    const parsed = Number(value);
+    if (!timing.speeds.includes(parsed)) return;
+    state.speed = parsed;
+    updateControls();
+  }
+
+  function setOrientation(orientation) {
+    if (!["vertical", "horizontal", "auto"].includes(orientation)) return;
+    state.orientation = orientation;
+    updateControls();
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function toggleOrientation() {
+    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
+  }
+
+  function reset() {
+    state.mode = behavior.defaultMode;
+    state.isPlaying = true;
+    state.currentStep = 0;
+    state.elapsedMs = 0;
+    state.waitElapsedMs = 0;
+    state.transition = null;
+
+    if (typeof scene.reset === "function") scene.reset();
+    updateIndicators(true);
+    drawFrame();
+  }
+
+  function update(delta) {
+    if (!state.isPlaying) return;
+
+    const scaledDelta = delta * state.speed;
+    state.elapsedMs += scaledDelta;
+
+    if (state.transition) {
+      state.transition.elapsedMs += scaledDelta;
+      if (state.transition.elapsedMs >= timing.transitionMs) {
+        state.currentStep = state.transition.to;
+        state.transition = null;
+        state.waitElapsedMs = 0;
+        updateIndicators(true);
+      }
+      return;
+    }
+
+    if (state.mode === "auto") {
+      state.waitElapsedMs += scaledDelta;
+      if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+        const next = (state.currentStep + 1) % steps.length;
+        startTransition(next);
+      }
+    }
+  }
+
+  function animationLoop(timestamp) {
+    const delta = lastTimestamp
+      ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+      : 0;
+    lastTimestamp = timestamp;
+    state.deltaMs = delta;
+
+    update(delta);
+    drawFrame();
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+
+  function isInteractiveTarget(event) {
+    const path = typeof event.composedPath === "function"
+      ? event.composedPath()
+      : [event.target];
+
+    return path.some((target) =>
+      target instanceof Element &&
+      (
+        (target instanceof HTMLElement && target.isContentEditable) ||
+        ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
+        target.getAttribute("role") === "button"
+      ),
+    );
+  }
+
+  function handleKeyboard(event) {
+    if (event.isComposing || (controlModal && controlModal.isOpen())) return;
+    if (isInteractiveTarget(event)) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      state.controlsHidden = !state.controlsHidden;
+      updateControls();
+      return;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(1);
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(-1);
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === "r" || event.code === "KeyR") reset();
+    else if (key === "s" || event.code === "KeyS") {
+      setMode(state.mode === "auto" ? "step" : "auto");
+    } else if (key === "v" || event.code === "KeyV") toggleOrientation();
+  }
+
+  function onModalAction(action, value) {
+    if (action === "play") setPlaying(!state.isPlaying);
+    else if (action === "previous") navigate(-1);
+    else if (action === "next") navigate(1);
+    else if (action === "mode") setMode(value);
+    else if (action === "speed") setSpeed(value);
+    else if (action === "orientation") setOrientation(value);
+    else if (action === "reset") reset();
+  }
+
+  const sceneApi = Object.freeze({
+    get width() { return cssWidth; },
+    get height() { return cssHeight; },
+    steps,
+    getState() {
+      return Object.freeze({
+        mode: state.mode,
+        isPlaying: state.isPlaying,
+        stepIndex: state.currentStep,
+        speed: state.speed,
+        orientation: resolvedOrientation(),
+        requestedOrientation: state.orientation,
+      });
+    },
+    setMode,
+    setPlaying,
+    setSpeed,
+    setOrientation,
+    nextStep: () => navigate(1),
+    previousStep: () => navigate(-1),
+    reset,
+  });
+
+  try {
+    controlModal = window.AppControlModal.init({
+      root: elements.controlBackdrop,
+      appRoot: elements.appRoot,
+      onAction: onModalAction,
+    });
+    elements.controlsButton.addEventListener("click", () => controlModal.open());
+
+    if (typeof scene.init === "function") scene.init(sceneApi);
+    if (hasDomScene) scene.mount(sceneRoot, sceneApi);
+
+    sceneInitialized = true;
+    updateIndicators(false);
+    resizeCanvas();
+  } catch (error) {
+    console.error("[app-generator-v3] Initialization failed:", error);
+    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
+    return;
+  }
+
+  document.documentElement.style.setProperty(
+    "--subtitle-glass-opacity",
+    String(APP_CONFIG.subtitleGlassOpacity),
+  );
+
+  window.addEventListener("keydown", handleKeyboard);
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    lastTimestamp = 0;
+  });
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(elements.visualFrame);
+  }
+
+  animationFrameId = requestAnimationFrame(animationLoop);
+  window.setTimeout(() => {
+    if (!state.isPlaying && state.mode === behavior.defaultMode) {
+      setPlaying(true);
+    }
+  }, timing.autoStartDelayMs);
+
+  window.addEventListener("pagehide", () => {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (typeof scene.destroy === "function") scene.destroy();
+  }, { once: true });
+})();
+    </script>
+  </body>
+</html>
