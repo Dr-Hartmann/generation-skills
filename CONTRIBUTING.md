@@ -8,6 +8,7 @@ The generator and repository tooling require Python 3.13 or later. Frontend tool
 npm install
 python -m pip install --upgrade pre-commit ruff
 python scripts/sync-ruff-config.py
+python scripts/sync-editor-settings.py
 pre-commit install
 ```
 
@@ -15,13 +16,14 @@ pre-commit install
 
 Install the recommended extensions listed in `.vscode/extensions.json`. The workspace formats the active document on save. ESLint, Stylelint, and Ruff publish diagnostics for supported file types, and their available fixes are applied to the active document when it is saved.
 
-For Python, the Ruff formatter, lint rules, and import ordering are read from `pyproject.toml`. Its generated Ruff block is derived from `tooling.json`; edit the JSON source and regenerate the block with:
+Formatting parameters for editor-supported languages and Ruff are maintained in `tooling.json`. The workspace settings and Ruff's native `pyproject.toml` configuration are generated adapters. After changing formatting values, regenerate both adapters:
 
 ```bash
 python scripts/sync-ruff-config.py
+python scripts/sync-editor-settings.py
 ```
 
-CI and the Python lint runner use `--check` to detect a stale generated block. Do not edit the generated Ruff block in `pyproject.toml` directly.
+CI and the Python lint runner use `--check` to detect stale generated settings. Do not edit generated formatting values in `.vscode/settings.json` or the Ruff block in `pyproject.toml` directly.
 
 ## Manual checks
 

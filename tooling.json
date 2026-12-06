@@ -94,5 +94,19 @@
       "pattern": "\\{\\{[A-Z0-9_]+\\}\\}",
       "replacement": "initial"
     }
+  },
+  "formatting": {
+    "editor": {
+      "formatOnSave": true,
+      "formatOnSaveMode": "file",
+      "insertSpaces": true,
+      "tabSize": 2,
+      "endOfLine": "lf",
+      "insertFinalNewline": true,
+      "trimTrailingWhitespace": true
+    },
+    "python": {
+      "tabSize": 4
+    }
   }
 }

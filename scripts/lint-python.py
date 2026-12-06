@@ -28,17 +28,14 @@ def main() -> int:
             print(f"No Python files matched {include}.", file=sys.stderr)
             return 1
 
-        sync = subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "scripts" / "sync-ruff-config.py"),
-                "--check",
-            ],
-            cwd=ROOT,
-            check=False,
-        )
-        if sync.returncode:
-            return sync.returncode
+        for sync_script in ("sync-ruff-config.py", "sync-editor-settings.py"):
+            sync = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / sync_script), "--check"],
+                cwd=ROOT,
+                check=False,
+            )
+            if sync.returncode:
+                return sync.returncode
 
         common = ["--config", str(RUFF_CONFIG_PATH)]
         check = subprocess.run(

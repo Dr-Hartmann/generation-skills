@@ -41,7 +41,7 @@ python -m pip install --upgrade pre-commit ruff
 pre-commit install
 ```
 
-Install the recommended VS Code extensions from `.vscode/extensions.json`. The workspace formats the active document on save and applies available ESLint, Stylelint, and Ruff fixes. Ruff's editor and CLI configuration is generated from `tooling.json`; edit that JSON file rather than the generated Ruff block in `pyproject.toml`.
+Install the recommended VS Code extensions from `.vscode/extensions.json`. The workspace formats the active document on save and applies available ESLint, Stylelint, and Ruff fixes. Formatting parameters live in `tooling.json`; `.vscode/settings.json` and the Ruff block in `pyproject.toml` are generated adapters. Regenerate them with `python scripts/sync-editor-settings.py` and `python scripts/sync-ruff-config.py`.
 
 Run repository-wide checks:
 
