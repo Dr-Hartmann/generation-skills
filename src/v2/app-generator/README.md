@@ -66,6 +66,6 @@ The shared runtime owns the outer document, responsive shell, playback state, su
 
 ## Generator-owned defaults
 
-Shared generation parameters are defined inside `scripts/defaults.py` and injected by the generator. They are not part of topic JSON, are not exposed as task-level overrides, and do not need to be read by the agent. Text specifications document the behaviour for people; they are not runtime configuration.
+Shared generation parameters are defined in `config/app-spec.json` and loaded directly by the generator. They are not part of topic JSON, are not exposed as task-level overrides, and must not be copied into tool arguments by the agent. Text specifications document behavior for people; they are not runtime configuration.
 
 Do not edit generated HTML manually. Change the input files or canonical templates, regenerate, validate, and return the resulting file to the human.

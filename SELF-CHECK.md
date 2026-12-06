@@ -32,13 +32,13 @@
 
 | Finding | Preventive check |
 | --- | --- |
-| S4666 — duplicate CSS selectors | Stylelint `no-duplicate-selectors`. |
+| S4666 — duplicate CSS selectors | Stylelint `no-duplicate-selectors` for all `**/*.css` files. |
 | S3735, S3358, S3626, S6661, S1481 | ESLint core rules: `no-void`, `no-nested-ternary`, `no-useless-return`, `prefer-object-spread`, `no-unused-vars`. |
 | S4138, S7773, S7761, S7762, S7765 | ESLint Unicorn rules: `no-for-loop`, `prefer-number-properties`, `prefer-dom-node-dataset`, `prefer-dom-node-remove`, `prefer-includes`. |
-| S7721 — nested functions | SonarJS `no-nested-functions` for scene code; intentional runtime closures are reviewed in context. |
+| S7721 — nested functions | SonarJS `no-nested-functions` runs as a warning across all JavaScript files. |
 | S9440, S9449 | The v2 stylesheet has regression coverage for reduced-motion overrides; Stylelint rejects `transition: all`. |
 | S6843, S6819, S7927, S6853 | `html-validate` and `src/v2/app-generator/scripts/check_html_a11y.py` validate semantic elements, interactive roles, visible labels, and accessible names. |
 
-Install dependencies with `npm install` and the Git hook with `pre-commit install`. Run `npm run lint:all` and `pre-commit run --all-files` to validate the repository manually.
+Install dependencies with `npm install`, Python tooling with `python -m pip install --upgrade pre-commit ruff`, and the Git hook with `pre-commit install`. The JSON source-of-truth for linter rules and file patterns is `tooling.json`. Run `npm run lint:all` and `pre-commit run --all-files` to validate the repository manually.
 
-GitHub Actions runs the checks on pushes and human pull requests. The completed HTML deliverables under `src/v1/<topic>/` and `src/v2/done/<topic>/` are retained artifacts and excluded from automatic linting; task briefs and active source files remain in the validation scope.
+GitHub Actions runs the checks on pushes and human pull requests. The completed HTML deliverables remain retained artifacts and are excluded from automatic formatting; source linters select files by extension rather than by individual file path.

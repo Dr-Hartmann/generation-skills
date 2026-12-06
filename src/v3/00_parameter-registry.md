@@ -1,6 +1,6 @@
 # Parameter Registry
 
-This document indexes parameters for human readers. Runtime values are owned by the v3 generator and injected automatically from its internal defaults; they are not read from topic JSON or manually supplied by the agent.
+This document indexes parameters for human readers. Runtime values live in `app-generator/config/app-spec.json` and are loaded automatically by the v3 generator. Agents must not extract values from Markdown or copy them into topic JSON or tool arguments.
 
 | ID | Parameter | Generator handling |
 | --- | --- | --- |
@@ -34,8 +34,8 @@ This document indexes parameters for human readers. Runtime values are owned by 
 
 ## Rules
 
-- Shared defaults are maintained with the generator implementation and are injected automatically.
+- Machine-readable values are maintained only in `app-generator/config/app-spec.json` and loaded automatically by the generator.
 - A topic may override glass transparency using the optional `subtitle_glass_opacity` input.
 - Shared styles and component behavior live in `app-generator/templates/`.
 - The control modal is a single component; do not introduce a second application modal.
-- Specifications and skill instructions must describe the runtime behavior implemented by the generator.
+- Specifications and skill instructions describe behavior; they are not sources of machine-readable runtime values.

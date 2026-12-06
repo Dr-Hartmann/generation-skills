@@ -2,7 +2,7 @@
 
 ## Shared Application Interface
 
-The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states have canonical defaults in **src/v2/app-generator/scripts/defaults.py** and **src/v2/app-generator/templates/app.css**.
+The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states are configured in **src/v2/app-generator/config/app-spec.json** and implemented in **src/v2/app-generator/templates/app.css**. The generator loads the JSON settings automatically.
 
 A topic may provide a partial `theme` object to override palette tokens for that mini-app. The runtime applies these values consistently to the shared shell. Unspecified tokens retain canonical defaults. Theme values are validated as simple CSS colors; arbitrary CSS, selectors, and page-level styles are not accepted.
 

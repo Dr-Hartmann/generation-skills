@@ -39,7 +39,7 @@ Keep task inputs and generated outputs outside the repository. The files in `exa
 
 ## Requirement priority
 
-1. Generator-owned defaults in `app-generator/scripts/defaults.py` — injected automatically; agents do not read or pass these values.
+1. `app-generator/config/app-spec.json` — canonical machine-readable settings loaded automatically; agents do not read it to copy values into task inputs or tool arguments.
 2. `app-generator/templates/` and `app-generator/scripts/` — shared implementation.
 3. Numbered specifications — human-readable behaviour and requirements; runtime parameters are supplied by the generator.
 4. The selected topic brief — subject content.

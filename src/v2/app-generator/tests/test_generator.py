@@ -9,8 +9,8 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from check_html_a11y import check_files  # type: ignore
-from generate_app import (  # type: ignore
+from check_html_a11y import check_files  # type: ignore  # noqa: E402
+from generate_app import (  # type: ignore  # noqa: E402
     DEFAULT_SPEC,
     TEMPLATE_DIR,
     build_html,

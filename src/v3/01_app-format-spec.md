@@ -24,9 +24,9 @@ Every step contains:
 - `additional_text` — supplementary text string; use an empty string when unnecessary;
 - `subtitle` — non-empty text synchronized with the slide.
 
-Slide-count and subtitle-length limits are enforced by the generator's internal defaults; they are not agent-editable task parameters.
+Slide-count and subtitle-length limits are loaded from `app-generator/config/app-spec.json` and enforced by the generator; agents must not extract these values from Markdown or pass them as task parameters.
 
-The optional `subtitle_glass_opacity` must be a number in the inclusive range 0–1. When omitted, the generator uses its built-in default and injects it automatically.
+The optional `subtitle_glass_opacity` must be a number in the inclusive range 0–1. When omitted, the generator loads the default from `app-generator/config/app-spec.json` and applies it automatically.
 
 ## Scene contract
 

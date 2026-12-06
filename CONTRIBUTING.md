@@ -6,7 +6,7 @@ The generator and repository tooling require Python 3.13 or later. Frontend tool
 
 ```bash
 npm install
-python -m pip install --upgrade pre-commit
+python -m pip install --upgrade pre-commit ruff
 pre-commit install
 ```
 
@@ -31,11 +31,11 @@ python src/v2/app-generator/scripts/validate_app.py /tmp/generator-example.html
 python src/v2/app-generator/scripts/check_html_a11y.py /tmp/generator-example.html
 ```
 
-ESLint applies the JavaScript, SonarJS, and Unicorn rules used by the project. Stylelint checks the v2 application stylesheet for duplicate selectors and discouraged `transition: all` declarations. Pre-commit also runs Ruff, whitespace and file-hygiene checks, YAML/JSON validation, and accessibility checks for changed HTML files. The accessibility checker accepts one or more HTML paths in a single invocation.
+All tool rules and source globs are configured in the root `tooling.json`. ESLint scans JavaScript by extension (`**/*.{js,mjs,cjs}`), Stylelint scans every CSS file (`**/*.css`), and Ruff scans Python files (`**/*.py`). CSS template placeholders are normalized by the generic Stylelint runner before linting. The ESLint, Stylelint, and Ruff adapters read `tooling.json`; no linter enumerates project-specific source files. Pre-commit runs the same checks plus whitespace, file-hygiene, YAML/JSON validation, and accessibility checks for changed HTML files.
 
-The repository-wide pre-commit configuration excludes completed HTML deliverables under `src/v1/<topic>/` and `src/v2/done/<topic>/`. The generator's temporary reference output remains fully validated by the commands above.
+The repository-wide pre-commit configuration excludes retained HTML deliverables from automatic formatting. HTML accessibility checks select files by the `.html` extension. The generator's temporary reference output remains fully validated by the commands above.
 
-The two former hand-written Node.js lint wrappers have been removed. Generator tests and CI invoke the native validation tools directly.
+The linter adapters contain no source-file allowlists. Machine-readable rule values, file globs, and template-token normalization are maintained in `tooling.json`; `.pre-commit-config.yaml` only orchestrates hooks.
 
 ## GitHub Actions
 

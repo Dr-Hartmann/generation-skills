@@ -15,7 +15,7 @@ The CLI is file-based only. It requires explicit `--config`, `--scene`, and `--o
 
 Prepare the topic JSON and JavaScript source for `window.AppScene` as files in a temporary directory outside the repository. Do not create per-task input files in the repository.
 
-The topic data contains the mini-app title, optional description, optional theme and layout profile, and 6–10 ordered slides. The generator injects all shared layout, visual, timing, and playback defaults automatically. Each slide must contain:
+The topic data contains the mini-app title, optional description, optional theme and layout profile, and ordered slides. The generator loads all shared layout, visual, timing, playback, and validation settings from its canonical JSON configuration automatically. Each slide must contain:
 
 - `heading` — a short, non-empty heading that is unique within the mini-app.
 - `additional_text` — a string for supplementary slide text; use `""` when no additional text is needed.
@@ -56,7 +56,7 @@ python src/v2/app-generator/scripts/generate_app.py \
 
 ## Source priority
 
-1. Generator-owned defaults in `scripts/defaults.py` — injected automatically; not a task input and not a file the agent needs to read.
+1. `config/app-spec.json` — canonical machine-readable settings loaded automatically by the generator; not a task input and not a file the agent should read to copy parameter values.
 2. `templates/` — shared HTML, CSS, and JavaScript implementation.
 3. `scripts/` — generation and validation behavior.
 4. Temporary topic data and renderer files — content and rendering for the current task.

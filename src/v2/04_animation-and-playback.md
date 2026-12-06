@@ -6,7 +6,7 @@ The shared application runtime is implemented in **src/v2/app-generator/template
 
 Do not implement these mechanisms in the scene renderer. Do not create independent transition timers, step counters, playback state machines, or requestAnimationFrame loops.
 
-Canonical timing parameters are defined in **src/v2/app-generator/scripts/defaults.py**:
+Canonical timing parameters are stored in **src/v2/app-generator/config/app-spec.json** and loaded automatically. The identifiers below are a human-readable index, not values to copy into generation inputs:
 
 - **ANI-01** — automatic-start delay.
 - **ANI-03** — available playback speeds.

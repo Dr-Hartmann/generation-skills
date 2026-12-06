@@ -1,0 +1,64 @@
+{
+  "files": {
+    "javascript": "**/*.{js,mjs,cjs}",
+    "json": "**/*.json",
+    "jsonc": "**/*.jsonc",
+    "json5": "**/*.json5",
+    "markdown": "**/*.md",
+    "shell": "**/*.{sh,bash}",
+    "css": "**/*.css",
+    "python": "**/*.py"
+  },
+  "eslint": {
+    "ignores": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**"
+    ],
+    "rules": {
+      "sonarjs/no-nested-functions": "warn",
+      "unicorn/prefer-number-properties": "error",
+      "unicorn/prefer-dom-node-dataset": "error",
+      "unicorn/prefer-dom-node-remove": "error",
+      "unicorn/prefer-includes": "error",
+      "unicorn/no-global-object-property-assignment": "off"
+    }
+  },
+  "stylelint": {
+    "rules": {
+      "no-duplicate-selectors": true,
+      "declaration-property-value-disallowed-list": {
+        "transition": [
+          {
+            "pattern": "\\ball\\b",
+            "flags": "i"
+          }
+        ]
+      }
+    }
+  },
+  "ruff": {
+    "targetVersion": "py313",
+    "lineLength": 88,
+    "select": [
+      "E4",
+      "E7",
+      "E9",
+      "F"
+    ],
+    "excludeDirectories": [
+      ".git",
+      "node_modules",
+      ".venv",
+      "venv",
+      "dist",
+      "build"
+    ]
+  },
+  "css": {
+    "templateTokens": {
+      "pattern": "\\{\\{[A-Z0-9_]+\\}\\}",
+      "replacement": "initial"
+    }
+  }
+}

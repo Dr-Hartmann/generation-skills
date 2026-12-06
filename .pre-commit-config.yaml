@@ -1,6 +1,6 @@
 minimum_pre_commit_version: "3.2.0"
 
-# Completed human-facing HTML deliverables are retained artifacts.
+# Retained deliverables are not source files.
 exclude: ^src/(?:v1/[^/]+/|v[23]/done/).+\.html$
 
 repos:
@@ -15,25 +15,17 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
   - repo: local
     hooks:
-      - id: frontend-static-analysis
-        name: ESLint and Stylelint
+      - id: repository-static-analysis
+        name: ESLint, Stylelint, and Ruff
         entry: npm run lint:all
         language: system
         pass_filenames: false
-        files: ^(src/v[23]/app-generator/|package\.json$|eslint\.config\.js$|stylelint\.config\.mjs$|\.pre-commit-config\.yaml$|\.github/workflows/pre-commit\.yml$|CONTRIBUTING\.md$|SELF-CHECK\.md$)
+        files: \.(?:js|mjs|cjs|css|py|json|jsonc|json5|md|sh|bash|yaml|yml)$
 
       - id: html-accessibility
         name: Check accessible names and semantic HTML
-        entry: python src/v2/app-generator/scripts/check_html_a11y.py
+        entry: python src/v3/app-generator/scripts/check_html_a11y.py
         language: system
-        types: [html]
-        exclude: ^src/v[23]/app-generator/templates/(?:document\.html|components/.*\.html)$
+        files: \.html$
