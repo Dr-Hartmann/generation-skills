@@ -19,7 +19,7 @@ If generation or validation fails, fix the inputs, canonical configuration, comp
 
 ## Layout checks
 
-Check vertical, horizontal, and desktop test viewports. Confirm that the complete framed window remains within the viewport, document scrolling is disabled, aspect ratios are preserved, and no content is clipped.
+Check the viewports listed under `test_viewports` in `app-generator/config/app-spec.json`. Confirm that the complete framed window remains within the viewport, document scrolling is disabled, aspect ratios are preserved, and no content is clipped.
 
 Verify that the subtitle is centered over the stage in vertical mode and placed beside it in horizontal mode. Check grid contrast, subtle green glow, and safe-area spacing.
 

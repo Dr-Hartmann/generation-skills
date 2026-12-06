@@ -1,6 +1,6 @@
 # Parameter Registry
 
-This file is a human-readable index of parameter identifiers. Runtime values are owned by the v2 generator and injected automatically from its internal defaults; they are not read from topic JSON or manually supplied by the agent.
+This file is a human-readable index of parameter identifiers. Runtime values are stored in `app-generator/config/app-spec.json` and loaded automatically by the v2 generator. Agents must not extract these values from this document or copy them into topic JSON or tool arguments.
 
 | ID      | Parameter                      | Generator handling                                       |
 | ------- | ------------------------------ | -------------------------------------------------------- |
@@ -45,7 +45,7 @@ This file is a human-readable index of parameter identifiers. Runtime values are
 
 ## Rules
 
-- Shared defaults are maintained with the generator implementation and are injected automatically.
+- Machine-readable values live only in `app-generator/config/app-spec.json`; the generator loads them automatically.
 - Parameter identifiers are stable references used by the other human-readable specifications.
 - Shared components and styles are implemented in src/v2/app-generator/templates/.
-- Do not create a second palette, configuration file, or copy of shared UI components.
+- Do not duplicate machine-readable values in Markdown, topic input, or a second configuration file.

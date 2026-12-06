@@ -4,7 +4,7 @@
 
 The input JSON is stored outside the repository and passed through `--config`. The title identifies the mini-app as a whole; the ordered `steps` array represents its slides.
 
-Each slide must contain a unique non-empty `heading`, an `additional_text` string, and exactly one non-empty `subtitle`. The generator validates the configured slide count, heading uniqueness, string types, and maximum subtitle length.
+Each slide must contain a unique non-empty `heading`, an `additional_text` string, and exactly one non-empty `subtitle`. The generator validates slide count, heading uniqueness, string types, and maximum subtitle length using `app-generator/config/app-spec.json`.
 
 The `additional_text` field provides optional detail for the current slide. An empty string is valid and hides supplementary text.
 

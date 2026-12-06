@@ -4,7 +4,7 @@ A deterministic generator for standalone HTML mini-apps. Version 3 provides a ce
 
 ## Structure
 
-- `scripts/defaults.py` — generator-owned dimensions, colors, timing, slide limits, and glass defaults, injected automatically.
+- `config/app-spec.json` — canonical dimensions, colors, timing, slide limits, and glass defaults, loaded automatically by the generator.
 - `templates/document.html` — standalone document structure.
 - `templates/app.css` — frame, grid, stage, subtitle and responsive styles.
 - `templates/runtime.js` — orientation, scene lifecycle, slide navigation and playback.

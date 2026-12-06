@@ -10,7 +10,7 @@ Every slide object must contain:
 - `additional_text` — a string for supplementary text on the slide. It may be empty; use `""` when no additional text is needed.
 - `subtitle` — one non-empty subtitle string synchronized with the slide.
 
-Abbreviated schema example (a complete mini-video must satisfy the slide-count limits in the generator's built-in defaults):
+Abbreviated schema example (the generator validates the slide count using its canonical JSON configuration):
 
 ```json
 {
@@ -31,14 +31,14 @@ Abbreviated schema example (a complete mini-video must satisfy the slide-count l
 }
 ```
 
-The generator validates the configured slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length. The generator enforces its built-in limits automatically; agents must not read or duplicate them.
+The generator validates slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length using `config/app-spec.json`. Agents must not extract those values from Markdown or repeat them in generation arguments.
 
 ## Rules for Forming Slide Content
 
 1. **Topic** — use one title that accurately describes the content of the entire mini-video.
 2. **Slide headings** — create a sequence of short thematic headings that develops the topic from general to specific.
 3. **Additional text** — provide independent supplementary content that explains or expands the slide heading. It may be an empty string when no additional information is required.
-4. **Slide count** — use 6–10 slides.
+4. **Slide count** — provide a coherent sequence; the generator enforces the configured range.
 5. **One idea per slide** — every slide must communicate one complete thought. Do not repeat headings or use headings that express the same point.
 
 Keep headings concise. Do not use one heading to carry several unrelated ideas. Arrange the slides in a logical order and preserve definitions, dependencies, cause-and-effect relationships, and relevant limitations.

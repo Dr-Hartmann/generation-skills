@@ -11,7 +11,7 @@ The generator owns document metadata, responsive layout, safe areas, shared cont
 1. Read this guide and [README.md](README.md).
 2. Read [app-generator/SKILL.md](app-generator/SKILL.md).
 3. Read the relevant topic brief under [topic briefs under src/v3/](../v3/).
-4. Use the numbered specifications as optional human-readable references; the generator injects all shared defaults automatically.
+4. Use numbered specifications only as human-readable descriptions of behavior. Do not extract parameter values from Markdown or copy them into tool arguments or topic JSON; the generator loads the canonical JSON configuration automatically.
 
 Task briefs define subject matter, not HTML, CSS, controls, or shared runtime behavior.
 
@@ -19,7 +19,7 @@ Task briefs define subject matter, not HTML, CSS, controls, or shared runtime be
 
 Prepare two files outside the repository:
 
-- A JSON topic-data file containing `title`, optional `description`, optional `theme` and `layout_profile`, and 6–10 ordered `steps`. Shared layout, style, timing, and playback defaults are injected by the generator.
+- A JSON topic-data file containing `title`, optional `description`, optional `theme` and `layout_profile`, and ordered `steps`. Shared layout, style, timing, playback values, and validation limits are loaded by the generator from its canonical JSON configuration.
 - A JavaScript file assigning the scene API to `window.AppScene`.
 
 Every step must contain a unique non-empty `heading`, an `additional_text` string (use an empty string when not needed), and a non-empty synchronized `subtitle`.
@@ -101,7 +101,7 @@ Verify the generated HTML in a browser when available. Check mobile and desktop 
 
 ## Source of truth
 
-1. Generator-owned defaults in `app-generator/scripts/defaults.py` — injected automatically; agents must not read or pass these values.
+1. `app-generator/config/app-spec.json` — canonical machine-readable settings, loaded by the generator; agents must not read it to copy values into task inputs or tool arguments.
 2. `app-generator/templates/` — shared document, CSS, and runtime.
 3. `app-generator/scripts/` — generation and validation.
 4. `specifications/` — human-readable requirements and behaviour; they are not a source of runtime parameters.

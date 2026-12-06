@@ -6,8 +6,7 @@ Version 2 produces standalone HTML mini-apps that accompany short educational an
 
 1. Read [AGENT.md](AGENT.md) and [app-generator/SKILL.md](app-generator/SKILL.md).
 2. Read the applicable topic brief under [src/v3/](../v3/) when the task identifies one.
-3. Read [config/app-spec.json](app-generator/config/app-spec.json) as the canonical source of parameter values.
-4. Consult [the parameter registry](00_parameter-registry.md) and the numbered specifications in this directory.
+3. Consult [the parameter registry](00_parameter-registry.md) and numbered specifications for human-readable behavior only. Do not extract machine parameters from Markdown or copy them into topic JSON or tool arguments; the generator loads `app-generator/config/app-spec.json` automatically.
 5. Prepare topic data (`title`, ordered slide headings, `additional_text`, and synchronized subtitles) and the `window.AppScene` renderer in files outside the repository.
 6. Generate the application using the file-based CLI and explicit input/output paths.
 7. Run the generator validator and accessibility/HTML checks.
