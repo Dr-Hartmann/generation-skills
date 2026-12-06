@@ -35,7 +35,8 @@ Playback shortcuts are enabled only at desktop viewport widths, using the breakp
 | Key         | Behavior                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------- |
 | Space       | Show or hide the control bar. It does not pause or resume playback.                       |
-| Right Arrow | Advance one step in STEP mode when no transition is active and another step is available. |
+| Right Arrow | Advance one step in STEP mode; wrap from the final step to the first when no transition is active. |
+| Left Arrow  | Move one step backward in STEP mode; wrap from the first step to the final when no transition is active. |
 | R           | Reset the sequence.                                                                       |
 | S           | Toggle between AUTO and STEP.                                                             |
 | V           | Toggle portrait-frame mode.                                                               |

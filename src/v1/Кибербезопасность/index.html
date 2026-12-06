@@ -1085,9 +1085,7 @@
             String(state.mode === "step"),
           );
           els.mNext.disabled = !(
-            state.mode === "step" &&
-            !state.transActive &&
-            state.currentStep < STEP_COUNT
+            state.mode === "step" && !state.transActive
           );
           els.speedBtns.forEach((b) => {
             const val = parseFloat(b.getAttribute("data-speed"));
@@ -1134,15 +1132,12 @@
             state.currentStep >= STEP_COUNT ? 1 : state.currentStep + 1,
           );
         }
-        function onStep() {
-          if (
-            state.mode !== "step" ||
-            state.transActive ||
-            state.currentStep >= STEP_COUNT
-          )
-            return;
+        function onStep(direction = 1) {
+          if (state.mode !== "step" || state.transActive) return;
+          const next =
+            ((state.currentStep - 1 + direction + STEP_COUNT) % STEP_COUNT) + 1;
           setPlaying(true);
-          beginTransition(state.currentStep + 1);
+          beginTransition(next);
         }
         function setSpeed(v) {
           state.speed = v;
@@ -1201,6 +1196,7 @@
             lastFocus.focus();
         }
         function handleInput(event) {
+          if (event.repeat) return;
           const t = event.target;
           if (
             t &&
@@ -1227,13 +1223,10 @@
               toggleControls();
               break;
             case "ArrowRight":
-              if (
-                state.mode === "step" &&
-                !state.transActive &&
-                state.currentStep < STEP_COUNT
-              ) {
+            case "ArrowLeft":
+              if (state.mode === "step" && !state.transActive) {
                 event.preventDefault();
-                onStep();
+                onStep(event.code === "ArrowRight" ? 1 : -1);
               }
               break;
             case "KeyR":

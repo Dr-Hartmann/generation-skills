@@ -1170,11 +1170,12 @@
         }
         beginTransition(target);
       }
-      function onStep() {
-        if (state.mode !== "STEP") return;
-        if (state.transition.active) return;
-        if (state.currentStep >= STEPS.length - 1) return;
-        nextStep(false);
+      function onStep(direction = 1) {
+        if (state.mode !== "STEP" || state.transition.active) return;
+        state.isPlaying = true;
+        beginTransition(
+          (state.currentStep + direction + STEPS.length) % STEPS.length,
+        );
       }
       function setMode(m) {
         if (m === state.mode) return;
@@ -1283,9 +1284,10 @@
             document.body.classList.toggle("ui-hidden", state.uiHidden);
             break;
           case "ArrowRight":
+          case "ArrowLeft":
             if (state.mode === "STEP") {
               event.preventDefault();
-              onStep();
+              onStep(event.code === "ArrowRight" ? 1 : -1);
             }
             break;
           case "KeyR":

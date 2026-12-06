@@ -688,7 +688,7 @@
         ];
         var PIPE_NAMES = ["Данные", "Очистка", "Анализ", "Модель", "Вывод"];
         var DWELL = 4.4;
-        var TRANS = 1.1;
+        var TRANS = 0.65;
         var START_DELAY = 500;
         var SUBTITLES = [
           {
@@ -1926,14 +1926,12 @@
           updateSubtitles(target);
           renderControls();
         }
-        function onStep() {
-          if (
-            state.mode !== "step" ||
-            state.transitioning ||
-            state.currentStep >= TOTAL_STEPS
-          )
-            return;
-          beginTransition(state.currentStep + 1);
+        function onStep(direction = 1) {
+          if (state.mode !== "step" || state.transitioning) return;
+          state.playing = true;
+          beginTransition(
+            ((state.currentStep - 1 + direction + TOTAL_STEPS) % TOTAL_STEPS) + 1,
+          );
         }
         function setMode(m) {
           if (state.mode === m) return;
@@ -2118,6 +2116,7 @@
           els.gearBtn.focus();
         }
         function handleInput(e) {
+          if (e.repeat) return;
           var t = e.target;
           if (
             t &&
@@ -2139,8 +2138,11 @@
               e.preventDefault();
               break;
             case "ArrowRight":
-              if (state.mode === "step") onStep();
-              e.preventDefault();
+            case "ArrowLeft":
+              if (state.mode === "step") {
+                onStep(e.key === "ArrowRight" ? 1 : -1);
+                e.preventDefault();
+              }
               break;
             case "r":
             case "R":

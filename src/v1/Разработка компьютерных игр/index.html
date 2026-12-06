@@ -589,7 +589,7 @@
 
         var STEPS = 8;
         var STEP_DUR = 5200;
-        var TRANS_DUR = 900;
+        var TRANS_DUR = 600;
         var AUTO_DELAY = 500;
 
         var PLAY_SVG =
@@ -883,14 +883,14 @@
         }
 
         function nextStepAllowed() {
-          return (
-            state.mode === "STEP" && !state.trans && state.currentStep < STEPS
-          );
+          return state.mode === "STEP" && !state.trans;
         }
 
-        function onStep() {
+        function onStep(direction = 1) {
           if (!nextStepAllowed()) return;
-          beginTransition(state.currentStep, state.currentStep + 1);
+          const next =
+            ((state.currentStep - 1 + direction + STEPS) % STEPS) + 1;
+          beginTransition(state.currentStep, next);
           state.isPlaying = true;
           renderControls();
         }
@@ -930,6 +930,7 @@
         }
 
         function handleInput(e) {
+          if (e.repeat) return;
           var tag = ((e.target && e.target.tagName) || "").toLowerCase();
           if (
             tag === "input" ||
@@ -952,9 +953,10 @@
               );
               break;
             case "ArrowRight":
+            case "ArrowLeft":
               if (state.mode === "STEP") {
                 e.preventDefault();
-                onStep();
+                onStep(e.key === "ArrowRight" ? 1 : -1);
               }
               break;
             case "r":

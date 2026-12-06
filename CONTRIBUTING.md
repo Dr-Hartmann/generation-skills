@@ -32,16 +32,18 @@ python src/v2/app-generator/scripts/check_html_a11y.py /tmp/generator-example.ht
 npx html-validate /tmp/generator-example.html
 ```
 
-ESLint applies the JavaScript, SonarJS, and Unicorn rules used by the project. Stylelint checks the v2 application stylesheet for duplicate selectors and discouraged `transition: all` declarations. Pre-commit also runs Ruff, whitespace and file-hygiene checks, YAML/JSON validation, HTML validation, and accessible-name/semantic-HTML checks for changed source files.
+ESLint applies the JavaScript, SonarJS, and Unicorn rules used by the project. Stylelint checks the v2 application stylesheet for duplicate selectors and discouraged `transition: all` declarations. Pre-commit also runs Ruff, whitespace and file-hygiene checks, YAML/JSON validation, and source HTML checks. The accessibility checker accepts one or more HTML paths in a single invocation.
 
-The two former hand-written Node.js lint wrappers have been removed. Generator tests and CI now invoke the native validation tools directly.
+The repository-wide pre-commit configuration excludes completed HTML deliverables under `src/v1/<topic>/` and `src/v2/done/<topic>/`. The generator's temporary reference output remains fully validated by the commands above.
+
+The two former hand-written Node.js lint wrappers have been removed. Generator tests and CI invoke the native validation tools directly.
 
 ## GitHub Actions
 
-GitHub Actions runs static checks on pushes and pull requests and runs the generator regression suite when relevant v2 sources or repository tooling change. Pull requests are a workflow for human maintainers; agents generating mini-app content must not create commits, push branches, or open pull requests.
+GitHub Actions runs static checks on pushes and pull requests and runs the generator regression suite when relevant v2 sources or repository tooling change.
 
 A failed check causes CI to fail. To make checks a merge requirement, configure branch protection for `main` and require the **Static checks** status.
 
 ## Completed deliverables
 
-`src/v1/output/` and `src/v2/output/` contain completed HTML deliverables and their assets. They are retained for human use and excluded from automatic source linting. Do not edit generated HTML by hand. A human maintainer decides whether a newly generated artifact is ready to be added to one of these directories.
+Version 1 HTML deliverables are stored beside their topic briefs in `src/v1/<topic>/`. Completed version 2 HTML deliverables and accompanying assets are stored in `src/v2/done/<topic>/`. These files are retained for human use and excluded from automatic source linting. Do not edit generated HTML by hand unless a human maintainer explicitly requests a maintenance fix. A maintainer decides whether a newly generated artifact is ready for archival.

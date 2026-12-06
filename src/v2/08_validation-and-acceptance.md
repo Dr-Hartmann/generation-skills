@@ -78,7 +78,7 @@ On the desktop layout, verify:
 4. Verify that exactly one transition starts.
 5. Verify that additional requests are ignored while the transition is active.
 6. Verify that playback pauses when the transition completes.
-7. At the final step, verify that the next-step control is disabled and there is no automatic wraparound.
+7. Verify that navigation from the final step wraps to the first and navigation from the first wraps to the final.
 
 ### Settings, Reset, and Keyboard
 

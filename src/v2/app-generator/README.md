@@ -29,7 +29,7 @@ python src/v2/app-generator/scripts/generate_app.py \
 
 The generator validates both input files and writes a single standalone HTML document to the requested output path. It creates the parent directory as needed and refuses to overwrite an existing file unless `--force` is supplied.
 
-During agent work, keep input files and generated output in a temporary directory outside the repository. Deliver the final HTML to the human. Do not commit the temporary inputs or publish generated output through a branch or pull request. A human may explicitly accept an artifact and add it to `src/v2/output/`.
+During agent work, keep input files and generated output in a temporary directory outside the repository. Deliver the final HTML to the human. Do not commit the temporary inputs or publish generated output through a branch or pull request. A human may explicitly accept an artifact and add it to `src/v2/done/`.
 
 Validate the output:
 
@@ -63,7 +63,7 @@ window.AppScene = {
 
 For DOM-only or hybrid scenes, implement `mount(root, api)` and `render(frame)`. The supplied root is a scene-owned ShadowRoot; all scene-specific markup, styles, SVG, and local event handlers belong there.
 
-The shared runtime owns the outer document, responsive shell, playback state, subtitles, settings, controls, and animation loop. Do not replace shared UI or create a second requestAnimationFrame loop. See [the scene architecture specification](../specifications/07_scene-code-architecture.md) for the complete frame and lifecycle contracts.
+The shared runtime owns the outer document, responsive shell, playback state, subtitles, settings, controls, and animation loop. Do not replace shared UI or create a second requestAnimationFrame loop. See [the scene architecture specification](../07_scene-code-architecture.md) for the complete frame and lifecycle contracts.
 
 ## Canonical configuration
 

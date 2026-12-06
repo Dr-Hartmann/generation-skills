@@ -754,7 +754,7 @@
 
       const TOTAL = SUBTITLES.length;
       const STEP_DURATION = 4.4;
-      const TRANSITION_DURATION = 0.85;
+      const TRANSITION_DURATION = 0.6;
       const AUTO_START_DELAY = 500;
       const SPEEDS = [0.5, 1, 2];
       const C = {
@@ -1116,11 +1116,12 @@
         updateSubtitles(next);
         renderControls();
       }
-      function onStep() {
-        if (state.mode !== "STEP") return;
-        if (state.transitionT >= 0) return;
-        if (state.currentStep >= TOTAL) return;
-        beginTransition(state.currentStep + 1);
+      function onStep(direction = 1) {
+        if (state.mode !== "STEP" || state.transitionT >= 0) return;
+        const next =
+          ((state.currentStep - 1 + direction + TOTAL) % TOTAL) + 1;
+        state.isPlaying = true;
+        beginTransition(next);
       }
       function setMode(mode) {
         if (mode !== "AUTO" && mode !== "STEP") return;
@@ -1179,6 +1180,7 @@
       }
 
       function handleInput(e) {
+        if (e.repeat && e.key !== "Escape") return;
         if (state.settingsOpen) {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -1205,10 +1207,10 @@
           toggleControlsVisibility();
           return;
         }
-        if (e.key === "ArrowRight") {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           if (state.mode === "STEP") {
             e.preventDefault();
-            onStep();
+            onStep(e.key === "ArrowRight" ? 1 : -1);
           }
           return;
         }
