@@ -36,4 +36,4 @@
 
 Install dependencies with `npm install` and the Git hook with `pre-commit install`. Run `npm run lint:all` and `pre-commit run --all-files` to validate the repository manually.
 
-GitHub Actions runs the checks on pushes and human pull requests. The completed deliverables under `src/v1/output/` and `src/v2/output/` are retained artifacts and excluded from automatic linting; task briefs and active source files remain in the validation scope.
+GitHub Actions runs the checks on pushes and human pull requests. The completed HTML deliverables under `src/v1/<topic>/` and `src/v2/done/<topic>/` are retained artifacts and excluded from automatic linting; task briefs and active source files remain in the validation scope.

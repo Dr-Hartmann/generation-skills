@@ -1,12 +1,16 @@
 import json
 import sys
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+from tempfile import TemporaryDirectory
 from copy import deepcopy
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from check_html_a11y import check_files  # type: ignore
 from generate_app import (  # type: ignore
     SPEC_PATH,
     TEMPLATE_DIR,
@@ -238,6 +242,28 @@ window.AppScene = {
             self.assertIn('event.code === "' + code + '"', runtime)
         self.assertIn("const activationKey =", runtime)
         self.assertIn("role='slider'", runtime)
+
+    def test_accessibility_checker_accepts_multiple_files(self) -> None:
+        with TemporaryDirectory() as directory:
+            good_file = Path(directory) / "good.html"
+            bad_file = Path(directory) / "bad.html"
+            good_file.write_text(
+                "<html><body><main>Accessible content</main></body></html>",
+                encoding="utf-8",
+            )
+            bad_file.write_text(
+                '<html><body><input type="text"></body></html>',
+                encoding="utf-8",
+            )
+            stdout = StringIO()
+            stderr = StringIO()
+
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                result = check_files([good_file, bad_file])
+
+            self.assertEqual(result, 1)
+            self.assertIn(f"Accessibility OK: {good_file}", stdout.getvalue())
+            self.assertIn(f"Accessibility errors in {bad_file}", stderr.getvalue())
 
     def test_spec_is_valid_json(self) -> None:
         parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))

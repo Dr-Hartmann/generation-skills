@@ -2,15 +2,17 @@
 
 ## Repository role
 
-Use this repository as a read-only source of task briefs, specifications, and generation tools. The repository also contains completed deliverables that have been accepted for human use. Do not treat it as an agent workspace.
+Use this repository as a source of task briefs, specifications, generation tools, and completed deliverables. Keep temporary generation work outside the repository.
 
 ## Version boundaries
 
-- `src/v1/` contains version 1 task briefs and completed outputs.
-- `src/v2/` contains version 2 task briefs, specifications, generator implementation, and completed outputs.
+- `src/v1/<topic>/` contains version 1 topic briefs and their corresponding HTML deliverables.
+- `src/v2/` contains the version 2 generator, its templates, and specifications.
+- `src/v2/done/<topic>/` contains completed version 2 deliverables and their original briefs.
+- `src/v3/<topic>/task.md` contains the current collection of topic briefs for version 3 development.
 - Root-level files contain repository-wide instructions, developer tooling, and CI configuration.
 
-Do not mix version-specific content. New v1 material belongs under `src/v1/`; new v2 material belongs under `src/v2/`.
+Do not mix version-specific implementation files. Place new material under the directory that owns its version.
 
 ## Generating a v2 mini-app
 
@@ -18,18 +20,18 @@ Before generation, read:
 
 1. [src/v2/AGENT.md](src/v2/AGENT.md).
 2. [src/v2/app-generator/SKILL.md](src/v2/app-generator/SKILL.md).
-3. The relevant task brief under `src/v2/Tasks/`.
-4. The applicable specifications under `src/v2/specifications/`.
+3. The applicable topic brief under [src/v3/](src/v3/), when the task specifies one.
+4. The relevant specifications directly under `src/v2/`.
 
 Use only the file-based generator interface. Prepare topic data and scene JavaScript in a temporary directory outside the repository, then pass their paths using `--config`, `--scene`, and `--output`. Validate the generated HTML and deliver that file to the human.
 
-Do not create task input files, temporary outputs, or intermediate artifacts inside the repository. Do not modify completed files under `src/v1/output/` or `src/v2/output/`.
+Do not create task input files, temporary outputs, or intermediate artifacts inside the repository. Do not edit completed artifacts in `src/v1/<topic>/` or `src/v2/done/` unless the human explicitly requests repository maintenance.
 
 ## Repository access and publication
 
-During normal content-generation tasks, repository access is read-only. Do not create commits or branches, push changes, or create/update pull requests. Return the final artifact in the conversation so the human can review and decide whether it belongs in the repository.
+During normal content-generation tasks, do not create commits or branches, push changes, or create/update pull requests. Return the final artifact in the conversation so the human can review it.
 
-Repository code and documentation changes require an explicit human request. Human maintainers control repository changes and publication of accepted artifacts.
+Repository code and documentation changes require an explicit human request. For an explicitly requested repository-maintenance task, work on a dedicated branch and submit the changes for review. Human maintainers control publication of accepted generated artifacts.
 
 ## Reporting
 

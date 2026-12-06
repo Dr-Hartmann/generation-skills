@@ -62,7 +62,7 @@
     "speeds": [0.5, 1, 2],
     "default_speed": 1,
     "auto_step_interval_ms": 5000,
-    "step_transition_ms": 900,
+    "step_transition_ms": 600,
     "subtitle_transition_ms": 300,
     "settings_entry_scale": 0.95
   },

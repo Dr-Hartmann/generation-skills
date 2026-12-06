@@ -313,10 +313,7 @@
     const isAuto = state.mode === "auto";
     elements.autoMode.setAttribute("aria-pressed", String(isAuto));
     elements.stepMode.setAttribute("aria-pressed", String(!isAuto));
-    elements.nextStep.disabled =
-      isAuto ||
-      Boolean(state.transition) ||
-      state.currentStep >= steps.length - 1;
+    elements.nextStep.disabled = isAuto || Boolean(state.transition);
 
     elements.playButton.setAttribute(
       "aria-label",
@@ -375,16 +372,12 @@
     updateControls();
   }
 
-  function nextStep() {
-    if (
-      state.mode !== "step" ||
-      state.transition ||
-      state.currentStep >= steps.length - 1
-    )
-      return;
-
+  function nextStep(direction = 1) {
+    if (state.mode !== "step" || state.transition) return;
+    const target =
+      (state.currentStep + direction + steps.length) % steps.length;
     state.isPlaying = true;
-    startTransition(state.currentStep + 1);
+    startTransition(target);
     updateControls();
   }
 
@@ -610,14 +603,10 @@
       return;
     }
 
-    if (event.key === "ArrowRight") {
-      if (
-        state.mode === "step" &&
-        !state.transition &&
-        state.currentStep < steps.length - 1
-      ) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      if (state.mode === "step" && !state.transition) {
         event.preventDefault();
-        nextStep();
+        nextStep(event.key === "ArrowRight" ? 1 : -1);
       }
       return;
     }

@@ -10,7 +10,7 @@ The generator owns document metadata, responsive layout, safe areas, shared cont
 
 1. Read this guide and [README.md](README.md).
 2. Read [app-generator/SKILL.md](app-generator/SKILL.md).
-3. Read the relevant topic brief under [Tasks/](Tasks/).
+3. Read the relevant topic brief under [topic briefs under src/v3/](../v3/).
 4. Read [specifications/](specifications/) as needed.
 5. Read [app-generator/config/app-spec.json](app-generator/config/app-spec.json) for canonical values.
 
@@ -36,7 +36,7 @@ python src/v2/app-generator/scripts/generate_app.py \
 
 All input files and the generated result stay outside the repository during agent work. Run the output validator, the accessibility checker, and HTML validation. Deliver the final HTML to the human; do not commit, push, create a branch, or open a pull request.
 
-The repository is read-only during normal generation. A human may explicitly accept the result and place it under `src/v2/output/`.
+The repository is read-only during normal generation. A human may explicitly accept the result and place it under `src/v2/done/`.
 
 ## Scene API
 
@@ -65,7 +65,7 @@ window.AppScene = {
 
 At least one path is required: `draw(ctx, frame)`, or both `mount(root, api)` and `render(frame)`. Optional methods are `init(api)`, `resize(viewport)`, `reset()`, and `destroy()`.
 
-The runtime supplies slide data, step indices, visualization dimensions, elapsed and delta time, transition progress, playback speed, portrait mode, resolved palette, and visualization fit through the frame object. See [the scene architecture specification](specifications/07_scene-code-architecture.md) for the full contract.
+The runtime supplies slide data, step indices, visualization dimensions, elapsed and delta time, transition progress, playback speed, portrait mode, resolved palette, and visualization fit through the frame object. See [the scene architecture specification](07_scene-code-architecture.md) for the full contract.
 
 ## Non-negotiable scene restrictions
 
@@ -105,5 +105,5 @@ Verify the generated HTML in a browser when available. Check mobile and desktop 
 2. `app-generator/templates/` — shared document, CSS, and runtime.
 3. `app-generator/scripts/` — generation and validation.
 4. `specifications/` — documented requirements.
-5. `Tasks/` — topic-specific content.
-6. `examples/` and `output/` — non-normative reference inputs and completed deliverables.
+5. `../v3/` — current topic briefs, when one is selected for the task.
+6. `examples/` and `done/` — non-normative reference inputs and completed deliverables.

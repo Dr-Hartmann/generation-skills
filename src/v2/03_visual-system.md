@@ -6,7 +6,7 @@ The palette, typography, page styling, panels, buttons, subtitles, settings dial
 
 A topic may provide a partial `theme` object to override palette tokens for that mini-app. The runtime applies these values consistently to the shared shell. Unspecified tokens retain canonical defaults. Theme values are validated as simple CSS colors; arbitrary CSS, selectors, and page-level styles are not accepted.
 
-Do not create custom styles for the shared application shell. Do not copy UI styling from **src/v2/output/** or deprecated components.
+Do not create custom styles for the shared application shell. Do not copy UI styling from **src/v2/done/** or deprecated components.
 
 ## Topic Scene Graphics
 

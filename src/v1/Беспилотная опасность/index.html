@@ -6,38 +6,38 @@
     <title>Беспилотная опасность</title>
     <style>
       :root {
-        --ui-bg: #0f0f13;
-        --ui-bg-gradient: #111118;
-        --ui-panel: #1a1a20;
-        --ui-panel-glass: rgba(26, 26, 32, 0.55);
-        --ui-modal-bg: rgba(26, 26, 32, 0.94);
-        --ui-modal-scrim: rgba(0, 0, 0, 0.55);
-        --ui-text: #ffffff;
-        --ui-muted: #a0a0a0;
-        --ui-label: #cfcfcf;
-        --ui-accent: #2eac65;
-        --ui-accent-dark: #1e7a47;
-        --ui-accent-soft: rgba(46, 172, 101, 0.14);
-        --ui-accent-soft-hover: rgba(46, 172, 101, 0.26);
-        --ui-accent-border: rgba(46, 172, 101, 0.5);
-        --ui-accent-shadow: rgba(46, 172, 101, 0.3);
-        --ui-accent-shadow-strong: rgba(46, 172, 101, 0.35);
-        --ui-accent-ambient-1: rgba(46, 172, 101, 0.34);
-        --ui-accent-ambient-2: rgba(30, 122, 71, 0.3);
-        --ui-accent-ambient-3: rgba(20, 80, 45, 0.38);
-        --ui-accent-halo: rgba(46, 172, 101, 0.14);
+        --ui-bg: #F4F6F2;
+        --ui-bg-gradient: #E9EFE8;
+        --ui-panel: #FFFFFF;
+        --ui-panel-glass: rgba(255, 255, 255, 0.86);
+        --ui-modal-bg: rgba(255, 255, 255, 0.97);
+        --ui-modal-scrim: rgba(26, 42, 30, 0.28);
+        --ui-text: #23352A;
+        --ui-muted: #69796D;
+        --ui-label: #43564A;
+        --ui-accent: #218A50;
+        --ui-accent-dark: #17683B;
+        --ui-accent-soft: rgba(33, 138, 80, 0.12);
+        --ui-accent-soft-hover: rgba(33, 138, 80, 0.2);
+        --ui-accent-border: rgba(33, 138, 80, 0.38);
+        --ui-accent-shadow: rgba(33, 138, 80, 0.22);
+        --ui-accent-shadow-strong: rgba(33, 138, 80, 0.26);
+        --ui-accent-ambient-1: rgba(33, 138, 80, 0.2);
+        --ui-accent-ambient-2: rgba(23, 104, 59, 0.18);
+        --ui-accent-ambient-3: rgba(23, 104, 59, 0.14);
+        --ui-accent-halo: rgba(33, 138, 80, 0.12);
         --ui-danger: #e5484d;
         --ui-danger-hover-border: rgba(229, 72, 77, 0.6);
-        --ui-white-06: rgba(255, 255, 255, 0.06);
-        --ui-white-08: rgba(255, 255, 255, 0.08);
-        --ui-white-10: rgba(255, 255, 255, 0.1);
-        --ui-white-12: rgba(255, 255, 255, 0.12);
-        --ui-white-14: rgba(255, 255, 255, 0.14);
-        --ui-border-soft: rgba(255, 255, 255, 0.12);
-        --ui-border-faint: rgba(255, 255, 255, 0.08);
-        --ui-scrim-strong: rgba(0, 0, 0, 0.65);
-        --ui-surface-inset: rgba(0, 0, 0, 0.35);
-        --ui-shadow-text: rgba(0, 0, 0, 0.8);
+        --ui-white-06: rgba(35, 53, 42, 0.05);
+        --ui-white-08: rgba(35, 53, 42, 0.07);
+        --ui-white-10: rgba(35, 53, 42, 0.09);
+        --ui-white-12: rgba(35, 53, 42, 0.11);
+        --ui-white-14: rgba(35, 53, 42, 0.13);
+        --ui-border-soft: rgba(35, 53, 42, 0.14);
+        --ui-border-faint: rgba(35, 53, 42, 0.09);
+        --ui-scrim-strong: rgba(35, 53, 42, 0.16);
+        --ui-surface-inset: rgba(35, 53, 42, 0.05);
+        --ui-shadow-text: rgba(35, 53, 42, 0.16);
         --ui-ambient-blur: 90px;
         --panel-w: clamp(320px, 30vw, 380px);
       }
@@ -268,7 +268,7 @@
         max-width: 560px;
         padding: 12px 16px;
         border-radius: 16px;
-        background: #00000080;
+        background: rgba(255, 255, 255, 0.9);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
         font-size: clamp(16px, 4.5vw, 22px);
@@ -909,30 +909,30 @@
           AUTO_DELAY = 500,
           LAST = STEP_COUNT - 1;
         var PAL = {
-          bg: "#0F0F13",
-          accent: "#2EAC65",
-          accentDark: "#1E7A47",
-          danger: "#E5484D",
-          warning: "#FFC94D",
-          warningLight: "#FFD98A",
-          warningGlow: "#FFE9A8",
-          warningPale: "#FFF3C4",
-          successGlow: "#7FE0A8",
-          textSoft: "#E6E6EC",
-          textBright: "#F2F2F6",
-          whiteSoft: "#EFEFEF",
-          skyStar: "#9AA0B5",
-          metalDark: "#0E0E12",
-          metalBase: "#14141A",
-          metalMid: "#15151B",
-          metalPanel: "#202028",
-          metalRaised: "#26262E",
-          metalBorder: "#2A2A34",
-          metalStroke: "#3A3A44",
-          metalWire: "#3C3C46",
-          metalSecondary: "#33333D",
-          dust: "#9C948A",
-          redBright: "#FF5A5F",
+          bg: "#F4F6F2",
+          accent: "#218A50",
+          accentDark: "#17683B",
+          danger: "#D83F48",
+          warning: "#B7791F",
+          warningLight: "#D69E36",
+          warningGlow: "#E7BC68",
+          warningPale: "#F4E4BD",
+          successGlow: "#64B987",
+          textSoft: "#43564A",
+          textBright: "#23352A",
+          whiteSoft: "#F9FBF8",
+          skyStar: "#819184",
+          metalDark: "#E1E8DF",
+          metalBase: "#E9EFE8",
+          metalMid: "#DDE6DC",
+          metalPanel: "#D3DED3",
+          metalRaised: "#CBD7CB",
+          metalBorder: "#B7C7B9",
+          metalStroke: "#879B8B",
+          metalWire: "#718875",
+          metalSecondary: "#9AAB9B",
+          dust: "#9B9A88",
+          redBright: "#D83F48",
         };
         var SUBTITLES = [
           {
@@ -1281,11 +1281,7 @@
             bStep.setAttribute("aria-pressed", String(state.mode === "step"));
           }
           var nb = document.getElementById("mNext");
-          var dis = !(
-            state.mode === "step" &&
-            state.currentStep < LAST &&
-            state.stepElapsed >= SETTLE
-          );
+          var dis = !(state.mode === "step" && state.started);
           nextDisabledCache = dis;
           if (nb) nb.disabled = dis;
           var seg = document.querySelectorAll("#mSpeedSeg [data-speed]");
@@ -1324,11 +1320,12 @@
             state.stepElapsed = Math.max(state.stepElapsed, SETTLE);
           syncModalUI();
         }
-        function onStep() {
-          if (state.mode !== "step") return;
-          if (state.currentStep >= LAST) return;
-          if (state.stepElapsed < SETTLE) return;
-          goToStep(state.currentStep + 1);
+        function onStep(direction = 1) {
+          if (state.mode !== "step" || !state.started) return;
+          state.isPlaying = true;
+          goToStep(
+            (state.currentStep + direction + STEP_COUNT) % STEP_COUNT,
+          );
         }
         function setSpeed(v) {
           if (v !== 0.5 && v !== 1 && v !== 2) return;
@@ -1354,6 +1351,7 @@
           renderControls();
         }
         function handleInput(e) {
+          if (e.repeat) return;
           var t = e.target;
           if (
             t &&
@@ -1372,10 +1370,10 @@
             els.app.classList.toggle("controls-hidden");
             return;
           }
-          if (e.code === "ArrowRight") {
+          if (e.code === "ArrowRight" || e.code === "ArrowLeft") {
             if (state.mode === "step" && state.started) {
               e.preventDefault();
-              onStep();
+              onStep(e.code === "ArrowRight" ? 1 : -1);
             }
             return;
           }
@@ -1421,9 +1419,7 @@
             return;
           }
           if (state.mode === "step") {
-            var dis = !(
-              state.stepElapsed >= SETTLE && state.currentStep < LAST
-            );
+            var dis = !state.started;
             if (dis !== nextDisabledCache) {
               nextDisabledCache = dis;
               var nb = document.getElementById("mNext");
@@ -1932,9 +1928,9 @@
           c.lineWidth = 1.5;
           c.stroke();
           rr(c, x + 44, 566, 52, 20, 5);
-          c.fillStyle = "rgba(46,172,101,.16)";
+          c.fillStyle = "rgba(33,138,80,.12)";
           c.fill();
-          c.strokeStyle = "rgba(46,172,101,.5)";
+          c.strokeStyle = "rgba(33,138,80,.38)";
           c.lineWidth = 1.2;
           c.stroke();
           c.font = "800 10px system-ui, sans-serif";
@@ -1973,7 +1969,7 @@
             c.stroke();
           });
           rr(c, 80, y + 8, 36, h - 16, 5);
-          c.fillStyle = "rgba(46,172,101,.18)";
+          c.fillStyle = "rgba(33,138,80,.14)";
           c.fill();
           c.setLineDash([7, 5]);
           c.strokeStyle = PAL.accent;
@@ -2061,7 +2057,7 @@
             var r = 14 + Math.sin(k * 3) * 3;
             c.beginPath();
             c.arc(x, y - 20, r, 0, 6.283);
-            c.strokeStyle = "rgba(46,172,101,.55)";
+            c.strokeStyle = "rgba(33,138,80,.42)";
             c.lineWidth = 2.5;
             c.stroke();
             c.beginPath();
@@ -2088,7 +2084,7 @@
             c.lineTo(x2 + 10, y - 8);
             c.lineTo(x2 + 10, y + 8);
             c.closePath();
-            c.fillStyle = "rgba(46,172,101,.9)";
+            c.fillStyle = "rgba(33,138,80,.9)";
             c.fill();
           });
         }
@@ -2189,7 +2185,7 @@
             c.scale(s, s);
             c.beginPath();
             c.arc(0, 0, r, 0, 6.283);
-            c.fillStyle = "rgba(14,14,18,.8)";
+            c.fillStyle = "rgba(35,53,42,.14)";
             c.fill();
             c.lineWidth = 4;
             c.strokeStyle = PAL.danger;
@@ -2251,7 +2247,7 @@
             c.translate(x, y);
             c.beginPath();
             c.ellipse(0, 4, 46, 10, 0, 0, 6.283);
-            c.fillStyle = "rgba(14,14,18,.8)";
+            c.fillStyle = "rgba(35,53,42,.14)";
             c.fill();
             c.save();
             c.translate(-10, -6);
@@ -2363,7 +2359,7 @@
             c.fillText("112", x, y - 8);
             c.beginPath();
             c.arc(x, y + 58, 3.4, 0, 6.283);
-            c.fillStyle = "rgba(46,172,101,.9)";
+            c.fillStyle = "rgba(33,138,80,.9)";
             c.fill();
             for (var i = 0; i < 2; i++) {
               var r = (k * 55 + i * 32) % 86;
@@ -2383,9 +2379,9 @@
             c.font = "700 14px system-ui, sans-serif";
             var w = c.measureText(txt).width + 26;
             rr(c, x - w / 2, y - 15, w, 30, 15);
-            c.fillStyle = "rgba(46,172,101,.16)";
+            c.fillStyle = "rgba(33,138,80,.12)";
             c.fill();
-            c.strokeStyle = "rgba(46,172,101,.5)";
+            c.strokeStyle = "rgba(33,138,80,.38)";
             c.lineWidth = 1.5;
             c.stroke();
             c.fillStyle = PAL.textSoft;
@@ -2400,7 +2396,7 @@
             var w = 236,
               h = 54;
             rr(c, x - w / 2, y - h / 2, w, h, 16);
-            c.fillStyle = "rgba(46,172,101,.18)";
+            c.fillStyle = "rgba(33,138,80,.14)";
             c.strokeStyle = PAL.accent;
             c.lineWidth = 2;
             c.shadowColor = "rgba(46,172,101,.45)";

@@ -40,9 +40,7 @@ In AUTO mode, the runtime advances through the steps in order after each configu
 
 ## STEP Mode
 
-In STEP mode, the runtime waits for an explicit request to advance. One request starts one transition to the next step. Additional requests are ignored while that transition is in progress. Once the transition completes, playback pauses again.
-
-The next-step control is disabled at the final step. There is no automatic wraparound in STEP mode.
+In STEP mode, the runtime waits for an explicit navigation request. The next-step control and Right Arrow advance to the next step; Left Arrow moves to the previous step. Navigation wraps at both ends of the sequence, so the first and final steps are always reachable. Additional requests are ignored while a transition is in progress. Once the transition completes, playback pauses again.
 
 When switching from AUTO to STEP during an active transition, the runtime completes that transition immediately by selecting its destination step, then enters STEP mode in the paused state. Switching from STEP to AUTO starts automatic playback without resetting the current step.
 

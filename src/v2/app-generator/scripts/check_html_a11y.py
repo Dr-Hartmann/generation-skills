@@ -292,28 +292,39 @@ def check_accessibility(source: str) -> list[str]:
     return errors
 
 
+def check_files(html_files: list[Path]) -> int:
+    failed = False
+
+    for html_file in html_files:
+        try:
+            source = html_file.read_text(encoding="utf-8")
+            errors = check_accessibility(source)
+        except OSError as error:
+            print(
+                f"Accessibility check failed for {html_file}: {error}",
+                file=sys.stderr,
+            )
+            failed = True
+            continue
+
+        if errors:
+            print(f"Accessibility errors in {html_file}:", file=sys.stderr)
+            for error in errors:
+                print(f"  {error}", file=sys.stderr)
+            failed = True
+        else:
+            print(f"Accessibility OK: {html_file}")
+
+    return int(failed)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Check accessible names and native semantics in generated HTML."
     )
-    parser.add_argument("html_file", type=Path)
+    parser.add_argument("html_files", nargs="+", type=Path)
     args = parser.parse_args()
-
-    try:
-        source = args.html_file.read_text(encoding="utf-8")
-        errors = check_accessibility(source)
-    except OSError as error:
-        print(f"Accessibility check failed: {error}", file=sys.stderr)
-        return 1
-
-    if errors:
-        print(f"Accessibility errors in {args.html_file}:", file=sys.stderr)
-        for error in errors:
-            print(f"  {error}", file=sys.stderr)
-        return 1
-
-    print(f"Accessibility OK: {args.html_file}")
-    return 0
+    return check_files(args.html_files)
 
 
 if __name__ == "__main__":

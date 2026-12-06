@@ -41,7 +41,7 @@ npx html-validate "$WORK_DIR/<original-topic-title>.html"
 
 Replace the placeholder filename with the original mini-app title. The generator does not derive the output name from topic data; `--output` is mandatory.
 
-Keep all temporary input and output files outside the repository. Deliver the validated HTML file to the human. Do not create commits, push branches, or open/update pull requests. A human may explicitly accept the file and add it to `src/v2/output/`.
+Keep all temporary input and output files outside the repository. Deliver the validated HTML file to the human. Do not create commits, push branches, or open/update pull requests. A human may explicitly accept the file and add it to `src/v2/done/`.
 
 The repository examples are maintainer and CI fixtures, not inputs to copy for an individual task. A human maintainer can validate those fixtures with:
 
@@ -58,7 +58,7 @@ python src/v2/app-generator/scripts/generate_app.py \
 2. `templates/` — shared HTML, CSS, and JavaScript implementation.
 3. `scripts/` — generation and validation behavior.
 4. Temporary topic data and renderer files — content and rendering for the current task.
-5. [Version 2 specifications](../specifications/) — documented requirements.
-6. [Version 2 task briefs](../Tasks/) — subject-matter input.
+5. [Version 2 specifications](../00_parameter-registry.md) — documented requirements.
+6. [Current topic briefs](../../v3/) — subject-matter input.
 
 If an old instruction or archived HTML example conflicts with the generator contract, follow the canonical configuration and templates. Do not copy shared implementation from completed outputs.

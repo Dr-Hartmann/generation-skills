@@ -9,38 +9,38 @@
     <title>Робототехника и IoT</title>
     <style>
       :root {
-        --ui-bg: #0f0f13;
-        --ui-bg-gradient: #111118;
-        --ui-panel: #1a1a20;
-        --ui-panel-glass: rgba(26, 26, 32, 0.55);
-        --ui-modal-bg: rgba(26, 26, 32, 0.94);
-        --ui-modal-scrim: rgba(0, 0, 0, 0.55);
-        --ui-text: #ffffff;
-        --ui-muted: #a0a0a0;
-        --ui-label: #cfcfcf;
-        --ui-accent: #2eac65;
-        --ui-accent-dark: #1e7a47;
-        --ui-accent-soft: rgba(46, 172, 101, 0.14);
-        --ui-accent-soft-hover: rgba(46, 172, 101, 0.26);
-        --ui-accent-border: rgba(46, 172, 101, 0.5);
-        --ui-accent-shadow: rgba(46, 172, 101, 0.3);
-        --ui-accent-shadow-strong: rgba(46, 172, 101, 0.35);
-        --ui-accent-ambient-1: rgba(46, 172, 101, 0.34);
-        --ui-accent-ambient-2: rgba(30, 122, 71, 0.3);
-        --ui-accent-ambient-3: rgba(20, 80, 45, 0.38);
-        --ui-accent-halo: rgba(46, 172, 101, 0.14);
+        --ui-bg: #F4F6F2;
+        --ui-bg-gradient: #E9EFE8;
+        --ui-panel: #FFFFFF;
+        --ui-panel-glass: rgba(255, 255, 255, 0.86);
+        --ui-modal-bg: rgba(255, 255, 255, 0.97);
+        --ui-modal-scrim: rgba(26, 42, 30, 0.28);
+        --ui-text: #23352A;
+        --ui-muted: #69796D;
+        --ui-label: #43564A;
+        --ui-accent: #218A50;
+        --ui-accent-dark: #17683B;
+        --ui-accent-soft: rgba(33, 138, 80, 0.12);
+        --ui-accent-soft-hover: rgba(33, 138, 80, 0.2);
+        --ui-accent-border: rgba(33, 138, 80, 0.38);
+        --ui-accent-shadow: rgba(33, 138, 80, 0.22);
+        --ui-accent-shadow-strong: rgba(33, 138, 80, 0.26);
+        --ui-accent-ambient-1: rgba(33, 138, 80, 0.2);
+        --ui-accent-ambient-2: rgba(23, 104, 59, 0.18);
+        --ui-accent-ambient-3: rgba(23, 104, 59, 0.14);
+        --ui-accent-halo: rgba(33, 138, 80, 0.12);
         --ui-danger: #e5484d;
         --ui-danger-hover-border: rgba(229, 72, 77, 0.6);
-        --ui-white-06: rgba(255, 255, 255, 0.06);
-        --ui-white-08: rgba(255, 255, 255, 0.08);
-        --ui-white-10: rgba(255, 255, 255, 0.1);
-        --ui-white-12: rgba(255, 255, 255, 0.12);
-        --ui-white-14: rgba(255, 255, 255, 0.14);
-        --ui-border-soft: rgba(255, 255, 255, 0.12);
-        --ui-border-faint: rgba(255, 255, 255, 0.08);
-        --ui-scrim-strong: rgba(0, 0, 0, 0.65);
-        --ui-surface-inset: rgba(0, 0, 0, 0.35);
-        --ui-shadow-text: rgba(0, 0, 0, 0.8);
+        --ui-white-06: rgba(35, 53, 42, 0.05);
+        --ui-white-08: rgba(35, 53, 42, 0.07);
+        --ui-white-10: rgba(35, 53, 42, 0.09);
+        --ui-white-12: rgba(35, 53, 42, 0.11);
+        --ui-white-14: rgba(35, 53, 42, 0.13);
+        --ui-border-soft: rgba(35, 53, 42, 0.14);
+        --ui-border-faint: rgba(35, 53, 42, 0.09);
+        --ui-scrim-strong: rgba(35, 53, 42, 0.16);
+        --ui-surface-inset: rgba(35, 53, 42, 0.05);
+        --ui-shadow-text: rgba(35, 53, 42, 0.16);
         --ui-ambient-blur: 90px;
       }
       html,
@@ -433,7 +433,7 @@
         font-size: clamp(16px, 4.5vw, 22px);
         line-height: 1.35;
         color: var(--ui-text);
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(255, 255, 255, 0.9);
         border: 1px solid var(--ui-border-faint);
         border-radius: 14px;
         backdrop-filter: blur(8px);
@@ -603,6 +603,41 @@
         .subtitle__text {
           animation: none;
         }
+      }
+    
+      body.v916 #app {
+        position: fixed;
+        inset: 0;
+        height: 100dvh;
+        display: block;
+        padding: 0;
+      }
+      body.v916 #stage {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        margin: 0;
+      }
+      body.v916 #frame {
+        justify-content: space-between;
+      }
+      body.v916 #titleBox {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 auto;
+        width: 100%;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 10px;
+      }
+      body.v916 #titleBox h1,
+      body.v916 #subtitleBox,
+      body.v916 #subtitleBox .subtitle__text {
+        text-align: center;
+      }
+      body.v916 #subtitleBox {
+        margin: 0;
+        background: rgba(255, 255, 255, 0.88);
+        border-color: rgba(52, 83, 60, 0.18);
+        color: #26382B;
       }
     </style>
   </head>
@@ -918,20 +953,20 @@
         const SCENE_H = 1600;
         const STEP_COUNT = 9;
         const STEP_MS = 4600;
-        const ENTER_MS = 900;
+        const ENTER_MS = 650;
         const ANI_DELAY = 500;
         const SPEEDS = [0.5, 1, 2];
         const C = {
-          accent: "#2EAC65",
-          accentDark: "#1E7A47",
-          glow: "#7FE0A8",
-          danger: "#E5484D",
-          warning: "#FFC94D",
-          panelDark: "#14141A",
-          metal: "#26262E",
-          border: "#2A2A34",
-          stroke: "#3A3A44",
-          soft: "#E6E6EC",
+          accent: "#218A50",
+          accentDark: "#17683B",
+          glow: "#64B987",
+          danger: "#D83F48",
+          warning: "#B7791F",
+          panelDark: "#E9EFE8",
+          metal: "#CBD7CB",
+          border: "#B7C7B9",
+          stroke: "#879B8B",
+          soft: "#43564A",
         };
         const SUBTITLES = [
           {
@@ -1077,7 +1112,7 @@
         function label(c, text, x, y, a, size) {
           c.save();
           c.globalAlpha *= a;
-          c.fillStyle = "rgba(160,160,181,.95)";
+          c.fillStyle = "rgba(88,108,92,.95)";
           c.font = "600 " + (size || 26) + "px system-ui, sans-serif";
           c.textAlign = "center";
           c.textBaseline = "middle";
@@ -1090,13 +1125,13 @@
           c.globalAlpha *= a;
           c.font = "700 " + s + "px system-ui, sans-serif";
           const w = c.measureText(text).width + 26;
-          c.fillStyle = "rgba(10,10,14,.72)";
+          c.fillStyle = "rgba(255,255,255,.9)";
           c.strokeStyle = "rgba(255,255,255,.14)";
           c.lineWidth = 1.5;
           rr(c, x - w / 2, y - s * 0.85, w, s * 1.7, s * 0.85);
           c.fill();
           c.stroke();
-          c.fillStyle = "rgba(207,207,215,.95)";
+          c.fillStyle = "rgba(54,69,57,.95)";
           c.textAlign = "center";
           c.textBaseline = "middle";
           c.fillText(text, x, y);
@@ -1106,6 +1141,7 @@
         function init() {
           const ids = [
             "app",
+            "titleBox",
             "stage",
             "cv",
             "subtitleBox",
@@ -1234,9 +1270,7 @@
         function update(dt) {
           if (!state.started) return;
           const edt = dt * state.speed;
-          const phase =
-            state.isPlaying &&
-            (state.mode === "auto" || state.stepElapsed < ENTER_MS);
+          const phase = state.isPlaying;
           if (phase) {
             state.stepElapsed += edt;
             state.ambientTime += edt;
@@ -1253,13 +1287,12 @@
             onStep(false);
         }
 
-        function onStep(manual) {
+        function onStep(manual, direction = 1) {
           if (manual) {
             if (state.mode !== "step") return;
-            if (state.stepElapsed < ENTER_MS) return;
-            if (state.currentStep >= STEP_COUNT) return;
             state.isPlaying = true;
-            state.currentStep += 1;
+            state.currentStep =
+              ((state.currentStep - 1 + direction + STEP_COUNT) % STEP_COUNT) + 1;
           } else {
             state.currentStep = (state.currentStep % STEP_COUNT) + 1;
           }
@@ -1312,9 +1345,11 @@
 
         function placeFrameNodes() {
           if (state.videoMode) {
+            els.frame.insertBefore(els.titleBox, els.fsSlot);
             els.fsSlot.appendChild(els.subtitleBox);
             els.fcSlot.appendChild(els.controlBar);
           } else {
+            els.app.insertBefore(els.titleBox, els.stage);
             els.app.appendChild(els.subtitleBox);
             els.app.appendChild(els.controlBar);
           }
@@ -1359,9 +1394,10 @@
               toggleControls();
               break;
             case "ArrowRight":
+            case "ArrowLeft":
               if (state.mode === "step") {
                 event.preventDefault();
-                onStep(true);
+                onStep(true, event.key === "ArrowRight" ? 1 : -1);
               }
               break;
             case "r":
@@ -1410,10 +1446,7 @@
             "aria-label",
             playing ? "Пауза" : "Воспроизвести",
           );
-          const canNext =
-            state.mode === "step" &&
-            state.stepElapsed >= ENTER_MS &&
-            state.currentStep < STEP_COUNT;
+          const canNext = state.mode === "step";
           els.mNext.disabled = !canNext;
           els.mStepTxt.textContent =
             "Шаг " + state.currentStep + " / " + STEP_COUNT;
@@ -1484,7 +1517,7 @@
 
         function drawGreenhouse(c) {
           c.save();
-          c.fillStyle = "rgba(28,36,30,.4)";
+          c.fillStyle = "rgba(255,255,255,.5)";
           c.strokeStyle = C.stroke;
           c.lineWidth = 3;
           c.beginPath();
@@ -1500,7 +1533,7 @@
           c.lineTo(450, 690);
           c.lineTo(784, 888);
           c.stroke();
-          c.strokeStyle = "rgba(58,58,68,.55)";
+          c.strokeStyle = "rgba(129,150,132,.35)";
           c.lineWidth = 1.5;
           for (let i = 1; i < 4; i++) {
             const x = 130 + i * 160;
@@ -1513,7 +1546,7 @@
           c.moveTo(130, 1190);
           c.lineTo(770, 1190);
           c.stroke();
-          c.strokeStyle = "rgba(154,160,181,.45)";
+          c.strokeStyle = "rgba(112,132,115,.35)";
           c.lineWidth = 2;
           c.beginPath();
           c.moveTo(60, 1504);
@@ -1577,7 +1610,7 @@
             c.stroke();
           }
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 16;
           }
           c.fillStyle = C.panelDark;
@@ -1598,13 +1631,13 @@
           c.save();
           c.translate(579, 766);
           c.rotate(0.5367 - 0.62 * open);
-          c.fillStyle = "rgba(38,38,48,.95)";
+          c.fillStyle = "rgba(255,255,255,.96)";
           c.strokeStyle = C.stroke;
           c.lineWidth = 2.5;
           rr(c, -2, -7, 124, 14, 6);
           c.fill();
           c.stroke();
-          c.strokeStyle = "rgba(46,172,101,.9)";
+          c.strokeStyle = "rgba(33,138,80,.9)";
           c.lineWidth = 2;
           c.beginPath();
           c.moveTo(10, 0);
@@ -1643,7 +1676,7 @@
           c.lineWidth = 4.5;
           c.setLineDash([16, 12]);
           c.lineDashOffset = -t * 0.05;
-          c.shadowColor = "rgba(46,172,101,.55)";
+          c.shadowColor = "rgba(33,138,80,.42)";
           c.shadowBlur = 14;
           c.beginPath();
           c.moveTo(640, 1224);
@@ -1677,7 +1710,7 @@
           c.save();
           c.globalAlpha *= glow === 1 ? 0.9 : 0.5;
           c.strokeStyle =
-            glow === 1 ? "rgba(46,172,101,.55)" : "rgba(154,160,181,.4)";
+            glow === 1 ? "rgba(33,138,80,.42)" : "rgba(112,132,115,.32)";
           c.lineWidth = 3;
           c.setLineDash([4, 12]);
           c.lineDashOffset = -t * 0.02;
@@ -1724,7 +1757,7 @@
           c.save();
           c.globalAlpha *= glow === 1 ? 1 : 0.85;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 26;
           }
           c.fillStyle = C.panelDark;
@@ -1773,7 +1806,7 @@
             c.shadowColor = "rgba(46,172,101,.45)";
             c.shadowBlur = 34;
           }
-          c.fillStyle = "rgba(38,38,48,.92)";
+          c.fillStyle = "rgba(255,255,255,.96)";
           circle(c, 383, 228, 52);
           circle(c, 450, 198, 66);
           circle(c, 519, 228, 52);
@@ -1794,7 +1827,7 @@
             c.save();
             c.strokeStyle = "rgba(127,224,168,.95)";
             c.lineWidth = 3.5;
-            c.shadowColor = "rgba(46,172,101,.6)";
+            c.shadowColor = "rgba(33,138,80,.45)";
             c.shadowBlur = 8;
             c.beginPath();
             c.moveTo(pts[0][0], pts[0][1]);
@@ -1831,7 +1864,7 @@
           c.save();
           c.globalAlpha *= glow;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 24;
           }
           c.fillStyle = C.panelDark;
@@ -1841,7 +1874,7 @@
           c.fill();
           c.stroke();
           c.shadowBlur = 0;
-          c.fillStyle = "#0B0B10";
+          c.fillStyle = "#F4F6F2";
           rr(c, 700, 172, 76, 156, 10);
           c.fill();
           c.strokeStyle = C.stroke;
@@ -1859,7 +1892,7 @@
             c.stroke();
             c.fillStyle = C.accent;
             circle(c, 722, 196, 6);
-            c.strokeStyle = "rgba(224,224,232,.7)";
+            c.strokeStyle = "rgba(64,81,69,.7)";
             c.lineWidth = 2.5;
             c.beginPath();
             c.moveTo(734, 191);
@@ -1884,7 +1917,7 @@
             c.translate(660, 123);
             c.scale(sc, sc);
             c.translate(-660, -123);
-            c.fillStyle = "rgba(12,12,16,.9)";
+            c.fillStyle = "rgba(255,255,255,.96)";
             c.strokeStyle = "rgba(46,172,101,.7)";
             c.lineWidth = 2.5;
             rr(c, 548, 96, 224, 54, 16);
@@ -1927,7 +1960,7 @@
           c.save();
           c.globalAlpha *= glow;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 24;
           }
           c.strokeStyle = C.stroke;
@@ -1937,7 +1970,7 @@
           c.lineTo(250, 1486);
           c.stroke();
           c.shadowBlur = 0;
-          c.fillStyle = "rgba(32,32,40,.9)";
+          c.fillStyle = "rgba(232,239,231,.95)";
           c.strokeStyle = C.border;
           c.lineWidth = 2;
           rr(c, 215, 1060, 70, 95, 12);
@@ -1954,7 +1987,7 @@
           const blink = 0.5 + 0.5 * Math.sin(t * 0.004);
           c.fillStyle = "rgba(46,172,101," + (0.35 + 0.65 * blink) + ")";
           circle(c, 268, 1085, 5);
-          c.strokeStyle = "rgba(58,58,68,.8)";
+          c.strokeStyle = "rgba(129,150,132,.65)";
           c.lineWidth = 2;
           for (let i = 0; i < 3; i++) {
             c.beginPath();
@@ -1978,8 +2011,8 @@
           if (bubbleA > 0) {
             c.save();
             c.globalAlpha *= bubbleA;
-            c.fillStyle = "rgba(10,10,14,.75)";
-            c.strokeStyle = "rgba(46,172,101,.6)";
+            c.fillStyle = "rgba(255,255,255,.9)";
+            c.strokeStyle = "rgba(33,138,80,.45)";
             c.lineWidth = 2;
             rr(c, 168, 900, 164, 56, 14);
             c.fill();
@@ -1998,7 +2031,7 @@
           c.save();
           c.globalAlpha *= glow;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 26;
           }
           c.fillStyle = C.panelDark;
@@ -2008,11 +2041,11 @@
           c.fill();
           c.stroke();
           c.shadowBlur = 0;
-          c.strokeStyle = "rgba(58,58,68,.5)";
+          c.strokeStyle = "rgba(129,150,132,.35)";
           c.lineWidth = 1.5;
           rr(c, 402, 1072, 156, 146, 10);
           c.stroke();
-          c.fillStyle = "#0B0B10";
+          c.fillStyle = "#F4F6F2";
           c.strokeStyle = C.border;
           c.lineWidth = 2;
           rr(c, 412, 1084, 136, 44, 8);
@@ -2038,7 +2071,7 @@
             c.stroke();
             c.strokeStyle = "rgba(46,172,101," + ov2 + ")";
             c.lineWidth = 2.5;
-            c.shadowColor = "rgba(46,172,101,.6)";
+            c.shadowColor = "rgba(33,138,80,.45)";
             c.shadowBlur = 10;
             c.beginPath();
             for (let x = 0; x <= 132; x += 4) {
@@ -2055,7 +2088,7 @@
           c.strokeStyle = glow === 1 ? C.accent : C.stroke;
           c.lineWidth = 2;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 18;
           }
           rr(c, 455, 1150, 64, 54, 8);
@@ -2093,7 +2126,7 @@
             c.lineTo(778, 1018);
             c.stroke();
             c.fillStyle = C.accent;
-            c.shadowColor = "rgba(46,172,101,.6)";
+            c.shadowColor = "rgba(33,138,80,.45)";
             c.shadowBlur = 12;
             rr(c, 630, 952, 36, 66, 6);
             c.fill();
@@ -2133,7 +2166,7 @@
           c.strokeStyle = C.border;
           c.lineWidth = 3;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.5)";
+            c.shadowColor = "rgba(33,138,80,.38)";
             c.shadowBlur = 26;
           }
           circle(c, 655, 1160, 58);
@@ -2161,7 +2194,7 @@
           c.restore();
           c.fillStyle = glow === 1 ? C.glow : C.accent;
           if (glow === 1) {
-            c.shadowColor = "rgba(46,172,101,.6)";
+            c.shadowColor = "rgba(33,138,80,.45)";
             c.shadowBlur = 14;
           }
           circle(c, 655, 1160, 11);
@@ -2188,7 +2221,7 @@
           c.fillStyle = C.metal;
           c.strokeStyle = C.accent;
           c.lineWidth = 2.5;
-          c.shadowColor = "rgba(46,172,101,.6)";
+          c.shadowColor = "rgba(33,138,80,.45)";
           c.shadowBlur = 14;
           rr(c, 428, 394, 44, 32, 8);
           c.fill();

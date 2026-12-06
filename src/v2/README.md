@@ -5,9 +5,9 @@ Version 2 produces standalone HTML mini-apps that accompany short educational an
 ## Required workflow
 
 1. Read [AGENT.md](AGENT.md) and [app-generator/SKILL.md](app-generator/SKILL.md).
-2. Read the relevant brief in [Tasks/](Tasks/), when one exists.
+2. Read the applicable topic brief under [src/v3/](../v3/) when the task identifies one.
 3. Read [config/app-spec.json](app-generator/config/app-spec.json) as the canonical source of parameter values.
-4. Consult [the parameter registry and specifications](specifications/).
+4. Consult [the parameter registry](00_parameter-registry.md) and the numbered specifications in this directory.
 5. Prepare topic data (`title`, ordered slide headings, `additional_text`, and synchronized subtitles) and the `window.AppScene` renderer in files outside the repository.
 6. Generate the application using the file-based CLI and explicit input/output paths.
 7. Run the generator validator and accessibility/HTML checks.
@@ -24,7 +24,7 @@ Do not manually create the shared HTML structure, metadata, CSS, controls, setti
 - [`app-generator/scripts/check_html_a11y.py`](app-generator/scripts/check_html_a11y.py) — checks semantic HTML and accessible names.
 - [`app-generator/examples/`](app-generator/examples/) — reference inputs for maintainers and CI only.
 - [`app-generator/tests/`](app-generator/tests/) — generator regression tests.
-- [`specifications/`](specifications/) — requirements for output format, layout, visual system, playback, subtitles, interface, scene code, and acceptance.
+- [`00_parameter-registry.md`](00_parameter-registry.md) and `01_*.md`–`08_*.md` — documented output, layout, visual, playback, subtitle, interface, scene code, and acceptance requirements.
 
 ## Generator invocation
 
@@ -45,15 +45,15 @@ python src/v2/app-generator/scripts/check_html_a11y.py /tmp/mini-app/result.html
 npx html-validate /tmp/mini-app/result.html
 ```
 
-A human may explicitly accept the completed HTML and add it to [output/](output/) with any accompanying assets. Agents must not commit, push, or open pull requests.
+The `done/` directory is the archive of completed v2 deliverables and their briefs; it is not a generation workspace. Agents must not overwrite archived deliverables. A human maintainer decides whether a generated application is ready to be added to [done/](done/).
 
 ## Requirement priority
 
 1. `app-generator/config/app-spec.json` — canonical configuration.
 2. `app-generator/templates/` and `app-generator/scripts/` — shared implementation and generation behavior.
-3. `specifications/` — documented output and scene requirements.
-4. `Tasks/` — topic-specific content requirements.
-5. `examples/` and `output/` — non-normative reference material; output contains completed human-facing deliverables.
+3. Numbered `*.md` files in this directory — documented output and scene requirements.
+4. The explicitly selected brief under `src/v3/` — topic-specific content requirements.
+5. `examples/` and `done/` — non-normative reference material; `done/` contains completed human-facing deliverables.
 
 ## Creative autonomy
 
