@@ -2,7 +2,7 @@
 
 ## Shared Application Interface
 
-The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states have canonical defaults in **src/v2/app-generator/config/app-spec.json** and **src/v2/app-generator/templates/app.css**.
+The palette, typography, page styling, panels, buttons, subtitles, settings dialog, focus indicators, and control states have canonical defaults in **src/v2/app-generator/scripts/defaults.py** and **src/v2/app-generator/templates/app.css**.
 
 A topic may provide a partial `theme` object to override palette tokens for that mini-app. The runtime applies these values consistently to the shared shell. Unspecified tokens retain canonical defaults. Theme values are validated as simple CSS colors; arbitrary CSS, selectors, and page-level styles are not accepted.
 
@@ -30,4 +30,4 @@ Local glow and other Canvas-only effects are allowed when they preserve the over
 
 Maintain one visual language across steps, playback speeds, modes, and viewport sizes. Styling changes must not alter the logical meaning of a step.
 
-Change shared CSS values only through app-spec.json and app-generator templates. Adapt the scene to the dimensions and state supplied by the runtime.
+Change shared CSS values only in the generator defaults and app-generator templates. Adapt the scene to the dimensions and state supplied by the runtime.

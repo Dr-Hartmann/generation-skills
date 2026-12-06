@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from generate_app import SPEC_PATH, read_json, validate_html
+from generate_app import validate_html
 
 
 def main() -> int:
@@ -13,9 +13,8 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        spec = read_json(SPEC_PATH)
         source = args.html_file.read_text(encoding="utf-8")
-        validate_html(source, spec["meta"]["viewport"])
+        validate_html(source)
     except (OSError, KeyError, TypeError, ValueError) as error:
         print(f"Validation failed: {error}", file=sys.stderr)
         return 1

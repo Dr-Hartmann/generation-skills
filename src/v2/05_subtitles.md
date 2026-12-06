@@ -10,7 +10,7 @@ Every slide object must contain:
 - `additional_text` — a string for supplementary text on the slide. It may be empty; use `""` when no additional text is needed.
 - `subtitle` — one non-empty subtitle string synchronized with the slide.
 
-Abbreviated schema example (a complete mini-video must satisfy the slide-count limits in `app-spec.json`):
+Abbreviated schema example (a complete mini-video must satisfy the slide-count limits in the generator's built-in defaults):
 
 ```json
 {
@@ -31,14 +31,14 @@ Abbreviated schema example (a complete mini-video must satisfy the slide-count l
 }
 ```
 
-The generator validates the configured slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length. Read the current limits from `app-spec.json` rather than duplicating them here.
+The generator validates the configured slide count, non-empty headings, heading uniqueness, the string type of `additional_text`, and subtitle length. The generator enforces its built-in limits automatically; agents must not read or duplicate them.
 
 ## Rules for Forming Slide Content
 
 1. **Topic** — use one title that accurately describes the content of the entire mini-video.
 2. **Slide headings** — create a sequence of short thematic headings that develops the topic from general to specific.
 3. **Additional text** — provide independent supplementary content that explains or expands the slide heading. It may be an empty string when no additional information is required.
-4. **Slide count** — use the range configured in `app-spec.json`.
+4. **Slide count** — use 6–10 slides.
 5. **One idea per slide** — every slide must communicate one complete thought. Do not repeat headings or use headings that express the same point.
 
 Keep headings concise. Do not use one heading to carry several unrelated ideas. Arrange the slides in a logical order and preserve definitions, dependencies, cause-and-effect relationships, and relevant limitations.
@@ -53,7 +53,7 @@ The scene receives the complete slide object as `frame.step`. Use the supplied h
 
 Subtitles are stored in the same slide object. Each slide must contain exactly one non-empty subtitle string.
 
-Write subtitles in the language configured by `app-spec.json`. The current configuration sets that language to Russian.
+Write subtitles in Russian, the generator's fixed output language.
 
 Each subtitle must:
 
@@ -63,7 +63,7 @@ Each subtitle must:
 - Avoid HTML markup or presentation instructions.
 - Remain concise and understandable without relying on a previous subtitle.
 
-The configured maximum subtitle length is controlled by `app-spec.json`. Do not duplicate that numeric value in another configuration file.
+The generator enforces the maximum subtitle length automatically. Do not add a separate limit to topic input.
 
 ## Synchronization
 
@@ -75,6 +75,6 @@ Use `frame.step` and `frame.stepIndex` in Canvas `draw(ctx, frame)` or DOM `rend
 
 ## Styling
 
-Subtitle font size, background, blur, entry animation, and placement are controlled by `app-spec.json` and the generator CSS template.
+Subtitle font size, background, blur, entry animation, and placement are supplied by the generator and its shared CSS template.
 
 Do not create CSS classes, DOM elements, or Canvas text to replace the system subtitle. Text that is genuinely part of an illustration is allowed, but it must not duplicate the HTML subtitle.

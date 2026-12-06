@@ -9,8 +9,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+from defaults import DEFAULT_SPEC
+
 ROOT = Path(__file__).resolve().parents[1]
-SPEC_PATH = ROOT / "config" / "app-spec.json"
 TEMPLATE_DIR = ROOT / "templates"
 
 REQUIRED_IDS = {
@@ -56,7 +57,9 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def validate_scene_data(data: dict[str, Any], spec: dict[str, Any]) -> None:
+def validate_scene_data(
+    data: dict[str, Any], spec: dict[str, Any] = DEFAULT_SPEC
+) -> None:
     title = data.get("title")
     description = data.get("description", "")
 
@@ -163,7 +166,7 @@ def validate_scene_script(source: str, path: Path) -> None:
         )
 
 
-def css_variables(spec: dict[str, Any]) -> dict[str, str]:
+def css_variables(spec: dict[str, Any] = DEFAULT_SPEC) -> dict[str, str]:
     layout = spec["layout"]
     controls = spec["controls"]
     palette = spec["palette"]
@@ -211,7 +214,7 @@ def css_variables(spec: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def render_css(spec: dict[str, Any]) -> str:
+def render_css(spec: dict[str, Any] = DEFAULT_SPEC) -> str:
     template = (TEMPLATE_DIR / "app.css").read_text(encoding="utf-8")
     for key, value in css_variables(spec).items():
         template = template.replace("{{" + key + "}}", value)
@@ -229,7 +232,9 @@ def js_json(value: Any) -> str:
     )
 
 
-def validate_html(source: str, expected_viewport: str | None = None) -> None:
+def validate_html(
+    source: str, expected_viewport: str | None = DEFAULT_SPEC["meta"]["viewport"]
+) -> None:
     class DocumentCheck(HTMLParser):
         def __init__(self) -> None:
             super().__init__(convert_charrefs=True)
@@ -339,7 +344,7 @@ def validate_html(source: str, expected_viewport: str | None = None) -> None:
 def build_html(
     data: dict[str, Any],
     scene_source: str,
-    spec: dict[str, Any],
+    spec: dict[str, Any] = DEFAULT_SPEC,
 ) -> str:
     validate_scene_data(data, spec)
     validate_scene_script(scene_source, Path("scene renderer"))
@@ -425,7 +430,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        spec = read_json(SPEC_PATH)
+        spec = DEFAULT_SPEC
         data = read_json(args.config)
         scene_source = args.scene.read_text(encoding="utf-8")
         document = build_html(data, scene_source, spec)

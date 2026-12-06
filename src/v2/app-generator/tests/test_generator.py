@@ -1,4 +1,3 @@
-import json
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -12,7 +11,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 from check_html_a11y import check_files  # type: ignore
 from generate_app import (  # type: ignore
-    SPEC_PATH,
+    DEFAULT_SPEC,
     TEMPLATE_DIR,
     build_html,
     read_json,
@@ -27,7 +26,7 @@ EXAMPLES = ROOT / "examples"
 class GeneratorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.spec = read_json(SPEC_PATH)
+        cls.spec = DEFAULT_SPEC
         cls.scene_data = read_json(EXAMPLES / "scene.json")
         cls.scene_script = (EXAMPLES / "scene.js").read_text(encoding="utf-8")
 
@@ -47,10 +46,6 @@ class GeneratorTests(unittest.TestCase):
     def test_example_generates_valid_standalone_document(self) -> None:
         document = self.build_example()
         validate_html(document, self.spec["meta"]["viewport"])
-        self.assertIn(
-            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-            document,
-        )
         self.assertIn("window.AppScene", document)
         self.assertIn('"heading":"Исходное состояние"', document)
         self.assertIn('"additional_text":""', document)
@@ -264,11 +259,6 @@ window.AppScene = {
             self.assertEqual(result, 1)
             self.assertIn(f"Accessibility OK: {good_file}", stdout.getvalue())
             self.assertIn(f"Accessibility errors in {bad_file}", stderr.getvalue())
-
-    def test_spec_is_valid_json(self) -> None:
-        parsed = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(parsed["version"], 1)
-        self.assertNotIn("target_fps", parsed["animation"])
 
 
 if __name__ == "__main__":

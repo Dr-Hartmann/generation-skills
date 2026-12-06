@@ -20,7 +20,7 @@ Prepare two files outside the repository:
 
 Each slide contains a unique non-empty `heading`, an `additional_text` string (empty when unnecessary), and one synchronized non-empty `subtitle`.
 
-The optional `subtitle_glass_opacity` is a number from 0 to 1 inclusive. When omitted, the generator uses `subtitles.glass_opacity` from `config/app-spec.json`.
+The optional `subtitle_glass_opacity` is a topic-level override from 0 to 1 inclusive. When omitted, the generator injects its built-in default automatically. Do not read or pass shared generator defaults.
 
 ## Workflow
 

@@ -1,8 +1,8 @@
 # Parameter Registry
 
-Canonical values are stored in `app-generator/config/app-spec.json`. This document indexes parameters and does not duplicate their numeric or color values.
+This document indexes parameters for human readers. Runtime values are owned by the v3 generator and injected automatically from its internal defaults; they are not read from topic JSON or manually supplied by the agent.
 
-| ID | Parameter | Canonical source |
+| ID | Parameter | Generator handling |
 | --- | --- | --- |
 | FRM-01 | Vertical frame aspect ratio | `layout.vertical_aspect_ratio` |
 | FRM-02 | Horizontal frame aspect ratio | `layout.horizontal_aspect_ratio` |
@@ -34,7 +34,7 @@ Canonical values are stored in `app-generator/config/app-spec.json`. This docume
 
 ## Rules
 
-- Change shared defaults only in `app-spec.json`.
+- Shared defaults are maintained with the generator implementation and are injected automatically.
 - A topic may override glass transparency using the optional `subtitle_glass_opacity` input.
 - Shared styles and component behavior live in `app-generator/templates/`.
 - The control modal is a single component; do not introduce a second application modal.

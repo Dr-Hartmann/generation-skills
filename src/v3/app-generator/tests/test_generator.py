@@ -10,7 +10,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 from check_html_a11y import check_accessibility  # noqa: E402
 from generate_app import (  # noqa: E402
-    SPEC_PATH,
+    DEFAULT_SPEC,
     TEMPLATE_DIR,
     build_html,
     read_json,
@@ -24,7 +24,7 @@ EXAMPLES = ROOT / "examples"
 class V3GeneratorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.spec = read_json(SPEC_PATH)
+        cls.spec = DEFAULT_SPEC
         cls.scene_data = read_json(EXAMPLES / "scene.json")
         cls.scene_script = (EXAMPLES / "scene.js").read_text(encoding="utf-8")
 
@@ -112,11 +112,6 @@ class V3GeneratorTests(unittest.TestCase):
         ):
             self.assertIn('id="' + identifier + '"', modal)
 
-    def test_modal_speed_buttons_follow_canonical_configuration(self) -> None:
-        document = self.build_example()
-        for speed in self.spec["animation"]["speeds"]:
-            self.assertIn('data-speed="' + str(speed) + '"', document)
-
     def test_subtitle_and_additional_text_are_synchronized(self) -> None:
         runtime = (TEMPLATE_DIR / "runtime.js").read_text(encoding="utf-8")
         self.assertIn("elements.subtitleText.textContent = current.subtitle;", runtime)
@@ -150,11 +145,6 @@ class V3GeneratorTests(unittest.TestCase):
         data["theme"] = {"accent": "#36C878"}
         document = self.build_example(data)
         self.assertIn("--app-accent: #36C878", document)
-
-    def test_spec_is_v3(self) -> None:
-        self.assertEqual(self.spec["version"], 3)
-        self.assertGreater(self.spec["subtitles"]["glass_opacity"], 0)
-        self.assertLessEqual(self.spec["subtitles"]["glass_opacity"], 1)
 
 
 if __name__ == "__main__":

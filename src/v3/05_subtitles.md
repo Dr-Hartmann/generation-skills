@@ -12,7 +12,7 @@ The `additional_text` field provides optional detail for the current slide. An e
 
 Every subtitle must express one complete thought, correspond to the current visualization state, and make sense without relying on the previous slide. Avoid repeating the overall title or including HTML markup and presentation instructions.
 
-The subtitle language follows `app-spec.json`. The repository default is Russian.
+The generator's fixed output language is Russian.
 
 ## Component and placement
 
@@ -24,6 +24,6 @@ The subtitle uses a thin liquid-glass surface hugging the text lines. Use the sh
 
 ## Transparency
 
-The canonical glass opacity is `subtitles.glass_opacity` in `app-spec.json`. A topic may set `subtitle_glass_opacity` in JSON input to override that default. The generator validates the value between zero and one and applies it to the inline glass surface. Blur is controlled by `subtitles.glass_blur_px`.
+The generator supplies a default glass opacity. A topic may set `subtitle_glass_opacity` in JSON input to override that default. The generator validates the value between zero and one and applies it to the inline glass surface. Blur is controlled by `subtitles.glass_blur_px`.
 
-Do not modify generated HTML to adjust subtitle transparency. Change the topic input or canonical configuration and regenerate.
+Do not modify generated HTML to adjust subtitle transparency. Change the topic input using the supported override or update the generator implementation, then regenerate.

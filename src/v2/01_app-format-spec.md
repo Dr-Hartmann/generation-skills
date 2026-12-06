@@ -8,11 +8,11 @@ The generator creates the document structure, metadata, styles, controls, settin
 
 ## Document Metadata
 
-The generator emits the complete viewport meta element using the exact value configured in **src/v2/app-generator/config/app-spec.json**. It must have name="viewport" and the configured content value.
+The generator emits one complete viewport meta element using its internal default. It must have name="viewport" and the generator-provided content value. The agent does not need to read or supply this parameter.
 
 Do not create a second viewport meta element or add an incomplete viewport meta element.
 
-The generator also emits the UTF-8 charset, theme color, description, color scheme, document title, and html language attribute. These values are generated from the canonical configuration and scene input. Do not duplicate or override them in the scene renderer.
+The generator also emits the UTF-8 charset, theme color, description, color scheme, document title, and html language attribute. These values are generated from the internal defaults and scene input. Do not duplicate or override them in the scene renderer.
 
 ## Self-Containment
 
@@ -29,7 +29,7 @@ The current generator intentionally produces a self-contained document. If a tas
 
 ## Slide Content Contract
 
-The `title` field is the topic of the mini-video. Each object in `steps` represents one slide and must contain a unique, non-empty `heading`, an `additional_text` string (empty when no supplementary text is needed), and one synchronized `subtitle`. The generator enforces slide-count and subtitle-length limits from app-spec.json; read the current values there rather than duplicating them in this document.
+The `title` field is the topic of the mini-video. Each object in `steps` represents one slide and must contain a unique, non-empty `heading`, an `additional_text` string (empty when no supplementary text is needed), and one synchronized `subtitle`. The generator enforces its built-in slide-count and subtitle-length limits. Topic JSON contains only the slide content; shared limits are not agent-editable parameters.
 
 The `additional_text` field is passed to the scene as `frame.step.additional_text` and is also displayed by the shared interface: in the desktop details panel and in the mobile **Подробнее** dialog.
 
@@ -49,4 +49,4 @@ Do not implement a second control system, settings dialog, keyboard handler, res
 
 Deliver the generated HTML file. Do not hand-edit generated HTML after validation. Change scene inputs or canonical templates and regenerate the file instead.
 
-The output language is controlled by the language setting in app-spec.json. The current repository configuration uses Russian for generated application content; translating the agent documentation does not change that setting.
+The output language is controlled by the generator's internal default. The current generator emits Russian application content; translating the agent documentation does not change that setting.
