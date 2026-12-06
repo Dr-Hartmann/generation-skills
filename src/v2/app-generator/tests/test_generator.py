@@ -1,6 +1,5 @@
 import sys
 import unittest
-
 from copy import deepcopy
 from pathlib import Path
 
