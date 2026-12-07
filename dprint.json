@@ -1,27 +1,23 @@
 {
-  "$schema": "https://dprint.dev/schemas/v0.json",
-  "incremental": false,
-  "lineWidth": 100,
-  "indentWidth": 2,
-  "useTabs": false,
-  "newLineKind": "lf",
-  "includes": [
-    "**/*.js",
-    "**/*.mjs",
-    "**/*.cjs",
-    "**/*.json",
-    "**/*.jsonc",
-    "**/*.json5",
-    "**/*.md",
-    "**/*.py",
-    "**/*.css",
-    "**/*.sh",
-    "**/*.bash",
-    "**/*.toml",
-    "**/*.yaml",
-    "**/*.yml",
-    "**/*.html"
-  ],
+  "toml": {},
+  "ruff": {
+    "targetVersion": "py313",
+    "lineLength": 100,
+    "indentWidth": 4,
+    "indentStyle": "space",
+    "lineEnding": "lf",
+    "quoteStyle": "double",
+    "docstringCodeFormat": true
+  },
+  "prettier": {
+    "associations": [
+      "**/*.jsonc",
+      "**/*.json5"
+    ],
+    "jsonc.parser": "jsonc",
+    "json5.parser": "json5",
+    "embeddedLanguageFormatting": "off"
+  },
   "excludes": [
     "**/node_modules/**",
     "**/.git/**",
@@ -33,50 +29,9 @@
     "uv.lock",
     "done/**/*.html"
   ],
-  "typescript": {
-    "lineWidth": 100,
-    "indentWidth": 2,
-    "useTabs": false,
-    "newLineKind": "lf",
-    "quoteStyle": "alwaysDouble",
-    "semicolons": "always",
-    "trailingCommas": "onlyMultiLine"
-  },
-  "json": {
-    "lineWidth": 100,
-    "indentWidth": 2,
-    "useTabs": false,
-    "newLineKind": "lf",
-    "eofNewLine": "always",
-    "trailingCommas": "jsonc"
-  },
-  "markdown": {
-    "lineWidth": 100,
-    "newLineKind": "lf",
-    "textWrap": "maintain"
-  },
-  "ruff": {
-    "targetVersion": "py313",
-    "lineLength": 100,
-    "indentWidth": 4,
-    "indentStyle": "space",
-    "lineEnding": "lf",
-    "quoteStyle": "double",
-    "docstringCodeFormat": true
-  },
-  "shfmt": {
-    "indentWidth": 2,
-    "useTabs": false
-  },
   "plugins": [
-    "npm:@dprint/typescript@0.104.1",
-    "npm:@dprint/json@0.28.3",
-    "npm:@dprint/markdown@0.30.3",
-    "npm:@dprint/toml@0.10.0",
-    "npm:dprint-plugin-malva@0.16.1",
-    "npm:@dprint/ruff@0.12.5",
-    "npm:@dprint/shfmt@0.3.0",
-    "npm:dprint-plugin-markup@0.28.0",
-    "npm:dprint-plugin-yaml@0.6.0"
+    "npm:@dprint/toml@0.11.3",
+    "npm:@dprint/ruff@0.12.6",
+    "npm:@dprint/prettier@0.73.1"
   ]
 }
