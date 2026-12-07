@@ -7,8 +7,8 @@ on:
       - "fix/**"
       - "refactor/**"
     paths:
-      - "src/app-generator/**"
-      - "src/*.md"
+      - "app-generator/**"
+      - "*.md"
       - "scripts/**"
       - "tooling.json"
       - "package*.json"
@@ -21,8 +21,8 @@ on:
       - ".github/workflows/**"
   pull_request:
     paths:
-      - "src/app-generator/**"
-      - "src/*.md"
+      - "app-generator/**"
+      - "*.md"
       - "scripts/**"
       - "tooling.json"
       - "package*.json"
@@ -51,14 +51,14 @@ jobs:
           python-version: "3.13"
 
       - name: Run generator unit tests
-        run: python -m unittest discover -s src/app-generator/tests -v
+        run: python -m unittest discover -s app-generator/tests -v
 
       - name: Build example app
         run: >-
-          python src/app-generator/scripts/generate_app.py
-          --config src/app-generator/examples/scene.json
-          --scene src/app-generator/examples/scene.js
+          python app-generator/scripts/generate_app.py
+          --config app-generator/examples/scene.json
+          --scene app-generator/examples/scene.js
           --output /tmp/generator-example.html
 
       - name: Validate example app
-        run: python src/app-generator/scripts/validate_app.py /tmp/generator-example.html
+        run: python app-generator/scripts/validate_app.py /tmp/generator-example.html

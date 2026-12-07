@@ -35,7 +35,7 @@
     "package-lock.json",
     "uv.lock",
     "done/**/*.html",
-    "src/app-generator/templates/app.css"
+    "app-generator/templates/app.css"
   ],
   "plugins": [
     "npm:@dprint/toml@0.11.3",
