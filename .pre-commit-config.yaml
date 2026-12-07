@@ -16,5 +16,3 @@ repos:
         name: Check formatting with project dprint
         entry: npm exec -- dprint check
         language: system
-        files: \.(?:js|mjs|cjs|json|jsonc|json5|md|py|css|toml|yaml|yml|html)$
-        exclude: ^done/.*|^app-generator/templates/app\.css$

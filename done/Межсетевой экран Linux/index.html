@@ -1,0 +1,4185 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F13" />
+    <meta name="description" content="Интерактивная схема межсетевого экрана Linux: архитектура Netfilter, точки перехвата, правила фильтрации, conntrack, NAT и контроль работы." />
+    <meta name="color-scheme" content="dark" />
+    <title>Межсетевой экран Linux: Netfilter, nftables и путь пакета</title>
+    <style>
+      :root {
+  --app-bg: #0F0F13;
+  --app-panel: rgba(26, 26, 32, 0.92);
+  --app-accent: #2EAC65;
+  --app-accent-dark: #1E7A47;
+  --app-text: #FFFFFF;
+  --app-muted: #A0A0A0;
+  --app-modal-scrim: rgba(0, 0, 0, 0.58);
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-control-bg: rgba(255, 255, 255, 0.07);
+  --app-danger: #E5484D;
+  --app-accent-soft: rgba(46, 172, 101, 0.15);
+  --app-accent-glow: rgba(46, 172, 101, 0.12);
+  --app-control-hover: rgba(255, 255, 255, 0.13);
+  --app-dialog-shadow: rgba(0, 0, 0, 0.62);
+  --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+  --app-grid-line: rgba(255, 255, 255, 0.055);
+  --app-frame-border: rgba(46, 172, 101, 0.35);
+  --app-subtitle-glass: rgba(17, 24, 32, 0.24);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --subtitle-size: clamp(17px, 2vw, 24px);
+  --heading-weight: 800;
+  --body-weight: 400;
+  --vertical-aspect-ratio: 9 / 16;
+  --horizontal-aspect-ratio: 16 / 9;
+  --sidebar-width: clamp(220px, 25vw, 340px);
+  --frame-padding: 16px;
+  --frame-border-width: 2px;
+  --frame-border-radius: 28px;
+  --grid-size: 32px;
+  --touch-target: 44px;
+  --modal-max-height: 90dvh;
+  --subtitle-glass-opacity: 0.24;
+  --subtitle-glass-blur: 14px;
+  --subtitle-duration: 300ms;
+  --modal-entry-scale: 0.95;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+body {
+  color: var(--app-text);
+  font-family: var(--font-family);
+  font-weight: var(--body-weight);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
+
+.ambient-glow {
+  position: fixed;
+  z-index: 0;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--app-accent-glow), transparent 35%),
+    radial-gradient(ellipse at 82% 76%, var(--app-accent-glow), transparent 38%);
+  filter: blur(60px);
+  opacity: .8;
+}
+
+.app-root {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+}
+
+.frame-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  min-width: 0;
+  min-height: 0;
+  padding: var(--frame-padding);
+  overflow: hidden;
+  border: var(--frame-border-width) solid var(--app-frame-border);
+  border-radius: var(--frame-border-radius);
+  background: rgba(15, 15, 19, .82);
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, .72),
+    0 0 32px var(--app-accent-glow);
+  transition:
+    width .28s ease,
+    height .28s ease,
+    border-radius .28s ease;
+}
+
+.app-root.is-vertical .frame-shell {
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app-root.is-horizontal .frame-shell {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 2.2vw, 25px);
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+}
+
+.step-indicator {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: stretch;
+}
+
+.visual-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--app-accent-glow), transparent 66%),
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px),
+    var(--app-bg);
+  background-size: auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), auto;
+}
+
+#sceneCanvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-host {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.controls-button {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+  background: rgba(26, 26, 32, .76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+}
+
+.controls-button:hover {
+  background: var(--app-control-hover);
+}
+
+.controls-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-root.controls-hidden .controls-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subtitle-window {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: rgba(26, 26, 32, .58);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+  text-align: center;
+}
+
+.subtitle-caption {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.subtitle-content {
+  max-width: 100%;
+  color: var(--app-text);
+  font-size: var(--subtitle-size);
+  font-weight: 750;
+  line-height: 1.42;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition:
+    opacity var(--subtitle-duration) ease,
+    transform var(--subtitle-duration) ease;
+}
+
+.subtitle-window.updating .subtitle-content {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.subtitle-glass-text {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: .12em .34em .18em;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .48em;
+  background: var(--app-subtitle-glass);
+  -webkit-backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+}
+
+.additional-text {
+  max-width: 100%;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.additional-text[hidden] {
+  display: none !important;
+}
+
+.app-root.is-vertical .workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.app-root.is-vertical .stage {
+  grid-area: 1 / 1;
+}
+
+/* Foreground overlay: the scene keeps the complete visual-frame beneath it. */
+.app-root.is-vertical .subtitle-window {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(86%, 520px);
+  max-height: 66%;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.app-root.is-vertical .subtitle-caption {
+  display: none;
+}
+
+.app-root.is-vertical .subtitle-content {
+  width: 100%;
+}
+
+.app-root.is-vertical .additional-text {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, .58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .frame-shell {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .app-header h1 {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+
+  .step-indicator {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .app-root.is-horizontal .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 30vw);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-window {
+    min-height: 0;
+    max-height: 100%;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-caption {
+    display: none;
+  }
+
+  .app-root.is-horizontal .subtitle-content {
+    font-size: clamp(12px, 3vw, 16px);
+  }
+
+  .additional-text {
+    font-size: 11px;
+  }
+
+  .app-root.is-vertical .subtitle-window {
+    width: min(88%, 420px);
+    max-height: 60%;
+  }
+}
+
+@media (max-height: 520px) {
+  .frame-shell {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-header h1 {
+    font-size: 15px;
+  }
+
+  .subtitle-window {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .subtitle-content {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+.control-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--app-modal-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.control-modal-backdrop[hidden] {
+  display: none;
+}
+
+.control-modal-backdrop.open {
+  display: flex;
+}
+
+.control-modal {
+  width: min(92vw, 390px);
+  max-height: var(--modal-max-height);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  color: var(--app-text);
+  background: var(--app-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px var(--app-dialog-shadow);
+  animation: control-modal-enter 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  outline: none;
+}
+
+@keyframes control-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--modal-entry-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.control-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.control-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-control-bg);
+}
+
+.modal-close svg {
+  width: 100%;
+  height: 100%;
+}
+
+.control-step {
+  margin: 0 0 14px;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transport-controls,
+.control-segment {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.transport-controls legend,
+.control-segment legend {
+  width: 100%;
+  padding: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport-controls button,
+.control-segment button,
+.reset-control {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text);
+  background: var(--app-control-bg);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.transport-controls button {
+  flex: 1;
+}
+
+.transport-controls button:first-of-type {
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  border-color: transparent;
+  color: #07130c;
+}
+
+.transport-controls button:hover,
+.control-segment button:hover,
+.reset-control:hover {
+  background: var(--app-control-hover);
+}
+
+.control-segment button {
+  flex: 1;
+}
+
+.control-segment button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
+  color: #07130c;
+  box-shadow: 0 4px 14px var(--app-accent-glow);
+}
+
+.reset-control {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.control-hotkeys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.control-hotkeys legend {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.control-hotkeys span {
+  display: contents;
+}
+
+kbd {
+  min-width: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  color: var(--app-text);
+  background: var(--app-keyboard-bg);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="app-root is-horizontal" id="appRoot">
+      <div class="frame-shell" id="frameShell">
+        <div class="app-header">
+          <h1 id="appTitle">Межсетевой экран Linux: Netfilter, nftables и путь пакета</h1>
+          <output class="step-indicator" id="stepIndicator" aria-live="polite">Слайд 1 / 6</output>`
+        </div>
+
+        <main class="workspace" id="workspace" aria-label="Основная область приложения">
+          <div class="stage" id="stage">
+            <div class="visual-frame" id="visualFrame">
+              <canvas id="sceneCanvas">Анимированная визуализация</canvas>
+              <div class="scene-host" id="sceneHost" aria-live="off"></div>
+              <button
+                class="controls-button"
+                id="controlsButton"
+                type="button"
+                aria-label="Открыть управление слайдами"
+                aria-haspopup="dialog"
+                aria-controls="controlDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 7h16M4 12h16M4 17h16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="subtitle-window" id="subtitleWindow">
+            <div class="subtitle-caption">Текущий слайд</div>
+            <div class="subtitle-content">
+              <span class="subtitle-glass-text"
+                ><span id="subtitleText" aria-live="polite"></span
+              ></span>
+            </div>
+            <p class="additional-text" id="additionalText" hidden></p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="control-modal-backdrop" id="controlBackdrop" hidden aria-hidden="true">
+  <dialog
+    class="control-modal"
+    id="controlDialog"
+    open
+    aria-modal="true"
+    aria-labelledby="controlTitle"
+    tabindex="-1"
+  >
+    <div class="control-modal-header">
+      <h2 id="controlTitle">Управление слайдами</h2>
+      <button
+        class="modal-close"
+        id="closeControlButton"
+        type="button"
+        aria-label="Закрыть окно управления"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <p class="control-step" id="controlStepLabel">Слайд 1 / 6</p>
+
+    <fieldset class="transport-controls">
+      <legend>Воспроизведение и навигация</legend>
+      <button id="playToggleButton" type="button" data-control-action="play">Пуск</button>
+      <button id="previousStepButton" type="button" data-control-action="previous">← Назад</button>
+      <button id="nextStepButton" type="button" data-control-action="next">Вперёд →</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Автоматическое переключение</legend>
+      <button id="autoModeButton" type="button" data-mode="auto" aria-pressed="true">AUTO</button>
+      <button id="stepModeButton" type="button" data-mode="step" aria-pressed="false">STEP</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Скорость воспроизведения</legend>
+      <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+<button type="button" data-speed="1" aria-pressed="true">1×</button>
+<button type="button" data-speed="2" aria-pressed="false">2×</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Ориентация окна</legend>
+      <button
+        id="verticalModeButton"
+        type="button"
+        data-orientation="vertical"
+        aria-pressed="false"
+      >
+        Вертикальная
+      </button>
+      <button
+        id="horizontalModeButton"
+        type="button"
+        data-orientation="horizontal"
+        aria-pressed="true"
+      >
+        Горизонтальная
+      </button>
+    </fieldset>
+
+    <button class="reset-control" id="resetButton" type="button" data-control-action="reset">
+      Сбросить воспроизведение
+    </button>
+
+    <fieldset class="control-hotkeys">
+      <legend>Горячие клавиши</legend>
+      <span><kbd>Space</kbd> скрыть или показать кнопку управления</span>
+      <span><kbd>←</kbd> предыдущий слайд</span>
+      <span><kbd>→</kbd> следующий слайд</span>
+      <span><kbd>R</kbd> сбросить</span>
+      <span><kbd>S</kbd> AUTO / STEP</span>
+      <span><kbd>V</kbd> вертикальный / горизонтальный режим</span>
+      <span><kbd>Esc</kbd> закрыть окно</span>
+    </fieldset>
+  </dialog>
+</div>
+
+    <script>
+      const APP_CONFIG = {"steps":[{"heading":"Роль межсетевого экрана","additional_text":"Один из уровней защиты, а не замена обновлениям, шифрованию и контролю доступа. Фильтрация работает и на конечном узле, и на маршрутизаторе.","subtitle":"Межсетевой экран решает судьбу каждого пакета: принять, блокировать или отклонить"},{"heading":"Netfilter и инструменты управления","additional_text":"nftables — современный механизм фильтрации в ядре; iptables — классический интерфейс; UFW и firewalld — надстройки для типовых задач.","subtitle":"Ядро фильтрует пакеты; пользовательские инструменты лишь задают правила"},{"heading":"Точки перехвата пакета","additional_text":"prerouting — до маршрутизации; input — пакету в локальную систему; forward — транзиту; output — пакетам от процессов; postrouting — после маршрутизации.","subtitle":"Пять точек перехвата встречают пакет на пути через сетевой стек"},{"heading":"Три маршрута трафика","additional_text":"Входящий: prerouting → input. Исходящий: output → postrouting. Транзитный: prerouting → forward → postrouting.","subtitle":"Входящий, исходящий и транзитный трафик проходят разные точки"},{"heading":"Таблицы, цепочки и правила","additional_text":"Базовая цепочка подключена к точке перехвата и завершается политикой по умолчанию. Условия сравнивают адреса, протокол, порты и интерфейс.","subtitle":"Правило — условие и действие; срабатывает первое совпадение"},{"heading":"Conntrack: состояния соединений","additional_text":"NEW — начало соединения, ESTABLISHED — подтверждённый обмен, RELATED — связанный поток, INVALID — неопознанный пакет. Ответ приходит уже как ESTABLISHED.","subtitle":"Conntrack помнит каждое соединение и состояние его пакетов"},{"heading":"NAT: подмена адресов","additional_text":"Трансляция не заменяет фильтрацию: шлюз переписывает адреса и запоминает подмену в conntrack, а решения о пропуске принимают правила filter.","subtitle":"DNAT меняет получателя, SNAT — отправителя; фильтрация отдельна"},{"heading":"Политика безопасности","additional_text":"Базис: входящий и транзитный трафик — drop, ответы установленных соединений — accept, каждому сервису — отдельное правило.","subtitle":"Запрещено всё, что не разрешено явно — в IPv4 и IPv6"},{"heading":"Мониторинг и проверка","additional_text":"Счётчики показывают, какие правила реально работают; журнал объясняет блокировки. Перед изменениями продумайте путь восстановления доступа.","subtitle":"Смотрите действующие правила и счётчики, а не сохранённый файл"},{"heading":"Полный путь пакета","additional_text":"Пример: запрос к сайту. Интерфейс → prerouting (conntrack: NEW) → маршрутизация → input: правило 443 разрешает → процесс nginx.","subtitle":"Один пакет проходит всю систему: от интерфейса до решения"}],"palette":{"background":"#0F0F13","panel":"rgba(26, 26, 32, 0.92)","accent":"#2EAC65","accent_dark":"#1E7A47","text":"#FFFFFF","muted_text":"#A0A0A0","subtitle_glass_color":"#111820","grid_line":"rgba(255, 255, 255, 0.055)","frame_border":"rgba(46, 172, 101, 0.35)","modal_scrim":"rgba(0, 0, 0, 0.58)","border":"rgba(255, 255, 255, 0.12)","control_background":"rgba(255, 255, 255, 0.07)","control_hover":"rgba(255, 255, 255, 0.13)","keyboard_background":"rgba(255, 255, 255, 0.06)","danger":"#E5484D","accent_soft":"rgba(46, 172, 101, 0.15)","accent_glow":"rgba(46, 172, 101, 0.12)","dialog_shadow":"rgba(0, 0, 0, 0.62)"},"visualizationFit":"contain","subtitleGlassOpacity":0.24,"timing":{"autoStartDelayMs":500,"transitionMs":600,"autoStepIntervalMs":5000,"speeds":[0.5,1,2],"defaultSpeed":1,"minSteps":6,"maxSteps":10},"behavior":{"defaultMode":"auto","defaultOrientation":"auto"}};
+      (() => {
+  "use strict";
+
+  /* ================================================================
+     Межсетевой экран Linux — сцена для генератора v3.
+     Вся отрисовка детерминирована и зависит только от frame.
+     ================================================================ */
+
+  var SANS = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+  var MONO = "ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace";
+
+  /* ---------------- математика ---------------- */
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function cycle(elapsed, period, offset) {
+    var t = elapsed / period + (offset || 0);
+    return t - Math.floor(t);
+  }
+
+  function seg(t, a, b) {
+    return clamp((t - a) / (b - a), 0, 1);
+  }
+
+  function rgba(hex, a) {
+    var h = String(hex).replace("#", "");
+    if (h.length === 3) {
+      h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    }
+    var n = Number.parseInt(h, 16);
+    if (Number.isNaN(n)) return hex;
+    return (
+      "rgba(" +
+      ((n >> 16) & 255) +
+      "," +
+      ((n >> 8) & 255) +
+      "," +
+      (n & 255) +
+      "," +
+      a +
+      ")"
+    );
+  }
+
+  /* ---------------- текст ---------------- */
+
+  function setFont(ctx, size, weight, mono) {
+    ctx.font =
+      (weight || 400) + " " + Math.max(6.5, size) + "px " + (mono ? MONO : SANS);
+  }
+
+  function fitFont(ctx, str, weight, size, maxWidth, mono) {
+    setFont(ctx, size, weight, mono);
+    if (maxWidth && maxWidth > 0) {
+      while (size > 6.5 && ctx.measureText(str).width > maxWidth) {
+        size -= 0.5;
+        setFont(ctx, size, weight, mono);
+      }
+    }
+    return size;
+  }
+
+  function text(ctx, str, x, y, opt) {
+    opt = opt || {};
+    fitFont(ctx, str, opt.weight || 400, opt.size || 12, opt.maxWidth, opt.mono);
+    ctx.fillStyle = opt.color || "#FFFFFF";
+    ctx.textAlign = opt.align || "center";
+    ctx.textBaseline = opt.baseline || "middle";
+    ctx.fillText(str, x, y);
+  }
+
+  /* ---------------- фигуры ---------------- */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    var rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function chip(ctx, cx, cy, w, h, str, opt) {
+    opt = opt || {};
+    var x = cx - w / 2;
+    var y = cy - h / 2;
+    ctx.save();
+    if (opt.alpha !== undefined) ctx.globalAlpha = opt.alpha;
+    if (opt.glow) {
+      ctx.shadowColor = opt.glowColor || opt.stroke || "rgba(46,172,101,0.8)";
+      ctx.shadowBlur = opt.glow;
+    }
+    roundRect(ctx, x, y, w, h, opt.r === undefined ? Math.min(h * 0.3, 12) : opt.r);
+    ctx.fillStyle = opt.fill || "rgba(20,22,28,0.94)";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (opt.stroke) {
+      if (opt.dash) ctx.setLineDash(opt.dash);
+      ctx.lineWidth = opt.lw || 1.3;
+      ctx.strokeStyle = opt.stroke;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (str) {
+      var lines = Array.isArray(str) ? str : String(str).split("|");
+      var size = opt.size || 12;
+      var lh = size * 1.24;
+      var total = lh * lines.length;
+      var yy = cy - total / 2 + lh / 2;
+      for (var i = 0; i < lines.length; i++) {
+        text(ctx, lines[i], cx, yy, {
+          size: size,
+          weight: i === 0 ? opt.weight || 650 : opt.weight2 || 450,
+          color: i === 0 ? opt.textColor || "#FFFFFF" : opt.textColor2 || "rgba(255,255,255,0.62)",
+          maxWidth: w * 0.9,
+          mono: opt.mono
+        });
+        yy += lh;
+      }
+    }
+    ctx.restore();
+  }
+
+  function diamond(ctx, cx, cy, w, h, str, opt) {
+    opt = opt || {};
+    ctx.save();
+    if (opt.alpha !== undefined) ctx.globalAlpha = opt.alpha;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - h / 2);
+    ctx.lineTo(cx + w / 2, cy);
+    ctx.lineTo(cx, cy + h / 2);
+    ctx.lineTo(cx - w / 2, cy);
+    ctx.closePath();
+    if (opt.glow) {
+      ctx.shadowColor = opt.stroke || "rgba(46,172,101,0.85)";
+      ctx.shadowBlur = opt.glow;
+    }
+    ctx.fillStyle = opt.fill || "rgba(20,22,28,0.95)";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (opt.stroke) {
+      ctx.lineWidth = opt.lw || 1.5;
+      ctx.strokeStyle = opt.stroke;
+      ctx.stroke();
+    }
+    if (str) {
+      text(ctx, str, cx, cy, {
+        size: opt.size || 10,
+        weight: 750,
+        color: opt.textColor || "#FFFFFF",
+        maxWidth: w * 0.85
+      });
+    }
+    ctx.restore();
+  }
+
+  function mover(ctx, x, y, label, color, m, opt) {
+    opt = opt || {};
+    if (m.W < 640) {
+      ctx.save();
+      if (opt.alpha !== undefined) ctx.globalAlpha = opt.alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    packet(ctx, x, y, label, color, { size: Math.max(m.tiny, 8.5), alpha: opt.alpha });
+  }
+
+  function pathLen(pts) {
+    var L = 0;
+    for (var i = 1; i < pts.length; i++) {
+      L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    }
+    return L;
+  }
+
+  function pointAt(pts, t) {
+    var total = pathLen(pts);
+    if (total <= 0) return pts[0];
+    var d = clamp(t, 0, 1) * total;
+    for (var i = 1; i < pts.length; i++) {
+      var segLen = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (d <= segLen) {
+        var k = segLen ? d / segLen : 0;
+        return [lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)];
+      }
+      d -= segLen;
+    }
+    return pts[pts.length - 1];
+  }
+
+  function drawArrow(ctx, pts, opt) {
+    opt = opt || {};
+    if (pts.length < 2) return;
+    ctx.save();
+    if (opt.alpha !== undefined) ctx.globalAlpha = opt.alpha;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    if (opt.dash) ctx.setLineDash(opt.dash);
+    ctx.strokeStyle = opt.color || "rgba(255,255,255,0.30)";
+    ctx.lineWidth = opt.width || 2;
+    if (opt.glow) {
+      ctx.shadowColor = opt.color || "rgba(46,172,101,0.8)";
+      ctx.shadowBlur = opt.glow;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.setLineDash([]);
+    if (opt.head !== 0) {
+      var a = pts[pts.length - 2];
+      var b = pts[pts.length - 1];
+      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      var hs = opt.head || 8;
+      ctx.beginPath();
+      ctx.moveTo(b[0], b[1]);
+      ctx.lineTo(b[0] - hs * Math.cos(ang - 0.46), b[1] - hs * Math.sin(ang - 0.46));
+      ctx.lineTo(b[0] - hs * Math.cos(ang + 0.46), b[1] - hs * Math.sin(ang + 0.46));
+      ctx.closePath();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function packet(ctx, x, y, str, color, opt) {
+    opt = opt || {};
+    var size = opt.size || 10;
+    setFont(ctx, size, 700);
+    var tw = ctx.measureText(str).width;
+    var w = tw + size * 1.15;
+    var h = size * 1.9;
+    ctx.save();
+    if (opt.alpha !== undefined) ctx.globalAlpha = opt.alpha;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = opt.glow === undefined ? 12 : opt.glow;
+    roundRect(ctx, x - w / 2, y - h / 2, w, h, h * 0.34);
+    ctx.fillStyle = "rgba(12,14,18,0.95)";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    text(ctx, str, x, y, { size: size, weight: 700, color: "#FFFFFF" });
+    ctx.restore();
+  }
+
+  function mark(ctx, kind, x, y, r, c, alpha) {
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(12,14,18,0.93)";
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = c;
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.6, r * 0.24);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    if (kind === "accept") {
+      ctx.moveTo(x - r * 0.42, y + r * 0.04);
+      ctx.lineTo(x - r * 0.08, y + r * 0.38);
+      ctx.lineTo(x + r * 0.46, y - r * 0.36);
+    } else if (kind === "drop") {
+      ctx.moveTo(x - r * 0.38, y - r * 0.38);
+      ctx.lineTo(x + r * 0.38, y + r * 0.38);
+      ctx.moveTo(x + r * 0.38, y - r * 0.38);
+      ctx.lineTo(x - r * 0.38, y + r * 0.38);
+    } else {
+      var s = r * 0.42;
+      ctx.rect(x - s, y - s, s * 2, s * 2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function struck(ctx, str, x, y, opt) {
+    opt = opt || {};
+    text(ctx, str, x, y, opt);
+    setFont(ctx, opt.size || 10, 500, opt.mono);
+    var w = ctx.measureText(str).width;
+    ctx.strokeStyle = opt.strikeColor || "rgba(229,72,77,0.95)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2 - 2, y + 1);
+    ctx.lineTo(x + w / 2 + 2, y - 1);
+    ctx.stroke();
+  }
+
+  function legendRow(ctx, items, cx, y, opt) {
+    opt = opt || {};
+    var size = opt.size || 10;
+    var iconR = opt.iconR || 5.5;
+    var gap = opt.gap || 18;
+    var iconW = iconR * 2 + 7;
+    var widths = [];
+    var total = 0;
+    for (var i = 0; i < items.length; i++) {
+      setFont(ctx, size, 650);
+      widths[i] = ctx.measureText(items[i].t).width;
+      total += iconW + widths[i] + (i < items.length - 1 ? gap : 0);
+    }
+    var x = cx - total / 2;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      if (it.kind && it.kind !== "dot") {
+        mark(ctx, it.kind, x + iconR, y, iconR, it.c);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x + iconR, y, iconR * 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = it.c;
+        ctx.fill();
+      }
+      text(ctx, it.t, x + iconW + widths[j] / 2, y, {
+        size: size,
+        weight: 650,
+        color: opt.color || "rgba(255,255,255,0.78)"
+      });
+      x += iconW + widths[j] + gap;
+    }
+  }
+
+  function band(ctx, x, y, w, h, opt) {
+    ctx.save();
+    roundRect(ctx, x, y, w, h, opt && opt.r !== undefined ? opt.r : 16);
+    ctx.fillStyle = opt && opt.fill ? opt.fill : "rgba(255,255,255,0.03)";
+    ctx.fill();
+    if (opt && opt.stroke) {
+      if (opt.dash) ctx.setLineDash(opt.dash);
+      ctx.lineWidth = opt.lw || 1.4;
+      ctx.strokeStyle = opt.stroke;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- общие сущности ---------------- */
+
+  function colors(p) {
+    return {
+      text: p.text,
+      muted: p.muted_text,
+      border: p.border,
+      accent: p.accent,
+      danger: p.danger,
+      accept: p.accent,
+      drop: p.danger,
+      reject: "#F08C3A",
+      cIn: p.accent,
+      cOut: "#4DA3FF",
+      cTransit: "#E8B33D",
+      kernelStroke: rgba(p.accent, 0.42),
+      kernelFill: rgba(p.accent, 0.055),
+      userStroke: "rgba(77,163,255,0.38)",
+      userFill: "rgba(77,163,255,0.05)",
+      line: "rgba(255,255,255,0.26)",
+      dim: "rgba(255,255,255,0.09)",
+      dimText: "rgba(255,255,255,0.60)",
+      chipFill: "rgba(20,22,28,0.94)",
+      accentSoft: rgba(p.accent, 0.16),
+      dangerSoft: rgba(p.danger, 0.14)
+    };
+  }
+
+  function metrics(frame) {
+    var W = frame.width;
+    var H = frame.height;
+    var vertical = frame.orientation === "vertical";
+    var base = vertical ? clamp(W * 0.031, 9.5, 19) : clamp(W * 0.0145, 9, 20);
+    return {
+      W: W,
+      H: H,
+      vertical: vertical,
+      base: base,
+      small: base * 0.8,
+      tiny: base * 0.66,
+      k: clamp(Math.sqrt(W * H) / 620, 0.6, 1.8)
+    };
+  }
+
+  function drawTitle(ctx, frame, c) {
+    var m = metrics(frame);
+    var size = clamp(Math.min(m.W, m.H) * 0.044, 14.5, 30);
+    text(ctx, frame.step.heading, m.W / 2, m.H * 0.052, {
+      size: size,
+      weight: 800,
+      color: c.text,
+      maxWidth: m.W * 0.86
+    });
+    var uw = Math.min(m.W * 0.14, 110);
+    ctx.fillStyle = rgba(frame.palette.accent, 0.85);
+    roundRect(ctx, m.W / 2 - uw / 2, m.H * 0.052 + size * 0.78, uw, 2.5, 2);
+    ctx.fill();
+  }
+
+  /* Геометрия стека Netfilter (слайды 3, 4, 10). Доли от W/H. */
+  function stackGeo(m, opts) {
+    opts = opts || {};
+    var W = m.W;
+    var H = m.H;
+    var P = function (fx, fy) {
+      return [fx * W, fy * H];
+    };
+    var n = {};
+    var paths = {};
+    var captions = [];
+
+    if (!m.vertical) {
+      var compact = W < 640;
+      var rfx = compact ? 0.335 : 0.318;
+      n.netIn = { fx: 0.062, fy: 0.5, fw: 0.082, fh: 0.105 };
+      n.pre = { fx: 0.185, fy: 0.5, fw: 0.112, fh: 0.16 };
+      n.rout = { fx: rfx, fy: 0.5, fw: compact ? 0.12 : 0.13, fh: 0.115 };
+      n.inp = { fx: 0.455, fy: 0.245, fw: 0.102, fh: 0.155 };
+      n.loc = { fx: 0.622, fy: 0.245, fw: 0.215, fh: 0.135 };
+      n.out = { fx: 0.782, fy: 0.245, fw: 0.102, fh: 0.155 };
+      n.post = { fx: 0.845, fy: 0.5, fw: 0.108, fh: 0.16 };
+      n.fwd = { fx: 0.575, fy: 0.755, fw: 0.112, fh: 0.155 };
+      n.netOut = { fx: 0.952, fy: 0.5, fw: 0.08, fh: 0.105 };
+      n.border = { fx: 0.509, fy: 0.535, fw: 0.784, fh: 0.79 };
+
+      var preToRout = compact ? [[0.219, 0.5], [0.272, 0.5]] : [[0.243, 0.5], [0.251, 0.5]];
+      var routToInp = compact
+        ? [[0.385, 0.45], [0.437, 0.325]]
+        : [[0.352, 0.443], [0.432, 0.322]];
+      var routToFwd = compact
+        ? [[0.385, 0.55], [0.55, 0.682]]
+        : [[0.352, 0.558], [0.545, 0.678]];
+      paths.inSegs = [
+        [P(0.103, 0.5), P(0.127, 0.5)],
+        preToRout.map(function (p) {
+          return P(p[0], p[1]);
+        }),
+        routToInp.map(function (p) {
+          return P(p[0], p[1]);
+        }),
+        [P(0.508, 0.245), P(0.512, 0.245)]
+      ];
+      paths.outSegs = [
+        [P(0.7295, 0.245), P(0.733, 0.245)],
+        [P(0.798, 0.318), P(0.836, 0.432)],
+        [P(0.899, 0.5), P(0.908, 0.5)]
+      ];
+      paths.fwdSegs = [
+        [P(0.103, 0.5), P(0.127, 0.5)],
+        preToRout.map(function (p) {
+          return P(p[0], p[1]);
+        }),
+        routToFwd.map(function (p) {
+          return P(p[0], p[1]);
+        }),
+        [P(0.634, 0.762), P(0.822, 0.6)],
+        [P(0.872, 0.545), P(0.905, 0.517)]
+      ];
+      captions = [
+        { at: n.pre, dy: 0.668, t: "до решения о маршруте" },
+        { at: n.rout, dy: 0.378, t: "выбор пути" },
+        { at: n.inp, dy: 0.122, t: "пакет — локальной системе" },
+        { at: n.out, dy: 0.122, t: "пакет от процесса" },
+        { at: n.post, dy: 0.668, t: "после маршрутизации" },
+        { at: n.fwd, dy: 0.875, t: "транзит через систему" }
+      ];
+      n.kernelLabel = { fx: 0.875, fy: 0.9, align: "right" };
+      n.legendY = 0.965;
+    } else {
+      var dy = opts.dy || 0;
+      n.netIn = { fx: 0.42, fy: 0.115 + dy, fw: 0.3, fh: 0.052 };
+      n.pre = { fx: 0.42, fy: 0.193 + dy, fw: 0.335, fh: 0.078 };
+      n.rout = { fx: 0.42, fy: 0.268 + dy, fw: 0.335, fh: 0.062 };
+      n.inp = { fx: 0.185, fy: 0.338 + dy, fw: 0.27, fh: 0.072 };
+      n.fwd = { fx: 0.7, fy: 0.338 + dy, fw: 0.27, fh: 0.072 };
+      n.loc = { fx: 0.27, fy: 0.672, fw: 0.42, fh: 0.082 };
+      n.out = { fx: 0.27, fy: 0.79, fw: 0.27, fh: 0.072 };
+      n.post = { fx: 0.5, fy: 0.872, fw: 0.28, fh: 0.072 };
+      n.netOut = { fx: 0.74, fy: 0.945, fw: 0.26, fh: 0.05 };
+      n.border = { fx: 0.5, fy: 0.533, fw: 0.915, fh: 0.77 };
+
+      paths.inSegs = [
+        [P(0.42, 0.145 + dy), P(0.42, 0.152 + dy)],
+        [P(0.42, 0.236 + dy), P(0.42, 0.241 + dy)],
+        [P(0.24, 0.299 + dy), P(0.205, 0.322 + dy)],
+        [P(0.185, 0.378 + dy), P(0.185, 0.6), P(0.243, 0.638)]
+      ];
+      paths.outSegs = [
+        [P(0.27, 0.717), P(0.27, 0.748)],
+        [P(0.3, 0.83), P(0.44, 0.834)]
+      ];
+      paths.fwdSegs = [
+        [P(0.42, 0.145 + dy), P(0.42, 0.152 + dy)],
+        [P(0.42, 0.236 + dy), P(0.42, 0.241 + dy)],
+        [P(0.6, 0.299 + dy), P(0.663, 0.322 + dy)],
+        [P(0.748, 0.378 + dy), P(0.88, 0.47), P(0.88, 0.81), P(0.66, 0.866)]
+      ];
+      paths.postOut = [[P(0.56, 0.908), P(0.61, 0.93)]];
+      captions = [];
+      n.kernelLabel = { fx: 0.05, fy: 0.898, align: "left" };
+      n.legendY = null;
+    }
+
+    var toPx = function (node) {
+      return { x: node.fx * W, y: node.fy * H, w: node.fw * W, h: node.fh * H };
+    };
+    var nodesPx = {};
+    for (var key in n) {
+      if (!n.hasOwnProperty(key)) continue;
+      var v = n[key];
+      if (v === null || v === undefined || typeof v !== "object") {
+        nodesPx[key] = v;
+      } else if (v.fw !== undefined && v.fh !== undefined) {
+        nodesPx[key] = { x: v.fx * W, y: v.fy * H, w: v.fw * W, h: v.fh * H };
+      } else if (v.fx !== undefined) {
+        nodesPx[key] = { x: v.fx * W, y: v.fy * H, align: v.align };
+      } else {
+        nodesPx[key] = v;
+      }
+    }
+    return { nodes: nodesPx, paths: paths, captions: captions, toPx: toPx, P: P };
+  }
+
+  function drawStackStatic(ctx, m, g, c, opt) {
+    opt = opt || {};
+    var W = m.W;
+    var H = m.H;
+    var b = g.nodes.border;
+    band(ctx, b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, {
+      fill: c.kernelFill,
+      stroke: opt.borderStroke || c.kernelStroke,
+      lw: 1.5,
+      r: 18 * m.k
+    });
+    var kl = g.nodes.kernelLabel;
+    var klY = m.H < 340 ? m.H * 0.163 : kl.y;
+    text(ctx, "Ядро Linux · Netfilter", kl.x, klY, {
+      size: m.tiny,
+      weight: 700,
+      color: c.dimText,
+      align: kl.align || "center"
+    });
+
+    var nodeAlpha = opt.nodeAlpha || 1;
+    chip(ctx, g.nodes.netIn.x, g.nodes.netIn.y, g.nodes.netIn.w, g.nodes.netIn.h, "eth0", {
+      size: m.small,
+      weight: 700,
+      stroke: c.line,
+      fill: c.chipFill,
+      alpha: nodeAlpha
+    });
+    chip(ctx, g.nodes.netOut.x, g.nodes.netOut.y, g.nodes.netOut.w, g.nodes.netOut.h, "eth1", {
+      size: m.small,
+      weight: 700,
+      stroke: c.line,
+      fill: c.chipFill,
+      alpha: nodeAlpha
+    });
+    var compactNames = !m.vertical && m.W < 640;
+    chip(
+      ctx,
+      g.nodes.rout.x,
+      g.nodes.rout.y,
+      g.nodes.rout.w,
+      g.nodes.rout.h,
+      compactNames ? "Маршрут" : "Маршрутизация",
+      {
+        size: m.small,
+        weight: 700,
+        stroke: opt.routStroke || c.line,
+        glow: opt.routGlow,
+        fill: c.chipFill,
+        alpha: nodeAlpha
+      }
+    );
+    chip(
+      ctx,
+      g.nodes.loc.x,
+      g.nodes.loc.y,
+      g.nodes.loc.w,
+      g.nodes.loc.h,
+      ["Локальные процессы", "(приложения)"],
+      {
+        size: m.small,
+        weight: 700,
+        stroke: c.userStroke,
+        dash: [6, 4],
+        fill: "rgba(20,26,36,0.9)",
+        alpha: nodeAlpha
+      }
+    );
+
+    var hooks = compactNames
+      ? [
+          ["pre", "pre"],
+          ["inp", "input"],
+          ["out", "output"],
+          ["post", "post"],
+          ["fwd", "fwd"]
+        ]
+      : [
+          ["pre", "PREROUTING"],
+          ["inp", "INPUT"],
+          ["out", "OUTPUT"],
+          ["post", "POSTROUTING"],
+          ["fwd", "FORWARD"]
+        ];
+    for (var i = 0; i < hooks.length; i++) {
+      var key = hooks[i][0];
+      var node = g.nodes[key];
+      var hot = opt.hotHooks && opt.hotHooks.indexOf(key) >= 0;
+      diamond(ctx, node.x, node.y, node.w, node.h, hooks[i][1], {
+        size: m.tiny,
+        stroke: hot ? c.accent : c.line,
+        lw: hot ? 2 : 1.5,
+        glow: hot ? 14 : 0,
+        fill: hot ? "rgba(24,40,32,0.96)" : c.chipFill,
+        alpha: nodeAlpha
+      });
+    }
+
+    if (m.vertical) {
+      drawArrow(ctx, g.paths.postOut, { color: c.line, width: 1.8, head: 7 });
+    }
+
+    var showCaptions = m.H >= 340;
+    if (showCaptions) {
+      for (const element of g.captions) {
+        var cap = element;
+        text(ctx, cap.t, cap.at.fx * W, cap.dy * H, {
+          size: m.tiny,
+          weight: 550,
+          color: c.dimText,
+          maxWidth: 0.115 * W
+        });
+      }
+    }
+  }
+
+  function stackPacketPaths(m, g) {
+    var flat = function (segs) {
+      var all = [];
+      for (var i = 0; i < segs.length; i++) {
+        for (var j = 0; j < segs[i].length; j++) {
+          var p = segs[i][j];
+          if (i > 0 && j === 0) continue;
+          all.push(p);
+        }
+      }
+      return all;
+    };
+    var outSegs = m.vertical ? g.paths.outSegs.concat(g.paths.postOut) : g.paths.outSegs;
+    return {
+      in: flat(g.paths.inSegs),
+      out: flat(outSegs),
+      fwd: flat(g.paths.fwdSegs)
+    };
+  }
+
+  /* ================================================================
+     Слайд 1. Роль межсетевого экрана
+     ================================================================ */
+
+  function slideRole(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var PERIOD = 6600;
+    var packets = [
+      { label: "TCP :443", kind: "accept", color: c.accept, target: 0 },
+      { label: "TCP :23", kind: "drop", color: c.drop, target: 1 },
+      { label: "UDP :53", kind: "reject", color: c.reject, target: 2 }
+    ];
+    var services = ["Веб · :443", "SSH · :22", "БД · :5432"];
+
+    function verdictAt(t) {
+      // 0..1 фазы пакета: движение, приговор, последствия
+      return {
+        travel: seg(t, 0, 0.42),
+        hit: seg(t, 0.42, 0.52),
+        after: seg(t, 0.52, 0.95),
+        fade: seg(t, 0.95, 1)
+      };
+    }
+
+    if (!m.vertical) {
+      // облако
+      var cx0 = W * 0.125;
+      var cy0 = H * 0.52;
+      ctx.save();
+      ctx.strokeStyle = c.line;
+      ctx.lineWidth = 1.6;
+      ctx.fillStyle = "rgba(26,26,32,0.6)";
+      ctx.beginPath();
+      ctx.ellipse(cx0, cy0, W * 0.062, H * 0.11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      text(ctx, "Интернет", cx0, cy0, { size: m.small, weight: 700, color: c.muted });
+
+      // панель сервера
+      var px0 = W * 0.42;
+      var py0 = H * 0.2;
+      var pw = W * 0.5;
+      var ph = H * 0.68;
+      band(ctx, px0, py0, pw, ph, { fill: "rgba(26,26,32,0.5)", stroke: c.line, lw: 1.4, r: 18 * m.k });
+      text(ctx, "Linux-сервер", px0 + pw / 2, py0 + H * 0.045, {
+        size: m.small,
+        weight: 750,
+        color: c.text
+      });
+
+      // ворота (линия фильтрации)
+      var gx = px0;
+      ctx.save();
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = c.accent;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(gx, py0 + H * 0.1);
+      ctx.lineTo(gx, py0 + ph - H * 0.1);
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(gx - 10 * m.k, py0 + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      text(ctx, "проверка правил", 0, 0, { size: m.tiny, weight: 700, color: c.accent });
+      ctx.restore();
+
+      // сервисы
+      for (var s = 0; s < 3; s++) {
+        chip(
+          ctx,
+          px0 + pw * 0.58,
+          py0 + H * 0.16 + s * H * 0.17,
+          pw * 0.6,
+          H * 0.105,
+          services[s],
+          { size: m.small, weight: 650, stroke: c.border, fill: c.chipFill }
+        );
+      }
+
+      // пакеты
+      var gateX = gx - 34 * m.k;
+      for (var li = 0; li < 3; li++) {
+        drawArrow(
+          ctx,
+          [
+            [cx0 + W * 0.062, cy0],
+            [W * 0.24, py0 + H * 0.16 + li * H * 0.17],
+            [gateX - 12 * m.k, py0 + H * 0.16 + li * H * 0.17]
+          ],
+          { color: "rgba(255,255,255,0.10)", width: 1.2, head: 0, dash: [2, 6] }
+        );
+      }
+      for (var i = 0; i < packets.length; i++) {
+        var pk = packets[i];
+        var t = cycle(frame.elapsedMs, PERIOD, i / 3);
+        var ph0 = verdictAt(t);
+        var yv = py0 + H * 0.16 + pk.target * H * 0.17;
+        var startX = cx0 + W * 0.062;
+        var x1 = lerp(startX, gateX, easeInOut(ph0.travel));
+        var alpha = 1 - ph0.fade;
+        if (ph0.travel >= 1 && ph0.after < 1) {
+          if (pk.kind === "accept") {
+            var xa = lerp(gateX, px0 + pw * 0.28, easeInOut(ph0.after));
+            packet(ctx, xa, yv, pk.label, pk.color, { alpha: alpha, size: m.small });
+          } else if (pk.kind === "drop") {
+            mark(ctx, "drop", gateX, yv, 11 * m.k, c.drop, 1 - ph0.fade * 0.4);
+            packet(ctx, gateX - 52 * m.k, yv, pk.label, pk.color, {
+              alpha: (1 - ph0.after) * alpha,
+              size: m.small
+            });
+          } else {
+            var back = lerp(gateX, startX + W * 0.02, easeInOut(ph0.after));
+            packet(ctx, back, yv - ph0.after * H * 0.05, pk.label + " ↩", pk.color, {
+              alpha: (1 - ph0.after) * alpha,
+              size: m.small
+            });
+            mark(ctx, "reject", gateX, yv, 11 * m.k, c.reject, 1 - ph0.fade * 0.4);
+          }
+        } else {
+          packet(ctx, x1, yv, pk.label, pk.color, { alpha: alpha, size: m.small });
+        }
+        if (ph0.hit > 0 && ph0.hit < 1 && pk.kind === "accept") {
+          mark(ctx, "accept", gateX, yv, 11 * m.k, c.accept, ph0.hit);
+        }
+      }
+
+      legendRow(
+        ctx,
+        [
+          { t: "принять", c: c.accept, kind: "accept" },
+          { t: "отбросить молча", c: c.drop, kind: "drop" },
+          { t: "отклонить с ответом", c: c.reject, kind: "reject" }
+        ],
+        W * 0.2,
+        H * 0.94,
+        { size: m.tiny, iconR: 7 * m.k }
+      );
+    } else {
+      // вертикальная раскладка
+      var cx = W * 0.5;
+      ctx.save();
+      ctx.strokeStyle = c.line;
+      ctx.lineWidth = 1.6;
+      ctx.fillStyle = "rgba(26,26,32,0.6)";
+      ctx.beginPath();
+      ctx.ellipse(cx, H * 0.115, W * 0.19, H * 0.036, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      text(ctx, "Интернет", cx, H * 0.115, { size: m.small, weight: 700, color: c.muted });
+
+      var gateY = H * 0.255;
+      ctx.save();
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = c.accent;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.18, gateY);
+      ctx.lineTo(W * 0.82, gateY);
+      ctx.stroke();
+      ctx.restore();
+      text(ctx, "проверка правил", cx, H * 0.222, {
+        size: m.tiny,
+        weight: 700,
+        color: c.accent
+      });
+
+      // панель сервера внизу
+      var ppx = W * 0.07;
+      var ppy = H * 0.645;
+      var ppw = W * 0.86;
+      var pph = H * 0.315;
+      band(ctx, ppx, ppy, ppw, pph, { fill: "rgba(26,26,32,0.5)", stroke: c.line, lw: 1.4, r: 16 * m.k });
+      text(ctx, "Linux-хост", cx, ppy + H * 0.032, { size: m.small, weight: 750, color: c.text });
+      for (var s2 = 0; s2 < 3; s2++) {
+        chip(
+          ctx,
+          cx,
+          ppy + H * 0.085 + s2 * H * 0.072,
+          ppw * 0.72,
+          H * 0.056,
+          services[s2],
+          { size: m.small, weight: 650, stroke: c.border, fill: c.chipFill }
+        );
+      }
+
+      var xs = [W * 0.3, W * 0.5, W * 0.7];
+      for (var i2 = 0; i2 < packets.length; i2++) {
+        var pk2 = packets[i2];
+        var t2 = cycle(frame.elapsedMs, PERIOD, i2 / 3);
+        var ph2 = verdictAt(t2);
+        var x = xs[i2];
+        var startY = H * 0.155;
+        var svcY = ppy + H * 0.085 + pk2.target * H * 0.072 - H * 0.03;
+        var yv2 = lerp(startY, gateY - H * 0.02, easeInOut(ph2.travel));
+        var alpha2 = 1 - ph2.fade;
+        if (ph2.travel >= 1 && ph2.after < 1) {
+          if (pk2.kind === "accept") {
+            var ya = lerp(gateY + H * 0.02, svcY, easeInOut(ph2.after));
+            packet(ctx, x, ya, pk2.label, pk2.color, { alpha: alpha2, size: m.small });
+            mark(ctx, "accept", x, gateY, 9 * m.k, c.accept, 1 - ph2.fade * 0.4);
+          } else if (pk2.kind === "drop") {
+            mark(ctx, "drop", x, gateY, 9 * m.k, c.drop, 1 - ph2.fade * 0.4);
+            packet(ctx, x, gateY - H * 0.03, pk2.label, pk2.color, {
+              alpha: (1 - ph2.after) * alpha2,
+              size: m.small
+            });
+          } else {
+            packet(ctx, x, lerp(gateY - H * 0.03, startY, easeInOut(ph2.after)), pk2.label + " ↩", pk2.color, {
+              alpha: (1 - ph2.after) * alpha2,
+              size: m.small
+            });
+            mark(ctx, "reject", x, gateY, 9 * m.k, c.reject, 1 - ph2.fade * 0.4);
+          }
+        } else {
+          packet(ctx, x, yv2, pk2.label, pk2.color, { alpha: alpha2, size: m.small });
+        }
+      }
+
+      text(ctx, "принять", xs[0], H * 0.305, { size: m.tiny, weight: 600, color: c.accept });
+      text(ctx, "отбросить", xs[1], H * 0.305, { size: m.tiny, weight: 600, color: c.drop });
+      text(ctx, "отклонить", xs[2], H * 0.305, { size: m.tiny, weight: 600, color: c.reject });
+    }
+  }
+
+  /* ================================================================
+     Слайд 2. Netfilter и инструменты управления
+     ================================================================ */
+
+  function slideArch(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+
+    var tools = [
+      { name: "nft", cap: "nftables: современный интерфейс", group: 0 },
+      { name: "iptables", cap: "классический интерфейс", group: 0 },
+      { name: "UFW", cap: "простой фронтенд", group: 1 },
+      { name: "firewalld", cap: "зоны и политики", group: 1 }
+    ];
+
+    function drawTools(px, py, pw, ph, size) {
+      // две группы: интерфейсы правил и менеджеры
+      var groups = [
+        { x: px, w: pw * 0.485, label: "интерфейсы правил", idx: [0, 1] },
+        { x: px + pw * 0.515, w: pw * 0.485, label: "менеджеры политик", idx: [2, 3] }
+      ];
+      for (const element of groups) {
+        var gr = element;
+        band(ctx, gr.x, py, gr.w, ph, {
+          fill: "rgba(255,255,255,0.035)",
+          stroke: "rgba(255,255,255,0.14)",
+          lw: 1.2,
+          r: 12 * m.k
+        });
+        text(ctx, gr.label, gr.x + gr.w / 2, py + m.small * 0.95, {
+          size: m.tiny,
+          weight: 700,
+          color: c.dimText
+        });
+        for (var i = 0; i < gr.idx.length; i++) {
+          var tool = tools[gr.idx[i]];
+          chip(
+            ctx,
+            gr.x + gr.w / 2,
+            py + ph * 0.38 + i * ph * 0.33,
+            gr.w * 0.86,
+            ph * 0.27,
+            [tool.name, tool.cap],
+            {
+              size: size,
+              weight: 750,
+              stroke: c.border,
+              fill: c.chipFill,
+              glow: 0
+            }
+          );
+        }
+      }
+    }
+
+    if (!m.vertical) {
+      var ub = { x: W * 0.04, y: H * 0.13, w: W * 0.92, h: H * 0.3 };
+      band(ctx, ub.x, ub.y, ub.w, ub.h, { fill: c.userFill, stroke: c.userStroke, lw: 1.5, r: 18 * m.k });
+      text(ctx, "Пользовательское пространство", ub.x + W * 0.025, ub.y + H * 0.033, {
+        size: m.small,
+        weight: 750,
+        color: "rgba(160,205,255,0.85)",
+        align: "left"
+      });
+      drawTools(ub.x + W * 0.02, ub.y + H * 0.06, ub.w - W * 0.04, ub.h - H * 0.08, m.base);
+
+      var kb = { x: W * 0.04, y: H * 0.585, w: W * 0.92, h: H * 0.325 };
+      band(ctx, kb.x, kb.y, kb.w, kb.h, { fill: c.kernelFill, stroke: c.kernelStroke, lw: 1.5, r: 18 * m.k });
+      text(ctx, "Ядро Linux", kb.x + W * 0.025, kb.y + H * 0.033, {
+        size: m.small,
+        weight: 750,
+        color: "rgba(120,210,160,0.9)",
+        align: "left"
+      });
+
+      var kchips = [
+        { x: 0.185, t: ["Сетевой стек", "драйверы, TCP/IP"], w: 0.24 },
+        { x: 0.5, t: ["Netfilter", "пять точек перехвата"], w: 0.26 },
+        { x: 0.815, t: ["nftables", "таблицы и цепочки"], w: 0.26 }
+      ];
+      var kChipY = kb.y + kb.h * 0.42;
+      var kChipH = kb.h * 0.34;
+      for (var i = 0; i < kchips.length; i++) {
+        var kc = kchips[i];
+        chip(ctx, kc.x * W, kChipY, kc.w * W, kChipH, kc.t, {
+          size: m.base,
+          weight: 750,
+          stroke: i === 2 ? c.accent : c.border,
+          fill: c.chipFill,
+          glow: i === 2 ? 10 : 0
+        });
+      }
+      drawArrow(ctx, [[0.31 * W, kChipY], [0.365 * W, kChipY]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+      text(ctx, "встроен", 0.337 * W, kChipY - kChipH / 2 - m.tiny * 0.8, {
+        size: m.tiny,
+        color: c.dimText
+      });
+      drawArrow(ctx, [[0.635 * W, kChipY], [0.68 * W, kChipY]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+      text(ctx, "цепочки", 0.657 * W, kChipY - kChipH / 2 - m.tiny * 0.8, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      // стрелки настройки — до верха чипа nftables
+      var targetX = 0.815 * W;
+      var targetY = kChipY - kChipH / 2 + 3;
+      var startXs = [0.145 * W, 0.345 * W, 0.62 * W, 0.87 * W];
+      for (var a = 0; a < 4; a++) {
+        drawArrow(
+          ctx,
+          [
+            [startXs[a], ub.y + ub.h + 4],
+            [lerp(startXs[a], targetX, 0.5), H * 0.5],
+            [targetX, targetY]
+          ],
+          { color: rgba(frame.palette.accent, 0.55), width: 1.7, head: 7, dash: a >= 2 ? [5, 4] : undefined }
+        );
+      }
+      chip(ctx, 0.43 * W, H * 0.552, W * 0.19, H * 0.042, "настройка правил · netlink", {
+        size: m.tiny,
+        weight: 700,
+        textColor: "rgba(150,210,175,0.95)",
+        stroke: "rgba(46,172,101,0.3)",
+        fill: "rgba(18,26,22,0.95)"
+      });
+
+      // поток пакетов внутри ядра
+      var flowY = kb.y + kb.h * 0.82;
+      drawArrow(ctx, [[kb.x + W * 0.03, flowY], [kb.x + kb.w - W * 0.03, flowY]], {
+        color: rgba(frame.palette.accent, 0.5),
+        width: 2,
+        head: 0,
+        dash: [2, 7]
+      });
+      for (var p = 0; p < 3; p++) {
+        var pt = pointAt([[kb.x + W * 0.03, flowY], [kb.x + kb.w - W * 0.03, flowY]], cycle(frame.elapsedMs, 3000, p / 3));
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 4 * m.k, 0, Math.PI * 2);
+        ctx.fillStyle = c.accent;
+        ctx.fill();
+      }
+      text(ctx, "пакеты данных", kb.x + kb.w - W * 0.055, flowY - m.small, {
+        size: m.tiny,
+        color: c.dimText,
+        align: "right"
+      });
+    } else {
+      var ubv = { x: W * 0.045, y: H * 0.115, w: W * 0.91, h: H * 0.25 };
+      band(ctx, ubv.x, ubv.y, ubv.w, ubv.h, { fill: c.userFill, stroke: c.userStroke, lw: 1.4, r: 16 * m.k });
+      text(ctx, "Пользовательское пространство", W * 0.5, ubv.y + H * 0.021, {
+        size: m.tiny,
+        weight: 750,
+        color: "rgba(160,205,255,0.85)"
+      });
+      drawTools(ubv.x + W * 0.02, ubv.y + H * 0.038, ubv.w - W * 0.04, ubv.h - H * 0.05, m.base);
+
+      var kbv = { x: W * 0.045, y: H * 0.655, w: W * 0.91, h: H * 0.31 };
+      band(ctx, kbv.x, kbv.y, kbv.w, kbv.h, { fill: c.kernelFill, stroke: c.kernelStroke, lw: 1.4, r: 16 * m.k });
+      text(ctx, "Ядро Linux", kbv.x + W * 0.025, kbv.y + H * 0.021, {
+        size: m.tiny,
+        weight: 750,
+        color: "rgba(120,210,160,0.9)",
+        align: "left"
+      });
+      var rows = [
+        { t: ["Сетевой стек", "драйверы · TCP/IP"], hot: false },
+        { t: ["Netfilter", "пять точек перехвата"], hot: false },
+        { t: ["nftables", "таблицы и цепочки"], hot: true }
+      ];
+      for (var r = 0; r < rows.length; r++) {
+        chip(ctx, W * 0.5, kbv.y + H * 0.055 + r * H * 0.082, ubv.w * 0.82, H * 0.068, rows[r].t, {
+          size: m.base,
+          weight: 750,
+          stroke: rows[r].hot ? c.accent : c.border,
+          fill: c.chipFill,
+          glow: rows[r].hot ? 10 : 0
+        });
+      }
+      var ax = [W * 0.3, W * 0.7];
+      for (var v = 0; v < 2; v++) {
+        drawArrow(ctx, [[ax[v], ubv.y + ubv.h + 4], [ax[v], kbv.y - 5]], {
+          color: rgba(frame.palette.accent, 0.55),
+          width: 1.7,
+          head: 7
+        });
+      }
+      text(ctx, "правила · netlink", W * 0.5, H * 0.63, {
+        size: m.tiny,
+        weight: 700,
+        color: "rgba(140,200,170,0.85)"
+      });
+    }
+  }
+
+  /* ================================================================
+     Слайд 3. Точки перехвата пакета
+     ================================================================ */
+
+  function slideStack(ctx, frame, m, c) {
+    var g = stackGeo(m);
+    drawStackStatic(ctx, m, g, c, {});
+
+    var all = [
+      { segs: g.paths.inSegs, color: c.cIn },
+      { segs: m.vertical ? g.paths.outSegs.concat(g.paths.postOut) : g.paths.outSegs, color: c.cOut },
+      { segs: g.paths.fwdSegs, color: c.cTransit }
+    ];
+    var packetPaths = stackPacketPaths(m, g);
+
+    for (const element of all) {
+      for (var s = 0; s < element.segs.length; s++) {
+        drawArrow(ctx, element.segs[s], { color: c.line, width: 1.8, head: 7 });
+      }
+    }
+
+    var movers = [
+      { path: packetPaths.in, color: c.cIn, label: "TCP :443", off: 0 },
+      { path: packetPaths.out, color: c.cOut, label: "TCP :443", off: 0.37 },
+      { path: packetPaths.fwd, color: c.cTransit, label: "транзит", off: 0.71 }
+    ];
+    for (var p = 0; p < movers.length; p++) {
+      var mv = movers[p];
+      var t = cycle(frame.elapsedMs, 4200, mv.off);
+      var pt = pointAt(mv.path, easeInOut(clamp(t * 1.15, 0, 1)));
+      mover(ctx, pt[0], pt[1], mv.label, mv.color, m);
+    }
+
+    if (!m.vertical) {
+      legendRow(
+        ctx,
+        [
+          { t: "входящий", c: c.cIn, kind: "dot" },
+          { t: "исходящий", c: c.cOut, kind: "dot" },
+          { t: "транзитный", c: c.cTransit, kind: "dot" }
+        ],
+        W2(m) * 0.5,
+        m.H * g.legendY,
+        { size: m.tiny, iconR: 6 * m.k }
+      );
+    }
+  }
+
+  function W2(m) {
+    return m.W;
+  }
+
+  /* ================================================================
+     Слайд 4. Три маршрута трафика
+     ================================================================ */
+
+  function slideRoutes(ctx, frame, m, c) {
+    var g = stackGeo(m, { dy: m.vertical ? 0.013 : 0 });
+    var PERIOD = 4600;
+    var idx = Math.floor(frame.elapsedMs / PERIOD) % 3;
+    var tIn = (frame.elapsedMs % PERIOD) / PERIOD;
+    var appear = easeOut(clamp(tIn * 5, 0, 1));
+
+    var routes = [
+      {
+        name: "Входящий трафик",
+        hint: "prerouting → input",
+        color: c.cIn,
+        segs: g.paths.inSegs,
+        hooks: ["pre", "inp"],
+        end: "loc"
+      },
+      {
+        name: "Исходящий трафик",
+        hint: "output → postrouting",
+        color: c.cOut,
+        segs: m.vertical ? g.paths.outSegs.concat(g.paths.postOut) : g.paths.outSegs,
+        hooks: ["out", "post"],
+        end: null
+      },
+      {
+        name: "Транзитный трафик",
+        hint: "prerouting → forward → postrouting",
+        color: c.cTransit,
+        segs: g.paths.fwdSegs,
+        hooks: ["pre", "fwd", "post"],
+        end: null
+      }
+    ];
+
+    var active = routes[idx];
+
+    drawStackStatic(ctx, m, g, c, {
+      nodeAlpha: 0.5,
+      hotHooks: active.hooks,
+      routGlow: 10,
+      routStroke: c.line
+    });
+
+    var i, s;
+    for (i = 0; i < routes.length; i++) {
+      var r = routes[i];
+      var isActive = i === idx;
+      for (s = 0; s < r.segs.length; s++) {
+        drawArrow(ctx, r.segs[s], {
+          color: isActive ? r.color : "rgba(255,255,255,0.10)",
+          width: isActive ? 3.2 : 1.6,
+          head: isActive ? 9 : 7,
+          alpha: isActive ? 1 : 1,
+          glow: isActive ? 8 : 0
+        });
+      }
+    }
+
+    var packetPaths = stackPacketPaths(m, g);
+    var activePath =
+      idx === 0 ? packetPaths.in : idx === 1 ? packetPaths.out : packetPaths.fwd;
+    var pt = pointAt(activePath, easeInOut(clamp(tIn * 1.25, 0, 1)));
+    mover(ctx, pt[0], pt[1], idx === 2 ? "транзит" : "TCP :443", active.color, m, {
+      alpha: appear
+    });
+
+    // подпись активного маршрута: горизонталь — внизу одной строкой,
+    // вертикаль — компактная надпись под заголовком слайда
+    ctx.save();
+    ctx.globalAlpha = appear;
+    if (!m.vertical) {
+      var line = active.name + "  ·  " + active.hint;
+      setFont(ctx, m.base, 800);
+      text(ctx, line, m.W / 2, m.H * 0.958, {
+        size: m.base,
+        weight: 800,
+        color: active.color,
+        maxWidth: m.W * 0.88
+      });
+    } else {
+      text(ctx, active.name, m.W / 2, m.H * 0.092, {
+        size: m.base,
+        weight: 800,
+        color: active.color,
+        maxWidth: m.W * 0.86
+      });
+    }
+    ctx.restore();
+  }
+
+  /* ================================================================
+     Слайд 5. Таблицы, цепочки и правила
+     ================================================================ */
+
+  function slideRules(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var PERIOD = 8000;
+    var t = cycle(frame.elapsedMs, PERIOD, 0);
+    var packetB = t >= 0.5;
+    var lt = packetB ? (t - 0.5) * 2 : t * 2; // локальная фаза 0..1
+
+    // 0..0.2 полёт к правилу 1; 0.2..0.4 проверка 1; 0.4..0.6 правило 2; 0.6..0.8 приговор; 0.8..1 пауза
+    var ruleIdx = lt < 0.42 ? 0 : lt < 0.78 ? 1 : 2; // 2 = политика
+    var verdictT = seg(lt, 0.78, 0.95);
+
+    var rules = [
+      { q: "tcp dport 443?", act: "accept" },
+      { q: "ct state established?", act: "accept" },
+      { q: "политика: drop", act: "drop" }
+    ];
+    var pkLabel = packetB ? "Пакет · TCP :23" : "Пакет · TCP :443";
+    var willAccept = !packetB; // первый пакет совпадает с правилом 1
+
+    if (!m.vertical) {
+      // левая колонка — структура
+      chip(ctx, W * 0.17, H * 0.175, W * 0.24, H * 0.08, ["Таблица filter", "семейства ip / ip6"], {
+        size: m.base,
+        weight: 750,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      drawArrow(ctx, [[W * 0.17, H * 0.225], [W * 0.17, H * 0.265]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+      chip(ctx, W * 0.17, H * 0.315, W * 0.24, H * 0.08, ["Цепочка input", "hook input · policy drop"], {
+        size: m.base,
+        weight: 750,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      drawArrow(ctx, [[W * 0.17, H * 0.365], [W * 0.17, H * 0.405]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+
+      var lx = W * 0.05;
+      var ly = H * 0.42;
+      var lw = W * 0.24;
+      var lh = H * 0.5;
+      band(ctx, lx, ly, lw, lh, { fill: "rgba(26,26,32,0.5)", stroke: c.line, lw: 1.3, r: 14 * m.k });
+      text(ctx, "правила по порядку", lx + lw / 2, ly + H * 0.032, {
+        size: m.tiny,
+        weight: 700,
+        color: c.dimText
+      });
+      var rows = ["1  tcp dport 443 accept", "2  ct state established accept", "3  …  политика: drop"];
+      for (var i = 0; i < 3; i++) {
+        var hot = i === ruleIdx;
+        chip(
+          ctx,
+          lx + lw / 2,
+          ly + H * 0.085 + i * H * 0.13,
+          lw * 0.9,
+          H * 0.095,
+          rows[i],
+          {
+            size: m.tiny,
+            mono: true,
+            weight: 600,
+            stroke: hot ? c.accent : "rgba(255,255,255,0.10)",
+            fill: hot ? "rgba(24,40,32,0.95)" : "rgba(20,22,28,0.85)",
+            glow: hot ? 8 : 0
+          }
+        );
+      }
+
+      // правая часть — блок-схема
+      var rxs = W * 0.44;
+      chip(ctx, W * 0.65, H * 0.155, W * 0.4, H * 0.075, pkLabel, {
+        size: m.base,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+
+      var ruleBoxes = [
+        { y: H * 0.33, q: "правило 1: tcp dport 443?" },
+        { y: H * 0.51, q: "правило 2: ct state established?" }
+      ];
+      for (var r = 0; r < 2; r++) {
+        var hotR = ruleIdx === r;
+        chip(ctx, rxs + W * 0.115, ruleBoxes[r].y, W * 0.3, H * 0.105, ruleBoxes[r].q, {
+          size: m.small,
+          mono: true,
+          weight: 650,
+          stroke: hotR ? c.accent : "rgba(255,255,255,0.16)",
+          fill: hotR ? "rgba(24,40,32,0.95)" : c.chipFill,
+          glow: hotR ? 9 : 0
+        });
+        drawArrow(ctx, [[rxs + W * 0.05, ruleBoxes[r].y + H * 0.055], [rxs + W * 0.05, ruleBoxes[r].y + H * 0.165]], {
+          color: c.line,
+          width: 1.8,
+          head: 7
+        });
+        text(ctx, "нет", rxs + W * 0.012, ruleBoxes[r].y + H * 0.108, {
+          size: m.tiny,
+          color: c.dimText
+        });
+      }
+      drawArrow(ctx, [[rxs + W * 0.05, H * 0.2], [rxs + W * 0.05, H * 0.25]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+
+      // политика
+      var hotP = ruleIdx === 2;
+      chip(ctx, rxs + W * 0.115, H * 0.72, W * 0.3, H * 0.1, ["нет совпадений", "политика по умолчанию: drop"], {
+        size: m.small,
+        weight: 700,
+        stroke: hotP ? c.drop : "rgba(229,72,77,0.4)",
+        fill: hotP ? "rgba(46,20,24,0.95)" : "rgba(30,20,24,0.9)",
+        glow: hotP ? 9 : 0
+      });
+      drawArrow(ctx, [[rxs + W * 0.05, H * 0.565], [rxs + W * 0.05, H * 0.665]], {
+        color: c.line,
+        width: 1.8,
+        head: 7
+      });
+
+      // приговоры
+      var vy = H * 0.42;
+      chip(ctx, W * 0.875, vy, W * 0.19, H * 0.09, ["accept", "пропустить"], {
+        size: m.base,
+        weight: 750,
+        stroke: c.accept,
+        fill: "rgba(24,40,32,0.95)",
+        glow: willAccept && verdictT > 0 ? 12 : 0,
+        alpha: willAccept && verdictT > 0 ? 1 : 0.82
+      });
+      drawArrow(ctx, [[rxs + W * 0.27, H * 0.33], [W * 0.775, vy - H * 0.02]], {
+        color: willAccept ? c.accept : "rgba(255,255,255,0.14)",
+        width: willAccept ? 2.6 : 1.5,
+        head: 8,
+        dash: willAccept ? undefined : [4, 4]
+      });
+      text(ctx, "да", rxs + W * 0.245, H * 0.3, { size: m.tiny, color: c.dimText });
+
+      chip(ctx, W * 0.875, H * 0.72, W * 0.19, H * 0.09, ["drop", "отбросить"], {
+        size: m.base,
+        weight: 750,
+        stroke: c.drop,
+        fill: "rgba(46,20,24,0.95)",
+        glow: !willAccept && verdictT > 0 ? 12 : 0,
+        alpha: !willAccept && verdictT > 0 ? 1 : 0.82
+      });
+      drawArrow(ctx, [[rxs + W * 0.27, H * 0.72], [W * 0.775, H * 0.72]], {
+        color: !willAccept ? c.drop : "rgba(255,255,255,0.14)",
+        width: !willAccept ? 2.6 : 1.5,
+        head: 8,
+        dash: !willAccept ? undefined : [4, 4]
+      });
+
+      chip(ctx, W * 0.875, H * 0.88, W * 0.19, H * 0.075, ["reject", "отклонить с ICMP"], {
+        size: m.tiny,
+        weight: 700,
+        stroke: c.reject,
+        fill: "rgba(40,28,20,0.92)",
+        alpha: 0.82
+      });
+      drawArrow(ctx, [[W * 0.875, H * 0.768], [W * 0.875, H * 0.838]], {
+        color: "rgba(240,140,58,0.5)",
+        width: 1.5,
+        head: 6,
+        dash: [4, 4]
+      });
+      text(ctx, "или", W * 0.905, H * 0.803, { size: m.tiny, color: c.dimText });
+      text(ctx, "альтернатива drop", W * 0.875, H * 0.947, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      // движущийся пакет-точка по цепочке
+      var pathPts = [
+        [W * 0.65, H * 0.2],
+        [rxs + W * 0.05, H * 0.26],
+        [rxs + W * 0.05, H * 0.44],
+        [rxs + W * 0.115, H * 0.51]
+      ];
+      if (willAccept) {
+        pathPts = [
+          [W * 0.65, H * 0.2],
+          [rxs + W * 0.05, H * 0.26],
+          [rxs + W * 0.05, H * 0.33]
+        ];
+      } else {
+        pathPts = [
+          [W * 0.65, H * 0.2],
+          [rxs + W * 0.05, H * 0.26],
+          [rxs + W * 0.05, H * 0.7],
+          [W * 0.775, H * 0.72]
+        ];
+      }
+      var ppt = pointAt(pathPts, easeInOut(clamp(lt / 0.8, 0, 1)));
+      ctx.beginPath();
+      ctx.arc(ppt[0], ppt[1], 5 * m.k, 0, Math.PI * 2);
+      ctx.fillStyle = willAccept ? c.accept : c.drop;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    } else {
+      // вертикальная раскладка
+      var chy = H * 0.13;
+      chip(ctx, W * 0.18, chy, W * 0.3, H * 0.052, "Таблица filter", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.53, chy, W * 0.32, H * 0.052, "Цепочка input", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.87, chy, W * 0.22, H * 0.052, "Правила", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      drawArrow(ctx, [[W * 0.34, chy], [W * 0.365, chy]], { color: c.line, width: 1.6, head: 6 });
+      drawArrow(ctx, [[W * 0.7, chy], [W * 0.75, chy]], { color: c.line, width: 1.6, head: 6 });
+      text(ctx, "hook: input · policy: drop", W * 0.5, H * 0.178, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      // блок-схема
+      chip(ctx, W * 0.5, H * 0.655, W * 0.72, H * 0.052, pkLabel, {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      var rows2 = [
+        { y: H * 0.735, q: "1: tcp dport 443?" },
+        { y: H * 0.81, q: "2: ct state established?" }
+      ];
+      for (var r2 = 0; r2 < 2; r2++) {
+        var hot2 = ruleIdx === r2;
+        chip(ctx, W * 0.34, rows2[r2].y, W * 0.56, H * 0.052, rows2[r2].q, {
+          size: m.tiny,
+          mono: true,
+          weight: 650,
+          stroke: hot2 ? c.accent : "rgba(255,255,255,0.16)",
+          fill: hot2 ? "rgba(24,40,32,0.95)" : c.chipFill,
+          glow: hot2 ? 8 : 0
+        });
+        drawArrow(ctx, [[W * 0.08, rows2[r2].y + H * 0.03], [W * 0.08, rows2[r2].y + H * 0.048]], {
+          color: c.line,
+          width: 1.6,
+          head: 6
+        });
+        text(ctx, "нет", W * 0.08, rows2[r2].y - H * 0.018, { size: m.tiny, color: c.dimText });
+      }
+      var hotP2 = ruleIdx === 2;
+      chip(ctx, W * 0.34, H * 0.902, W * 0.56, H * 0.052, "политика: drop", {
+        size: m.tiny,
+        mono: true,
+        weight: 650,
+        stroke: hotP2 ? c.drop : "rgba(229,72,77,0.4)",
+        fill: hotP2 ? "rgba(46,20,24,0.95)" : "rgba(30,20,24,0.9)",
+        glow: hotP2 ? 8 : 0
+      });
+      drawArrow(ctx, [[W * 0.08, H * 0.838], [W * 0.08, H * 0.885]], {
+        color: c.line,
+        width: 1.6,
+        head: 6
+      });
+
+      // приговоры справа
+      mark(ctx, "accept", W * 0.82, H * 0.785, 10 * m.k, c.accept, willAccept && verdictT > 0 ? 1 : 0.65);
+      drawArrow(ctx, [[W * 0.63, H * 0.785], [W * 0.755, H * 0.785]], {
+        color: willAccept ? c.accept : "rgba(255,255,255,0.14)",
+        width: willAccept ? 2.4 : 1.4,
+        head: 7,
+        dash: willAccept ? undefined : [4, 4]
+      });
+      text(ctx, "да", W * 0.69, H * 0.765, { size: m.tiny, color: c.dimText });
+      mark(ctx, "drop", W * 0.82, H * 0.902, 10 * m.k, c.drop, !willAccept && verdictT > 0 ? 1 : 0.65);
+      drawArrow(ctx, [[W * 0.63, H * 0.902], [W * 0.755, H * 0.902]], {
+        color: !willAccept ? c.drop : "rgba(255,255,255,0.14)",
+        width: !willAccept ? 2.4 : 1.4,
+        head: 7,
+        dash: !willAccept ? undefined : [4, 4]
+      });
+      legendRow(
+        ctx,
+        [
+          { t: "accept — пропустить", c: c.accept, kind: "accept" },
+          { t: "drop — отбросить", c: c.drop, kind: "drop" }
+        ],
+        W * 0.42,
+        H * 0.958,
+        { size: m.tiny, iconR: 7 * m.k, gap: 12 }
+      );
+    }
+  }
+
+  /* ================================================================
+     Слайд 6. Conntrack: состояния соединений
+     ================================================================ */
+
+  function slideConntrack(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var PERIOD = 7000;
+    var t = cycle(frame.elapsedMs, PERIOD, 0);
+    // фазы: 0-0.16 SYN, 0.16-0.3 NEW, 0.3-0.46 SYN-ACK, 0.46-0.58 ESTABLISHED, 0.58-0.9 данные
+    var synT = seg(t, 0, 0.16);
+    var isNew = t >= 0.14 && t < 0.44;
+    var ackT = seg(t, 0.3, 0.46);
+    var isEst = t >= 0.44;
+
+    function stateBox(x, y, w, h, name, cap, activeC) {
+      chip(ctx, x, y, w, h, [name, cap], {
+        size: m.base,
+        weight: 800,
+        stroke: activeC || c.border,
+        fill: activeC ? "rgba(24,40,32,0.95)" : c.chipFill,
+        glow: activeC ? 12 : 0
+      });
+    }
+
+    if (!m.vertical) {
+      // левая панель — состояния
+      var lx = W * 0.035;
+      var lw = W * 0.375;
+      band(ctx, lx, H * 0.13, lw, H * 0.8, {
+        fill: "rgba(26,26,32,0.45)",
+        stroke: c.line,
+        lw: 1.3,
+        r: 16 * m.k
+      });
+      text(ctx, "Состояния соединения", lx + lw / 2, H * 0.165, {
+        size: m.small,
+        weight: 750,
+        color: c.text
+      });
+
+      var newBox = { x: lx + lw * 0.27, y: H * 0.28, w: lw * 0.42, h: H * 0.085 };
+      var estBox = { x: lx + lw * 0.76, y: H * 0.28, w: lw * 0.42, h: H * 0.085 };
+      stateBox(newBox.x, newBox.y, newBox.w, newBox.h, "NEW", "начало", isNew ? c.accent : null);
+      stateBox(estBox.x, estBox.y, estBox.w, estBox.h, "ESTABLISHED", "обмен идёт", isEst ? c.accent : null);
+      var arrowY = H * 0.28 - H * 0.0425 - H * 0.018;
+      drawArrow(
+        ctx,
+        [
+          [newBox.x + 4, arrowY],
+          [estBox.x - 4, arrowY]
+        ],
+        { color: c.line, width: 1.8, head: 7 }
+      );
+      text(ctx, "виден ответ", (newBox.x + estBox.x) / 2, arrowY - m.small * 0.85, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      var invBox = { x: newBox.x, y: H * 0.52, w: newBox.w, h: H * 0.08 };
+      stateBox(invBox.x, invBox.y, invBox.w, invBox.h, "INVALID", "неопознанный", null);
+      drawArrow(ctx, [[newBox.x, newBox.y + newBox.h / 2 + 4], [invBox.x, invBox.y - invBox.h / 2 - 4]], {
+        color: "rgba(229,72,77,0.5)",
+        width: 1.6,
+        head: 6,
+        dash: [4, 4]
+      });
+      var relBox = { x: estBox.x, y: H * 0.52, w: estBox.w, h: H * 0.08 };
+      stateBox(relBox.x, relBox.y, relBox.w, relBox.h, "RELATED", "связанный поток", null);
+      drawArrow(ctx, [[estBox.x, estBox.y + estBox.h / 2 + 4], [relBox.x, relBox.y - relBox.h / 2 - 4]], {
+        color: "rgba(232,179,61,0.55)",
+        width: 1.6,
+        head: 6,
+        dash: [4, 4]
+      });
+      text(ctx, "напр. данные FTP", relBox.x, relBox.y + relBox.h / 2 + m.tiny, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      // stateless / stateful
+      text(ctx, "без conntrack — каждый пакет сам по себе", lx + lw / 2, H * 0.645, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: lw * 0.9
+      });
+      text(ctx, "с conntrack — пакет в контексте соединения", lx + lw / 2, H * 0.718, {
+        size: m.tiny,
+        color: "rgba(150,220,180,0.9)",
+        maxWidth: lw * 0.9
+      });
+      text(ctx, "таблица conntrack хранит кортежи и состояния", lx + lw / 2, H * 0.791, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: lw * 0.9
+      });
+
+      // правая панель — сценарий
+      var rx = W * 0.43;
+      var rw = W * 0.535;
+      band(ctx, rx, H * 0.13, rw, H * 0.8, {
+        fill: "rgba(26,26,32,0.45)",
+        stroke: c.line,
+        lw: 1.3,
+        r: 16 * m.k
+      });
+      text(ctx, "Пример: исходящее соединение", rx + rw / 2, H * 0.165, {
+        size: m.small,
+        weight: 750,
+        color: c.text
+      });
+
+      var colL = rx + rw * 0.14;
+      var colM = rx + rw * 0.5;
+      var colR = rx + rw * 0.87;
+      chip(ctx, colL, H * 0.255, rw * 0.24, H * 0.062, "Процесс", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, colM, H * 0.255, rw * 0.3, H * 0.062, "Netfilter", {
+        size: m.small,
+        weight: 700,
+        stroke: c.accent,
+        fill: c.chipFill
+      });
+      chip(ctx, colR, H * 0.255, rw * 0.22, H * 0.062, "Сервер", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      for (var cl = 0; cl < 3; cl++) {
+        var cxl = [colL, colM, colR][cl];
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cxl, H * 0.29);
+        ctx.lineTo(cxl, H * 0.88);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // правила у барьера (пакеты проходят сквозь них)
+      chip(ctx, colM - rw * 0.17, H * 0.415, rw * 0.3, H * 0.055, "output: ct new → accept", {
+        size: m.tiny,
+        mono: true,
+        weight: 650,
+        stroke: synT > 0 && synT < 1 ? c.accent : c.border,
+        fill: c.chipFill,
+        glow: synT > 0 && synT < 1 ? 8 : 0
+      });
+      chip(ctx, colM + rw * 0.17, H * 0.6, rw * 0.32, H * 0.055, "input: ct established → accept", {
+        size: m.tiny,
+        mono: true,
+        weight: 650,
+        stroke: ackT > 0 && ackT < 1 ? c.accent : c.border,
+        fill: c.chipFill,
+        glow: ackT > 0 && ackT < 1 ? 8 : 0
+      });
+
+      // SYN
+      if (t < 0.3) {
+        var px = lerp(colL, colR, easeInOut(synT));
+        packet(ctx, px, H * 0.415, "SYN", c.accent, { size: m.small });
+      }
+      // SYN-ACK
+      if (t >= 0.3 && t < 0.56) {
+        var px2 = lerp(colR, colL, easeInOut(ackT));
+        packet(ctx, px2, H * 0.6, "SYN-ACK", c.accent, { size: m.small });
+      }
+      // данные
+      if (t >= 0.58) {
+        var dphase = cycle(frame.elapsedMs, 900, 0);
+        packet(ctx, lerp(colL, colR, easeInOut(dphase)), H * 0.75, "данные", "rgba(140,220,175,0.95)", {
+          size: m.small
+        });
+        packet(ctx, lerp(colR, colL, easeInOut(cycle(frame.elapsedMs, 900, 0.5))), H * 0.75, "данные", "rgba(140,220,175,0.95)", {
+          size: m.small
+        });
+      }
+
+      // бейдж состояния
+      var badge = isEst ? "ESTABLISHED" : "NEW";
+      var bcolor = isEst ? c.accept : c.cTransit;
+      if (t >= 0.14 && t < 0.9) {
+        chip(ctx, colM, H * 0.33, rw * 0.3, H * 0.05, badge, {
+          size: m.small,
+          weight: 800,
+          textColor: "#0F0F13",
+          fill: bcolor,
+          stroke: bcolor,
+          glow: 10
+        });
+      }
+    } else {
+      // вертикаль: состояния сверху, сценарий снизу
+      var nw = { x: W * 0.24, y: H * 0.185, w: W * 0.4, h: H * 0.07 };
+      var es = { x: W * 0.74, y: H * 0.185, w: W * 0.44, h: H * 0.07 };
+      stateBox(nw.x, nw.y, nw.w, nw.h, "NEW", "начало", isNew ? c.accent : null);
+      stateBox(es.x, es.y, es.w, es.h, "ESTABLISHED", "обмен идёт", isEst ? c.accent : null);
+      drawArrow(ctx, [[nw.x + nw.w / 2 + 4, nw.y - 8], [es.x - es.w / 2 - 4, nw.y - 8]], {
+        color: c.line,
+        width: 1.6,
+        head: 6
+      });
+      text(ctx, "виден ответ", (nw.x + es.x) / 2, H * 0.135, { size: m.tiny, color: c.dimText });
+
+      var inv = { x: W * 0.24, y: H * 0.295, w: W * 0.4, h: H * 0.058 };
+      stateBox(inv.x, inv.y, inv.w, inv.h, "INVALID", "неопознанный", null);
+      drawArrow(ctx, [[nw.x, nw.y + nw.h / 2 + 3], [inv.x, inv.y - inv.h / 2 - 3]], {
+        color: "rgba(229,72,77,0.5)",
+        width: 1.4,
+        head: 5,
+        dash: [4, 4]
+      });
+      var rel = { x: W * 0.74, y: H * 0.295, w: W * 0.44, h: H * 0.058 };
+      stateBox(rel.x, rel.y, rel.w, rel.h, "RELATED", "связанный", null);
+      drawArrow(ctx, [[es.x, es.y + es.h / 2 + 3], [rel.x, rel.y - rel.h / 2 - 3]], {
+        color: "rgba(232,179,61,0.55)",
+        width: 1.4,
+        head: 5,
+        dash: [4, 4]
+      });
+
+      // сценарий
+      var scy = H * 0.69;
+      chip(ctx, W * 0.13, scy, W * 0.24, H * 0.05, "Процесс", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.47, scy, W * 0.26, H * 0.05, "Netfilter", {
+        size: m.small,
+        weight: 700,
+        stroke: c.accent,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.79, scy, W * 0.24, H * 0.05, "Сервер", {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      var colsV = [W * 0.13, W * 0.47, W * 0.79];
+      for (var cv = 0; cv < 3; cv++) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(colsV[cv], scy + H * 0.028);
+        ctx.lineTo(colsV[cv], H * 0.955);
+        ctx.stroke();
+        ctx.restore();
+      }
+      chip(ctx, W * 0.3, H * 0.785, W * 0.4, H * 0.045, "output: ct new → accept", {
+        size: m.tiny,
+        mono: true,
+        weight: 650,
+        stroke: synT > 0 && synT < 1 ? c.accent : c.border,
+        fill: c.chipFill,
+        glow: synT > 0 && synT < 1 ? 7 : 0
+      });
+      chip(ctx, W * 0.63, H * 0.875, W * 0.44, H * 0.045, "input: ct established → accept", {
+        size: m.tiny,
+        mono: true,
+        weight: 650,
+        stroke: ackT > 0 && ackT < 1 ? c.accent : c.border,
+        fill: c.chipFill,
+        glow: ackT > 0 && ackT < 1 ? 7 : 0
+      });
+
+      if (t < 0.3) {
+        packet(ctx, lerp(colsV[0], colsV[2], easeInOut(synT)), H * 0.755, "SYN", c.accent, { size: m.small });
+      }
+      if (t >= 0.3 && t < 0.56) {
+        packet(ctx, lerp(colsV[2], colsV[0], easeInOut(ackT)), H * 0.845, "SYN-ACK", c.accent, { size: m.small });
+      }
+      if (t >= 0.58) {
+        packet(
+          ctx,
+          lerp(colsV[0], colsV[2], easeInOut(cycle(frame.elapsedMs, 900, 0))),
+          H * 0.93,
+          "данные",
+          "rgba(140,220,175,0.95)",
+          { size: m.small }
+        );
+      }
+      if (t >= 0.14 && t < 0.9) {
+        chip(ctx, W * 0.5, H * 0.635, W * 0.36, H * 0.045, isEst ? "ESTABLISHED" : "NEW", {
+          size: m.small,
+          weight: 800,
+          textColor: "#0F0F13",
+          fill: isEst ? c.accept : c.cTransit,
+          stroke: isEst ? c.accept : c.cTransit,
+          glow: 8
+        });
+      }
+    }
+  }
+
+  /* ================================================================
+     Слайд 7. NAT: DNAT и SNAT
+     ================================================================ */
+
+  function slideNat(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var PERIOD = 9000;
+    var t = cycle(frame.elapsedMs, PERIOD, 0);
+    var isDnat = t < 0.55;
+    var lt = isDnat ? clamp(t / 0.55, 0, 1) : clamp((t - 0.55) / 0.45, 0, 1);
+
+    function addrPair(x, y, oldAddr, newAddr, w) {
+      struck(ctx, oldAddr, x, y - m.tiny * 1.15, {
+        size: m.tiny,
+        mono: true,
+        weight: 600,
+        color: "rgba(255,255,255,0.55)",
+        maxWidth: w
+      });
+      text(ctx, "↓", x, y, { size: m.tiny, color: c.dimText });
+      text(ctx, newAddr, x, y + m.tiny * 1.25, {
+        size: m.tiny,
+        mono: true,
+        weight: 750,
+        color: c.accept,
+        maxWidth: w
+      });
+    }
+
+    if (!m.vertical) {
+      chip(ctx, W * 0.1, H * 0.5, W * 0.15, H * 0.13, ["Внешний клиент", "203.0.113.7"], {
+        size: m.base,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+
+      var gx = W * 0.26;
+      var gw = W * 0.34;
+      var gy = H * 0.16;
+      var gh = H * 0.72;
+      band(ctx, gx, gy, gw, gh, {
+        fill: "rgba(26,26,32,0.5)",
+        stroke: rgba(frame.palette.accent, 0.4),
+        lw: 1.5,
+        r: 18 * m.k
+      });
+      text(ctx, "Linux-шлюз", gx + gw / 2, gy + H * 0.045, {
+        size: m.base,
+        weight: 800,
+        color: c.text
+      });
+      text(ctx, "WAN 203.0.113.5 · LAN 192.168.1.1", gx + gw / 2, gy + H * 0.093, {
+        size: m.tiny,
+        mono: true,
+        color: c.dimText,
+        maxWidth: gw * 0.9
+      });
+      chip(ctx, gx + gw / 2, gy + gh * 0.42, gw * 0.84, H * 0.14, ["DNAT", "наружу :443 → 192.168.1.10:443"], {
+        size: m.base,
+        weight: 750,
+        mono: false,
+        stroke: isDnat ? c.accent : c.border,
+        fill: isDnat ? "rgba(24,40,32,0.95)" : c.chipFill,
+        glow: isDnat ? 10 : 0
+      });
+      chip(ctx, gx + gw / 2, gy + gh * 0.78, gw * 0.84, H * 0.14, ["SNAT", "из 192.168.1.0/24 → 203.0.113.5"], {
+        size: m.base,
+        weight: 750,
+        stroke: !isDnat ? c.accent : c.border,
+        fill: !isDnat ? "rgba(24,40,32,0.95)" : c.chipFill,
+        glow: !isDnat ? 10 : 0
+      });
+
+      var nx = W * 0.72;
+      var nw = W * 0.245;
+      band(ctx, nx, gy, nw, gh, { fill: "rgba(26,26,32,0.4)", stroke: c.line, lw: 1.3, r: 16 * m.k });
+      text(ctx, "Внутренняя сеть", nx + nw / 2, gy + H * 0.045, {
+        size: m.small,
+        weight: 750,
+        color: c.text
+      });
+      text(ctx, "192.168.1.0/24", nx + nw / 2, gy + H * 0.093, {
+        size: m.tiny,
+        mono: true,
+        color: c.dimText
+      });
+      chip(ctx, nx + nw / 2, gy + gh * 0.42, nw * 0.84, H * 0.125, ["Сервер", "192.168.1.10 :443"], {
+        size: m.base,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, nx + nw / 2, gy + gh * 0.78, nw * 0.84, H * 0.125, ["Хост", "192.168.1.20"], {
+        size: m.base,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+
+      var laneY1 = gy + gh * 0.42;
+      var laneY2 = gy + gh * 0.78;
+      addrPair(W * 0.66, H * 0.352, "dst 203.0.113.5:443", "dst 192.168.1.10:443", W * 0.11);
+      addrPair(W * 0.66, H * 0.638, "src 192.168.1.20", "src 203.0.113.5", W * 0.11);
+      text(ctx, "подмена адресов на шлюзе", gx + gw / 2, H * 0.935, {
+        size: m.tiny,
+        color: c.dimText
+      });
+      text(ctx, "обратная подмена — автоматически (conntrack)", nx + nw / 2, H * 0.935, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: nw
+      });
+
+      if (isDnat) {
+        var x1 = lerp(W * 0.18, gx - W * 0.01, easeInOut(seg(lt, 0, 0.4)));
+        var x2 = lerp(gx + gw + W * 0.01, nx + nw / 2 - nw * 0.22, easeInOut(seg(lt, 0.4, 0.85)));
+        if (lt < 0.4) {
+          packet(ctx, x1, laneY1, "dst 203.0.113.5:443", c.accent, { size: m.tiny });
+        } else {
+          packet(ctx, x2, laneY1, "dst 192.168.1.10:443", c.accent, {
+            size: m.tiny,
+            alpha: 1 - seg(lt, 0.85, 1) * 0.55
+          });
+        }
+        var xr = lerp(nx + nw / 2, gx - W * 0.01, easeInOut(seg(lt, 0.55, 1)));
+        if (lt > 0.55) {
+          packet(ctx, xr, laneY1 + H * 0.085, "src 192.168.1.10", "rgba(140,220,175,0.95)", {
+            size: m.tiny,
+            alpha: 0.9
+          });
+        }
+      } else {
+        var xo1 = lerp(nx + nw / 2, gx + gw + W * 0.01, easeInOut(seg(lt, 0, 0.4)));
+        var xo2 = lerp(gx - W * 0.07, W * 0.16, easeInOut(seg(lt, 0.4, 0.85)));
+        if (lt < 0.4) {
+          packet(ctx, xo1, laneY2, "src 192.168.1.20", c.cOut, { size: m.tiny });
+        } else {
+          packet(ctx, xo2, laneY2, "src 203.0.113.5", c.cOut, {
+            size: m.tiny,
+            alpha: 1 - seg(lt, 0.85, 1) * 0.55
+          });
+        }
+        text(ctx, "в интернет", W * 0.1, laneY2 + H * 0.065, { size: m.tiny, color: c.dimText });
+      }
+    } else {
+      chip(ctx, W * 0.5, H * 0.125, W * 0.6, H * 0.055, ["Внешний клиент · 203.0.113.7"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+
+      var laneX = W * 0.24;
+      drawArrow(ctx, [[laneX, H * 0.165], [laneX, H * 0.645]], {
+        color: "rgba(255,255,255,0.16)",
+        width: 1.6,
+        head: 0,
+        dash: [4, 6]
+      });
+
+      var gv = { x: W * 0.05, y: H * 0.665, w: W * 0.56, h: H * 0.3 };
+      band(ctx, gv.x, gv.y, gv.w, gv.h, {
+        fill: "rgba(26,26,32,0.5)",
+        stroke: rgba(frame.palette.accent, 0.4),
+        lw: 1.4,
+        r: 16 * m.k
+      });
+      text(ctx, "Linux-шлюз", gv.x + gv.w / 2, gv.y + H * 0.03, {
+        size: m.small,
+        weight: 800,
+        color: c.text
+      });
+      text(ctx, "WAN 203.0.113.5", gv.x + gv.w / 2, gv.y + H * 0.068, {
+        size: m.tiny,
+        mono: true,
+        color: c.dimText
+      });
+      chip(ctx, gv.x + gv.w / 2, gv.y + H * 0.115, gv.w * 0.86, H * 0.07, ["DNAT", ":443 → 192.168.1.10:443"], {
+        size: m.small,
+        weight: 750,
+        stroke: isDnat ? c.accent : c.border,
+        fill: isDnat ? "rgba(24,40,32,0.95)" : c.chipFill,
+        glow: isDnat ? 8 : 0
+      });
+      chip(ctx, gv.x + gv.w / 2, gv.y + H * 0.21, gv.w * 0.86, H * 0.07, ["SNAT", "192.168.1.0/24 → 203.0.113.5"], {
+        size: m.small,
+        weight: 750,
+        stroke: !isDnat ? c.accent : c.border,
+        fill: !isDnat ? "rgba(24,40,32,0.95)" : c.chipFill,
+        glow: !isDnat ? 8 : 0
+      });
+      text(ctx, "обратная подмена — автоматически (conntrack)", gv.x + gv.w / 2, gv.y + H * 0.272, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: gv.w * 0.94
+      });
+
+      var nv = { x: W * 0.655, y: H * 0.665, w: W * 0.31, h: H * 0.3 };
+      band(ctx, nv.x, nv.y, nv.w, nv.h, { fill: "rgba(26,26,32,0.4)", stroke: c.line, lw: 1.2, r: 14 * m.k });
+      text(ctx, "LAN", nv.x + nv.w / 2, nv.y + H * 0.03, { size: m.tiny, weight: 750, color: c.text });
+      chip(ctx, nv.x + nv.w / 2, nv.y + H * 0.1, nv.w * 0.88, H * 0.08, ["Сервер", "192.168.1.10"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, nv.x + nv.w / 2, nv.y + H * 0.22, nv.w * 0.88, H * 0.08, ["Хост", "192.168.1.20"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      drawArrow(ctx, [[gv.x + gv.w + 3, nv.y + H * 0.1], [nv.x - 3, nv.y + H * 0.1]], {
+        color: "rgba(255,255,255,0.2)",
+        width: 1.6,
+        head: 6
+      });
+
+      addrPair(W * 0.55, H * 0.24, "dst 203.0.113.5:443", "dst 192.168.1.10:443", W * 0.34);
+      addrPair(W * 0.55, H * 0.322, "src 192.168.1.20", "src 203.0.113.5", W * 0.3);
+      text(ctx, "подмена адресов на шлюзе", W * 0.55, H * 0.178, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      if (isDnat) {
+        var yd = lerp(H * 0.165, H * 0.63, easeInOut(seg(lt, 0, 0.4)));
+        if (lt < 0.4) {
+          packet(ctx, laneX, yd, "dst 203.0.113.5:443", c.accent, { size: m.tiny });
+        } else {
+          var xd = lerp(gv.x + gv.w, nv.x + nv.w * 0.62, easeInOut(seg(lt, 0.4, 0.85)));
+          packet(ctx, xd, nv.y + H * 0.1, "dst 192.168.1.10:443", c.accent, {
+            size: m.tiny,
+            alpha: 1 - seg(lt, 0.85, 1) * 0.6
+          });
+        }
+      } else if (lt < 0.4) {
+          var xo3 = lerp(nv.x + nv.w * 0.16, gv.x + gv.w, easeInOut(seg(lt, 0, 0.4)));
+          packet(ctx, xo3, nv.y + H * 0.22, "src 192.168.1.20", c.cOut, {
+            size: m.tiny,
+            alpha: seg(lt, 0, 0.18)
+          });
+        } else {
+          packet(ctx, laneX, lerp(H * 0.63, H * 0.2, easeInOut(seg(lt, 0.4, 0.85))), "src 203.0.113.5", c.cOut, {
+            size: m.tiny
+          });
+        }
+    }
+  }
+
+  /* ================================================================
+     Слайд 8. Политика безопасности
+     ================================================================ */
+
+  function slidePolicy(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var PERIOD = 8000;
+    var t = cycle(frame.elapsedMs, PERIOD, 0);
+    var activeIdx = Math.floor(t * 5);
+
+    var scenarios = [
+      { name: "Веб-сервис", rule: "tcp dport 443 accept", kind: "accept" },
+      { name: "Чужие входящие", rule: "нет совпадений → политика", kind: "drop" },
+      { name: "Ответы соединений", rule: "ct state established,related accept", kind: "accept" },
+      { name: "Транзит DMZ → LAN", rule: "forward: only tcp dport 5432", kind: "accept" },
+      { name: "SSH-управление", rule: "ip saddr 10.0.0.0/24 · dport 22", kind: "accept" }
+    ];
+
+    if (!m.vertical) {
+      // левая карточка
+      var lx = W * 0.04;
+      var lw = W * 0.3;
+      band(ctx, lx, H * 0.13, lw, H * 0.8, {
+        fill: "rgba(26,26,32,0.45)",
+        stroke: c.line,
+        lw: 1.3,
+        r: 16 * m.k
+      });
+      text(ctx, "Базовая политика", lx + lw / 2, H * 0.168, {
+        size: m.small,
+        weight: 750,
+        color: c.text
+      });
+      var pol = [
+        { n: "input", v: "drop" },
+        { n: "forward", v: "drop" },
+        { n: "output", v: "accept" }
+      ];
+      for (var i = 0; i < 3; i++) {
+        var py = H * 0.245 + i * H * 0.093;
+        chip(ctx, lx + lw * 0.3, py, lw * 0.5, H * 0.068, pol[i].n, {
+          size: m.base,
+          weight: 750,
+          mono: true,
+          stroke: c.border,
+          fill: c.chipFill
+        });
+        var vd = pol[i].v === "drop" ? c.drop : c.accept;
+        chip(ctx, lx + lw * 0.79, py, lw * 0.36, H * 0.068, pol[i].v, {
+          size: m.base,
+          weight: 800,
+          textColor: vd,
+          stroke: vd,
+          fill: "rgba(20,22,28,0.9)"
+        });
+      }
+      text(ctx, "явные разрешения поверх запрета", lx + lw / 2, H * 0.55, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: lw * 0.9
+      });
+      chip(ctx, lx + lw * 0.31, H * 0.635, lw * 0.52, H * 0.06, ["ip", "IPv4"], {
+        size: m.small,
+        weight: 750,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, lx + lw * 0.72, H * 0.635, lw * 0.44, H * 0.06, ["ip6", "IPv6"], {
+        size: m.small,
+        weight: 750,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      text(ctx, "правила нужны в обоих семействах", lx + lw / 2, H * 0.71, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: lw * 0.92
+      });
+      text(ctx, "зоны доверия: LAN · DMZ · Интернет", lx + lw / 2, H * 0.8, {
+        size: m.tiny,
+        color: "rgba(140,220,175,0.85)",
+        maxWidth: lw * 0.92
+      });
+      text(ctx, "транзит — только по списку", lx + lw / 2, H * 0.865, {
+        size: m.tiny,
+        color: c.dimText,
+        maxWidth: lw * 0.92
+      });
+
+      // сценарии
+      var sx = W * 0.365;
+      var sw = W * 0.6;
+      for (var s = 0; s < scenarios.length; s++) {
+        var sc = scenarios[s];
+        var hot = s === activeIdx;
+        var ry = H * 0.17 + s * H * 0.156;
+        band(ctx, sx, ry - H * 0.066, sw, H * 0.132, {
+          fill: hot ? "rgba(24,40,32,0.9)" : "rgba(26,26,32,0.4)",
+          stroke: hot ? c.accent : "rgba(255,255,255,0.1)",
+          lw: hot ? 1.8 : 1.1,
+          r: 12 * m.k
+        });
+        text(ctx, sc.name, sx + sw * 0.025 + W * 0.04, ry - H * 0.031, {
+          size: m.small,
+          weight: 750,
+          color: hot ? c.text : "rgba(255,255,255,0.75)",
+          align: "left",
+          maxWidth: sw * 0.44
+        });
+        chip(ctx, sx + sw * 0.5, ry + H * 0.033, sw * 0.58, H * 0.05, sc.rule, {
+          size: m.tiny,
+          mono: true,
+          weight: 600,
+          stroke: hot ? c.accent : "rgba(255,255,255,0.14)",
+          fill: "rgba(20,22,28,0.9)"
+        });
+        mark(ctx, sc.kind, sx + sw - W * 0.024, ry, 11 * m.k, sc.kind === "accept" ? c.accept : c.drop, hot ? 1 : 0.55);
+      }
+    } else {
+      // вертикаль
+      var pyv = H * 0.15;
+      chip(ctx, W * 0.19, pyv, W * 0.3, H * 0.05, "input · drop", {
+        size: m.tiny,
+        mono: true,
+        weight: 700,
+        textColor: c.drop,
+        stroke: "rgba(229,72,77,0.5)",
+        fill: "rgba(40,22,26,0.9)"
+      });
+      chip(ctx, W * 0.52, pyv, W * 0.33, H * 0.05, "forward · drop", {
+        size: m.tiny,
+        mono: true,
+        weight: 700,
+        textColor: c.drop,
+        stroke: "rgba(229,72,77,0.5)",
+        fill: "rgba(40,22,26,0.9)"
+      });
+      chip(ctx, W * 0.85, pyv, W * 0.28, H * 0.05, "output · accept", {
+        size: m.tiny,
+        mono: true,
+        weight: 700,
+        textColor: c.accept,
+        stroke: "rgba(46,172,101,0.5)",
+        fill: "rgba(24,36,30,0.9)"
+      });
+      text(ctx, "явные разрешения поверх запрета", W * 0.5, H * 0.205, {
+        size: m.tiny,
+        color: c.dimText
+      });
+      chip(ctx, W * 0.28, H * 0.27, W * 0.42, H * 0.048, ["ip · IPv4"], {
+        size: m.tiny,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.72, H * 0.27, W * 0.42, H * 0.048, ["ip6 · IPv6"], {
+        size: m.tiny,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      text(ctx, "правила нужны в обоих семействах", W * 0.5, H * 0.325, {
+        size: m.tiny,
+        color: c.dimText
+      });
+
+      var sy0 = H * 0.645;
+      for (var v = 0; v < scenarios.length; v++) {
+        var sc2 = scenarios[v];
+        var hot2 = v === activeIdx;
+        var ry2 = sy0 + v * H * 0.056;
+        band(ctx, W * 0.04, ry2 - H * 0.025, W * 0.92, H * 0.05, {
+          fill: hot2 ? "rgba(24,40,32,0.9)" : "rgba(26,26,32,0.4)",
+          stroke: hot2 ? c.accent : "rgba(255,255,255,0.1)",
+          lw: hot2 ? 1.5 : 1,
+          r: 9 * m.k
+        });
+        text(ctx, sc2.name, W * 0.07, ry2, {
+          size: m.tiny,
+          weight: 700,
+          color: hot2 ? c.text : "rgba(255,255,255,0.72)",
+          align: "left",
+          maxWidth: W * 0.3
+        });
+        text(ctx, sc2.rule, W * 0.40, ry2, {
+          size: m.tiny,
+          mono: true,
+          weight: 600,
+          color: hot2 ? c.text : "rgba(255,255,255,0.6)",
+          align: "left",
+          maxWidth: W * 0.44
+        });
+        mark(ctx, sc2.kind, W * 0.915, ry2, 7 * m.k, sc2.kind === "accept" ? c.accept : c.drop, hot2 ? 1 : 0.55);
+      }
+    }
+  }
+
+  /* ================================================================
+     Слайд 9. Мониторинг и проверка
+     ================================================================ */
+
+  function slideMonitor(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var tick = Math.floor(frame.elapsedMs / 900);
+
+    var lines = [
+      { t: "table ip filter {", ind: 0 },
+      { t: "chain input {", ind: 1 },
+      { t: "type filter hook input priority filter;", ind: 2, dim: true },
+      { t: "policy drop;", ind: 2, dim: true },
+      { t: "ct state established,related accept", ind: 2, cnt: 48213 + tick * 3, hot: 0 },
+      { t: "tcp dport 443 accept", ind: 2, cnt: 1205 + tick, hot: 1 },
+      { t: "tcp dport 22 ip saddr 10.0.0.0/24 accept", ind: 2, cnt: 87 + tick / 2, hot: 2 },
+      { t: "iif \"eth0\" counter drop", ind: 2, cnt: 9612 + tick * 2, hot: 3 },
+      { t: "} }", ind: 1, dim: true }
+    ];
+
+    function terminal(px, py, pw, ph, lhPx, size) {
+      band(ctx, px, py, pw, ph, {
+        fill: "rgba(12,16,14,0.88)",
+        stroke: c.line,
+        lw: 1.4,
+        r: 14 * m.k
+      });
+      band(ctx, px, py, pw, Math.max(lhPx * 0.9, 18), {
+        fill: "rgba(255,255,255,0.05)",
+        stroke: "rgba(255,255,255,0.1)",
+        lw: 1,
+        r: 8 * m.k
+      });
+      for (var d = 0; d < 3; d++) {
+        ctx.beginPath();
+        ctx.arc(px + 14 * m.k + d * 12 * m.k, py + Math.max(lhPx * 0.9, 18) / 2, 3.4 * m.k, 0, Math.PI * 2);
+        ctx.fillStyle = ["rgba(229,72,77,0.8)", "rgba(232,179,61,0.8)", "rgba(46,172,101,0.8)"][d];
+        ctx.fill();
+      }
+      text(ctx, "nft list ruleset", px + pw - 12 * m.k, py + Math.max(lhPx * 0.9, 18) / 2, {
+        size: m.tiny,
+        mono: true,
+        color: c.dimText,
+        align: "right"
+      });
+
+      var activeHot = Math.floor(frame.elapsedMs / 2700) % 4;
+      var size = Math.min(m.small, lhPx * 0.56);
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var y = py + lhPx * 1.15 + i * lhPx;
+        var x = px + 12 * m.k + ln.ind * lhPx * 0.5;
+        var isHot = ln.hot !== undefined && ln.hot === activeHot;
+        text(ctx, ln.t, x, y, {
+          size: size,
+          mono: true,
+          weight: ln.dim ? 450 : 650,
+          color: ln.dim
+            ? "rgba(255,255,255,0.45)"
+            : isHot
+              ? "#9BE8B8"
+              : "rgba(220,232,225,0.85)",
+          align: "left",
+          maxWidth: pw * 0.58
+        });
+        if (ln.cnt !== undefined) {
+          text(ctx, "# " + ln.cnt + " pkts", px + pw - 12 * m.k, y, {
+            size: size,
+            mono: true,
+            weight: 650,
+            color: isHot ? c.accept : "rgba(255,255,255,0.5)",
+            align: "right"
+          });
+        }
+      }
+    }
+
+    if (!m.vertical) {
+      terminal(W * 0.04, H * 0.13, W * 0.55, H * 0.66, H * 0.062, m.small);
+
+      // журнал под терминалом
+      chip(
+        ctx,
+        W * 0.315,
+        H * 0.865,
+        W * 0.55,
+        H * 0.075,
+        "journal: DROP IN=eth0 SRC=203.0.113.9 DPT=23",
+        {
+          size: m.tiny,
+          mono: true,
+          weight: 600,
+          color: "rgba(240,170,160,0.9)",
+          stroke: "rgba(229,72,77,0.4)",
+          fill: "rgba(40,22,26,0.85)"
+        }
+      );
+
+      // справа: диск vs ядро
+      var rx = W * 0.63;
+      var rw = W * 0.33;
+      chip(ctx, rx + rw / 2, H * 0.225, rw, H * 0.13, ["Конфигурация на диске", "/etc/nftables.conf"], {
+        size: m.base,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      drawArrow(ctx, [[rx + rw * 0.28, H * 0.298], [rx + rw * 0.28, H * 0.412]], {
+        color: c.accent,
+        width: 2,
+        head: 8
+      });
+      text(ctx, "nft -f · загрузить", rx + rw * 0.24, H * 0.355, {
+        size: m.tiny,
+        color: c.dimText,
+        align: "right"
+      });
+      drawArrow(ctx, [[rx + rw * 0.72, H * 0.412], [rx + rw * 0.72, H * 0.298]], {
+        color: "rgba(255,255,255,0.4)",
+        width: 2,
+        head: 8
+      });
+      text(ctx, "сохранить", rx + rw * 0.76, H * 0.355, {
+        size: m.tiny,
+        color: c.dimText,
+        align: "left"
+      });
+      chip(ctx, rx + rw / 2, H * 0.485, rw, H * 0.13, ["Действующие правила", "в ядре — прямо сейчас"], {
+        size: m.base,
+        weight: 700,
+        stroke: c.accent,
+        fill: "rgba(24,40,32,0.95)",
+        glow: 10
+      });
+      chip(ctx, rx + rw / 2, H * 0.672, rw, H * 0.085, ["могут расходиться!", "проверяйте ядро, а не файл"], {
+        size: m.small,
+        weight: 700,
+        textColor2: "rgba(240,170,160,0.9)",
+        stroke: "rgba(232,179,61,0.55)",
+        fill: "rgba(40,32,20,0.92)"
+      });
+      chip(ctx, rx + rw / 2, H * 0.845, rw, H * 0.11, ["удалённое администрирование:", "сначала план отката доступа"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+    } else {
+      terminal(W * 0.045, H * 0.115, W * 0.91, H * 0.3, H * 0.037, m.tiny);
+
+      chip(ctx, W * 0.26, H * 0.7, W * 0.4, H * 0.09, ["Конфигурация", "на диске"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+      chip(ctx, W * 0.74, H * 0.7, W * 0.44, H * 0.09, ["Действующие правила", "в ядре"], {
+        size: m.small,
+        weight: 700,
+        stroke: c.accent,
+        fill: "rgba(24,40,32,0.95)",
+        glow: 8
+      });
+      drawArrow(ctx, [[W * 0.47, H * 0.665], [W * 0.52, H * 0.665]], {
+        color: c.accent,
+        width: 1.8,
+        head: 7
+      });
+      text(ctx, "nft -f", W * 0.495, H * 0.635, { size: m.tiny, color: c.dimText });
+      drawArrow(ctx, [[W * 0.52, H * 0.735], [W * 0.47, H * 0.735]], {
+        color: "rgba(255,255,255,0.4)",
+        width: 1.8,
+        head: 7
+      });
+      text(ctx, "сохранить", W * 0.495, H * 0.772, { size: m.tiny, color: c.dimText });
+
+      chip(ctx, W * 0.5, H * 0.85, W * 0.74, H * 0.055, "могут расходиться — проверяйте ядро, а не файл", {
+        size: m.tiny,
+        weight: 700,
+        stroke: "rgba(232,179,61,0.55)",
+        fill: "rgba(40,32,20,0.92)"
+      });
+      chip(ctx, W * 0.44, H * 0.918, W * 0.7, H * 0.055, "удалённое администрирование: сначала план отката доступа", {
+        size: m.tiny,
+        weight: 700,
+        stroke: c.border,
+        fill: c.chipFill
+      });
+    }
+  }
+
+  /* ================================================================
+     Слайд 10. Полный путь пакета
+     ================================================================ */
+
+  function slideSummary(ctx, frame, m, c) {
+    var W = m.W;
+    var H = m.H;
+    var g = stackGeo(m, { dy: m.vertical ? 0.015 : 0 });
+
+    drawStackStatic(ctx, m, g, c, { routGlow: 8 });
+
+    var stages = [
+      { t: 0.0, label: "eth0" },
+      { t: 0.16, label: "prerouting" },
+      { t: 0.3, label: "conntrack: NEW" },
+      { t: 0.45, label: "маршрутизация" },
+      { t: 0.62, label: "input" },
+      { t: 0.78, label: "accept" },
+      { t: 0.95, label: "nginx" }
+    ];
+
+    var PERIOD = 8000;
+    var t = cycle(frame.elapsedMs, PERIOD, 0);
+    var travel = clamp(t / 0.8, 0, 1);
+
+    var packetPaths = stackPacketPaths(m, g);
+    var pt = pointAt(packetPaths.in, easeInOut(travel));
+
+    var hooksHot = [];
+    if (travel >= 0.16) hooksHot.push("pre");
+    if (travel >= 0.45) hooksHot.push("rout");
+    if (travel >= 0.62) hooksHot.push("inp");
+    if (travel >= 0.62) hooksHot.push("loc");
+
+    // перерисовываем горячие узлы поверх
+    var hookTitle = function (full, short) {
+      return !m.vertical && m.W < 640 ? short : full;
+    };
+    if (hooksHot.includes("pre")) {
+      diamond(ctx, g.nodes.pre.x, g.nodes.pre.y, g.nodes.pre.w, g.nodes.pre.h, hookTitle("PREROUTING", "pre"), {
+        size: m.tiny,
+        stroke: c.accent,
+        lw: 2,
+        glow: 14,
+        fill: "rgba(24,40,32,0.96)"
+      });
+    }
+    if (hooksHot.includes("inp")) {
+      diamond(ctx, g.nodes.inp.x, g.nodes.inp.y, g.nodes.inp.w, g.nodes.inp.h, hookTitle("INPUT", "input"), {
+        size: m.tiny,
+        stroke: c.accent,
+        lw: 2,
+        glow: 14,
+        fill: "rgba(24,40,32,0.96)"
+      });
+      chip(
+        ctx,
+        g.nodes.loc.x,
+        g.nodes.loc.y,
+        g.nodes.loc.w,
+        g.nodes.loc.h,
+        ["Локальные процессы", "nginx · :443"],
+        {
+          size: m.small,
+          weight: 700,
+          stroke: c.userStroke,
+          dash: [6, 4],
+          fill: "rgba(24,36,30,0.95)",
+          glow: 10
+        }
+      );
+    }
+
+    // надстройки: conntrack, NAT, инструменты
+    if (!m.vertical) {
+      if (!m.vertical && W < 640) {
+        chip(ctx, W * 0.43, H * 0.66, W * 0.19, H * 0.098, ["conntrack", "таблица соединений"], {
+          size: m.small,
+          weight: 700,
+          stroke: "rgba(232,179,61,0.6)",
+          fill: "rgba(40,36,22,0.92)"
+        });
+      } else {
+        chip(ctx, W * 0.44, H * 0.66, W * 0.17, H * 0.085, ["conntrack", "таблица соединений"], {
+          size: m.small,
+          weight: 700,
+          stroke: "rgba(232,179,61,0.6)",
+          fill: "rgba(40,36,22,0.92)"
+        });
+      }
+      drawArrow(ctx, [[W * 0.35, H * 0.56], [W * 0.372, H * 0.612]], {
+        color: "rgba(232,179,61,0.5)",
+        width: 1.6,
+        head: 6,
+        dash: [4, 4]
+      });
+      chip(ctx, W * 0.185, H * 0.362, W * 0.1, H * 0.052, "DNAT", {
+        size: m.tiny,
+        weight: 750,
+        mono: true,
+        stroke: "rgba(77,163,255,0.55)",
+        fill: "rgba(22,30,44,0.92)"
+      });
+      chip(ctx, W * 0.845, H * 0.735, W * 0.1, H * 0.052, "SNAT", {
+        size: m.tiny,
+        weight: 750,
+        mono: true,
+        stroke: "rgba(77,163,255,0.55)",
+        fill: "rgba(22,30,44,0.92)"
+      });
+      chip(
+        ctx,
+        m.W < 640 ? W * 0.3 : W * 0.155,
+        m.W < 640 ? H * 0.178 : H * 0.958,
+        m.W < 640 ? W * 0.28 : W * 0.2,
+        m.W < 640 ? H * 0.045 : H * 0.052,
+        ["nft · UFW · firewalld"],
+        {
+          size: m.tiny,
+          weight: 700,
+          stroke: c.userStroke,
+          fill: "rgba(22,30,44,0.85)"
+        }
+      );
+      if (m.W >= 640) {
+        drawArrow(ctx, [[W * 0.155, H * 0.928], [W * 0.155, H * 0.912]], {
+          color: "rgba(77,163,255,0.45)",
+          width: 1.6,
+          head: 5,
+          dash: [4, 4]
+        });
+      }
+
+      // цепочка этапов внизу
+      var labels = stages.map(function (st) {
+        return st.label;
+      });
+      var n = labels.length;
+      if (W >= 640) {
+        var x0 = W * 0.27;
+        var totalW = W * 0.56;
+        var cw = totalW / n;
+        for (var li = 0; li < n; li++) {
+          var lit = travel >= stages[li].t;
+          chip(ctx, x0 + cw * (li + 0.5), H * 0.958, cw * 0.9, H * 0.05, labels[li], {
+            size: m.tiny,
+            mono: true,
+            weight: li === 5 ? 800 : 650,
+            textColor: li === 5 ? "#0F0F13" : lit ? c.text : "rgba(255,255,255,0.45)",
+            stroke: li === 5 ? c.accept : lit ? c.accent : "rgba(255,255,255,0.12)",
+            fill:
+              li === 5
+                ? c.accept
+                : lit
+                  ? "rgba(24,40,32,0.95)"
+                  : "rgba(20,22,28,0.85)",
+            glow: li === 5 ? 10 : 0
+          });
+        }
+      } else {
+        var joined = labels.join(" → ");
+        var lastPassed = 0;
+        for (var pi = 0; pi < stages.length; pi++) {
+          if (travel >= stages[pi].t) lastPassed = pi;
+        }
+        var prefix = labels.slice(0, lastPassed + 1).join(" → ");
+        setFont(ctx, m.tiny, 700, true);
+        var wFull = ctx.measureText(joined).width;
+        var wPre = ctx.measureText(prefix).width;
+        var scale = Math.min(1, (W * 0.94) / wFull);
+        var xStart = W / 2 - (wFull * scale) / 2;
+        ctx.save();
+        ctx.translate(xStart, H * 0.938);
+        ctx.scale(scale, 1);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = c.accept;
+        ctx.fillText(prefix, 0, 0);
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.fillText(joined.slice(prefix.length), wPre, 0);
+        ctx.restore();
+      }
+    } else {
+      text(ctx, "nft · UFW · firewalld — настройка", W * 0.71, H * 0.128, {
+        size: m.tiny,
+        weight: 700,
+        color: "rgba(160,205,255,0.8)",
+        maxWidth: W * 0.4
+      });
+      chip(ctx, W * 0.76, H * 0.295, W * 0.3, H * 0.052, ["conntrack · состояния"], {
+        size: m.tiny,
+        weight: 700,
+        stroke: "rgba(232,179,61,0.6)",
+        fill: "rgba(40,36,22,0.92)"
+      });
+      chip(ctx, W * 0.15, H * 0.225, W * 0.2, H * 0.045, "DNAT", {
+        size: m.tiny,
+        weight: 750,
+        mono: true,
+        stroke: "rgba(77,163,255,0.55)",
+        fill: "rgba(22,30,44,0.92)"
+      });
+      chip(ctx, W * 0.78, H * 0.872, W * 0.17, H * 0.045, "SNAT", {
+        size: m.tiny,
+        weight: 750,
+        mono: true,
+        stroke: "rgba(77,163,255,0.55)",
+        fill: "rgba(22,30,44,0.92)"
+      });
+
+      var statusTexts = [
+        "eth0: пакет получен интерфейсом",
+        "prerouting: до маршрутизации · conntrack: NEW",
+        "маршрутизация: адрес назначен нам",
+        "input: правило tcp dport 443 → accept",
+        "доставлен процессу nginx"
+      ];
+      var st = Math.min(4, Math.floor(travel * 5));
+      text(ctx, "→ " + statusTexts[st], W * 0.5, H * 0.088, {
+        size: m.small,
+        weight: 700,
+        color: st >= 3 ? c.accept : "rgba(150,205,180,0.9)",
+        maxWidth: W * 0.92
+      });
+    }
+
+    // движущийся пакет
+    mover(ctx, pt[0], pt[1], "TCP :443", c.cIn, m, {
+      alpha: t > 0.82 ? 1 - seg(t, 0.82, 0.95) * 0.7 : 1
+    });
+
+    // путь
+    var segs = g.paths.inSegs;
+    for (const element of segs) {
+      drawArrow(ctx, element, { color: rgba(frame.palette.accent, 0.5), width: 2.6, head: 8, glow: 6 });
+    }
+  }
+
+  /* ================================================================
+     Диспетчер
+     ================================================================ */
+
+  var renderers = [
+    slideRole,
+    slideArch,
+    slideStack,
+    slideRoutes,
+    slideRules,
+    slideConntrack,
+    slideNat,
+    slidePolicy,
+    slideMonitor,
+    slideSummary
+  ];
+
+  window.AppScene = {
+    draw: function (context, frame) {
+      var m = metrics(frame);
+      var c = colors(frame.palette);
+      context.save();
+      try {
+        drawTitle(context, frame, c);
+        var idx = clamp(frame.stepIndex, 0, renderers.length - 1);
+        renderers[idx](context, frame, m, c);
+      } finally {
+        context.restore();
+      }
+    }
+  };
+})();
+      (() => {
+  "use strict";
+
+  function init(options) {
+    const root = options.root;
+    const appRoot = options.appRoot;
+    const onAction = options.onAction;
+    const dialog = root.querySelector("#controlDialog");
+    const closeButton = root.querySelector("#closeControlButton");
+    let returnFocusTo = null;
+
+    function isOpen() {
+      return root.classList.contains("open");
+    }
+
+    function open() {
+      if (isOpen()) return;
+      returnFocusTo = document.activeElement;
+      root.hidden = false;
+      root.setAttribute("aria-hidden", "false");
+      root.classList.add("open");
+      document.body.classList.add("modal-open");
+      appRoot.inert = true;
+      dialog.focus();
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      root.classList.remove("open");
+      root.hidden = true;
+      root.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      appRoot.inert = false;
+      if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+        returnFocusTo.focus();
+      }
+    }
+
+    function dispatch(action, value) {
+      if (typeof onAction === "function") onAction(action, value);
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+
+      if (button === closeButton) {
+        close();
+        return;
+      }
+
+      if (button.dataset.controlAction) {
+        dispatch(button.dataset.controlAction);
+        return;
+      }
+
+      if (button.dataset.mode) {
+        dispatch("mode", button.dataset.mode);
+        return;
+      }
+
+      if (button.dataset.speed) {
+        dispatch("speed", Number(button.dataset.speed));
+        return;
+      }
+
+      if (button.dataset.orientation) {
+        dispatch("orientation", button.dataset.orientation);
+      }
+    }
+
+    function handleKeydown(event) {
+      if (!isOpen()) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          "button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex='-1'])",
+        ),
+      ).filter((element) => !element.hasAttribute("hidden"));
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) {
+        event.preventDefault();
+        dialog.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function sync(state) {
+      const label = "Слайд " + (state.stepIndex + 1) + " / " + state.totalSteps;
+      root.querySelector("#controlStepLabel").textContent = label;
+      root.querySelector("#playToggleButton").textContent = state.isPlaying ? "Пауза" : "Пуск";
+
+      root.querySelectorAll("[data-mode]").forEach((button) => {
+        const active = button.dataset.mode === state.mode;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-speed]").forEach((button) => {
+        const active = Number(button.dataset.speed) === state.speed;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-orientation]").forEach((button) => {
+        const active = button.dataset.orientation === state.orientation;
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    root.addEventListener("click", handleClick);
+    root.addEventListener("click", (event) => {
+      if (event.target === root) close();
+    });
+    document.addEventListener("keydown", handleKeydown, true);
+
+    return Object.freeze({ open, close, isOpen, sync });
+  }
+
+  window.AppControlModal = Object.freeze({ init });
+})();
+      (() => {
+  "use strict";
+
+  const scene = window.AppScene;
+  const steps = APP_CONFIG.steps;
+  const timing = APP_CONFIG.timing;
+  const behavior = APP_CONFIG.behavior;
+  const get = (id) => document.getElementById(id);
+
+  const elements = {
+    appRoot: get("appRoot"),
+    frameShell: get("frameShell"),
+    visualFrame: get("visualFrame"),
+    canvas: get("sceneCanvas"),
+    sceneHost: get("sceneHost"),
+    subtitleWindow: get("subtitleWindow"),
+    subtitleText: get("subtitleText"),
+    additionalText: get("additionalText"),
+    stepIndicator: get("stepIndicator"),
+    controlsButton: get("controlsButton"),
+    controlBackdrop: get("controlBackdrop"),
+  };
+
+  function showFatalError(message) {
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "alert");
+    panel.style.cssText =
+      "position:fixed;inset:16px;z-index:50;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:16px;background:var(--app-panel);color:var(--app-text);text-align:center;font:700 16px/1.5 system-ui";
+    panel.textContent = message;
+    document.body.appendChild(panel);
+    console.error("[app-generator-v3]", message);
+  }
+
+  const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
+  const hasDomScene = Boolean(
+    scene && typeof scene.mount === "function" && typeof scene.render === "function",
+  );
+
+  if (!hasCanvasScene && !hasDomScene) {
+    showFatalError("Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().");
+    return;
+  }
+
+  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
+    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
+    return;
+  }
+
+  const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
+
+  if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
+    showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+    return;
+  }
+
+  const sceneRoot = hasDomScene ? elements.sceneHost.attachShadow({ mode: "open" }) : null;
+
+  const state = {
+    mode: behavior.defaultMode,
+    isPlaying: false,
+    currentStep: 0,
+    speed: timing.defaultSpeed,
+    orientation: behavior.defaultOrientation,
+    elapsedMs: 0,
+    waitElapsedMs: 0,
+    deltaMs: 0,
+    transition: null,
+    controlsHidden: false,
+  };
+
+  let cssWidth = 0;
+  let cssHeight = 0;
+  let pixelRatio = 1;
+  let lastTimestamp = 0;
+  let animationFrameId = 0;
+  let subtitleRevision = 0;
+  let sceneInitialized = false;
+  let controlModal = null;
+
+  function resolvedOrientation() {
+    if (state.orientation !== "auto") return state.orientation;
+    return window.innerWidth > window.innerHeight ? "horizontal" : "vertical";
+  }
+
+  function applyOrientation() {
+    const orientation = resolvedOrientation();
+    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
+    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
+    return orientation;
+  }
+
+  function setCanvasSize(canvas) {
+    if (!canvas) return;
+    canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+    canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+  }
+
+  function resizeCanvas() {
+    const orientation = applyOrientation();
+    const rect = elements.visualFrame.getBoundingClientRect();
+    cssWidth = rect.width;
+    cssHeight = rect.height;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    if (hasCanvasScene) {
+      setCanvasSize(elements.canvas);
+      setCanvasSize(previousCanvas);
+      setCanvasSize(currentCanvas);
+    }
+
+    if (!sceneInitialized) return;
+
+    if (typeof scene.resize === "function") {
+      scene.resize({
+        width: cssWidth,
+        height: cssHeight,
+        pixelRatio,
+        orientation,
+      });
+    }
+
+    drawFrame();
+  }
+
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    const orientation = resolvedOrientation();
+    return {
+      stepIndex,
+      step: steps[stepIndex],
+      fromStepIndex,
+      fromStep: steps[fromStepIndex],
+      toStepIndex: stepIndex,
+      toStep: steps[stepIndex],
+      width: cssWidth,
+      height: cssHeight,
+      elapsedMs: state.elapsedMs,
+      deltaMs: state.deltaMs,
+      transitionProgress,
+      speed: state.speed,
+      orientation,
+      isVertical: orientation === "vertical",
+      videoMode: orientation === "vertical",
+      palette: APP_CONFIG.palette,
+      fit: APP_CONFIG.visualizationFit,
+    };
+  }
+
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    if (!targetContext) return;
+    targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    targetContext.clearRect(0, 0, cssWidth, cssHeight);
+    targetContext.save();
+    try {
+      scene.draw(targetContext, createFrame(stepIndex, transitionProgress, fromStepIndex));
+    } finally {
+      targetContext.restore();
+    }
+  }
+
+  function drawFrame() {
+    if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+    const progress = state.transition
+      ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+      : 1;
+    const fromStepIndex = state.transition ? state.transition.from : state.currentStep;
+    const toStepIndex = state.transition ? state.transition.to : state.currentStep;
+
+    if (hasDomScene) {
+      scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+    }
+
+    if (!hasCanvasScene) return;
+
+    if (state.transition) {
+      drawTo(previousContext, state.transition.from, progress, state.transition.from);
+      drawTo(currentContext, state.transition.to, progress, state.transition.from);
+
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+      context.globalAlpha = 1 - progress;
+      context.drawImage(previousCanvas, 0, 0);
+      context.globalAlpha = progress;
+      context.drawImage(currentCanvas, 0, 0);
+      context.globalAlpha = 1;
+      return;
+    }
+
+    drawTo(context, state.currentStep, 1);
+  }
+
+  function updateIndicators(animateSubtitle) {
+    const current = steps[state.currentStep];
+    elements.stepIndicator.textContent = "Слайд " + (state.currentStep + 1) + " / " + steps.length;
+    elements.additionalText.textContent = current.additional_text || "";
+    elements.additionalText.hidden = !(current.additional_text || "").trim();
+
+    const revision = ++subtitleRevision;
+    if (animateSubtitle) elements.subtitleWindow.classList.add("updating");
+    elements.subtitleText.textContent = current.subtitle;
+
+    if (animateSubtitle) {
+      requestAnimationFrame(() => {
+        if (revision !== subtitleRevision) return;
+        requestAnimationFrame(() => {
+          if (revision === subtitleRevision) {
+            elements.subtitleWindow.classList.remove("updating");
+          }
+        });
+      });
+    } else {
+      elements.subtitleWindow.classList.remove("updating");
+    }
+
+    updateControls();
+  }
+
+  function updateControls() {
+    const orientation = applyOrientation();
+    elements.controlsButton.setAttribute("aria-expanded", String(Boolean(controlModal?.isOpen())));
+    elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
+
+    if (controlModal) {
+      controlModal.sync({
+        stepIndex: state.currentStep,
+        totalSteps: steps.length,
+        isPlaying: state.isPlaying,
+        mode: state.mode,
+        speed: state.speed,
+        orientation,
+      });
+    }
+  }
+
+  function startTransition(nextIndex) {
+    if (state.transition || nextIndex === state.currentStep) return;
+    state.transition = {
+      from: state.currentStep,
+      to: nextIndex,
+      elapsedMs: 0,
+    };
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setMode(mode) {
+    if (mode !== "auto" && mode !== "step") return;
+    if (state.mode === mode) return;
+    state.mode = mode;
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setPlaying(playing) {
+    state.isPlaying = Boolean(playing);
+    updateControls();
+  }
+
+  function navigate(direction) {
+    if (state.transition) return;
+    const target = (state.currentStep + direction + steps.length) % steps.length;
+    state.isPlaying = true;
+    startTransition(target);
+    updateControls();
+  }
+
+  function setSpeed(value) {
+    const parsed = Number(value);
+    if (!timing.speeds.includes(parsed)) return;
+    state.speed = parsed;
+    updateControls();
+  }
+
+  function setOrientation(orientation) {
+    if (!["vertical", "horizontal", "auto"].includes(orientation)) return;
+    state.orientation = orientation;
+    updateControls();
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function toggleOrientation() {
+    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
+  }
+
+  function reset() {
+    state.mode = behavior.defaultMode;
+    state.isPlaying = true;
+    state.currentStep = 0;
+    state.elapsedMs = 0;
+    state.waitElapsedMs = 0;
+    state.transition = null;
+
+    if (typeof scene.reset === "function") scene.reset();
+    updateIndicators(true);
+    drawFrame();
+  }
+
+  function update(delta) {
+    if (!state.isPlaying) return;
+
+    const scaledDelta = delta * state.speed;
+    state.elapsedMs += scaledDelta;
+
+    if (state.transition) {
+      state.transition.elapsedMs += scaledDelta;
+      if (state.transition.elapsedMs >= timing.transitionMs) {
+        state.currentStep = state.transition.to;
+        state.transition = null;
+        state.waitElapsedMs = 0;
+        updateIndicators(true);
+      }
+      return;
+    }
+
+    if (state.mode === "auto") {
+      state.waitElapsedMs += scaledDelta;
+      if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+        const next = (state.currentStep + 1) % steps.length;
+        startTransition(next);
+      }
+    }
+  }
+
+  function animationLoop(timestamp) {
+    const delta = lastTimestamp ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100) : 0;
+    lastTimestamp = timestamp;
+    state.deltaMs = delta;
+
+    update(delta);
+    drawFrame();
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+
+  function isInteractiveTarget(event) {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
+
+    return path.some(
+      (target) =>
+        target instanceof Element &&
+        ((target instanceof HTMLElement && target.isContentEditable) ||
+          ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
+          target.getAttribute("role") === "button"),
+    );
+  }
+
+  function handleKeyboard(event) {
+    if (event.isComposing || controlModal?.isOpen()) return;
+    if (isInteractiveTarget(event)) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      state.controlsHidden = !state.controlsHidden;
+      updateControls();
+      return;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(1);
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(-1);
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === "r" || event.code === "KeyR") reset();
+    else if (key === "s" || event.code === "KeyS") {
+      setMode(state.mode === "auto" ? "step" : "auto");
+    } else if (key === "v" || event.code === "KeyV") toggleOrientation();
+  }
+
+  function onModalAction(action, value) {
+    if (action === "play") setPlaying(!state.isPlaying);
+    else if (action === "previous") navigate(-1);
+    else if (action === "next") navigate(1);
+    else if (action === "mode") setMode(value);
+    else if (action === "speed") setSpeed(value);
+    else if (action === "orientation") setOrientation(value);
+    else if (action === "reset") reset();
+  }
+
+  const sceneApi = Object.freeze({
+    get width() {
+      return cssWidth;
+    },
+    get height() {
+      return cssHeight;
+    },
+    steps,
+    getState() {
+      return Object.freeze({
+        mode: state.mode,
+        isPlaying: state.isPlaying,
+        stepIndex: state.currentStep,
+        speed: state.speed,
+        orientation: resolvedOrientation(),
+        requestedOrientation: state.orientation,
+      });
+    },
+    setMode,
+    setPlaying,
+    setSpeed,
+    setOrientation,
+    nextStep: () => navigate(1),
+    previousStep: () => navigate(-1),
+    reset,
+  });
+
+  try {
+    controlModal = window.AppControlModal.init({
+      root: elements.controlBackdrop,
+      appRoot: elements.appRoot,
+      onAction: onModalAction,
+    });
+    elements.controlsButton.addEventListener("click", () => controlModal.open());
+
+    if (typeof scene.init === "function") scene.init(sceneApi);
+    if (hasDomScene) scene.mount(sceneRoot, sceneApi);
+
+    sceneInitialized = true;
+    updateIndicators(false);
+    resizeCanvas();
+  } catch (error) {
+    console.error("[app-generator-v3] Initialization failed:", error);
+    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
+    return;
+  }
+
+  document.documentElement.style.setProperty(
+    "--subtitle-glass-opacity",
+    String(APP_CONFIG.subtitleGlassOpacity),
+  );
+
+  window.addEventListener("keydown", handleKeyboard);
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    lastTimestamp = 0;
+  });
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(elements.visualFrame);
+  }
+
+  animationFrameId = requestAnimationFrame(animationLoop);
+  window.setTimeout(() => {
+    if (!state.isPlaying && state.mode === behavior.defaultMode) {
+      setPlaying(true);
+    }
+  }, timing.autoStartDelayMs);
+
+  window.addEventListener(
+    "pagehide",
+    () => {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (typeof scene.destroy === "function") scene.destroy();
+    },
+    { once: true },
+  );
+})();
+    </script>
+  </body>
+</html>
