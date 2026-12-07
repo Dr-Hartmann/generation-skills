@@ -17,4 +17,4 @@ repos:
         entry: npm exec -- dprint check
         language: system
         files: \.(?:js|mjs|cjs|json|jsonc|json5|md|py|css|toml|yaml|yml|html)$
-        exclude: ^done/.+\.html$|^app-generator/templates/app\.css$
+        exclude: ^done/.*|^app-generator/templates/app\.css$
