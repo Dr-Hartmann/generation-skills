@@ -4,19 +4,19 @@ A versioned repository of task briefs, project requirements, generation tools, a
 
 ## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `src/v1/<topic>/` | Version 1 topic briefs (`task.md`) and their HTML deliverables. |
-| `src/v2/00_*.md`–`src/v2/08_*.md` | Version 2 human-readable requirements and acceptance criteria. |
-| `src/v2/app-generator/` | Version 2 generator, JSON runtime configuration, templates, validation, examples, and tests. |
-| `src/v2/done/<topic>/` | Completed version 2 HTML deliverables and their briefs. |
-| `src/v3/<topic>/task.md` | Version 3 topic briefs. |
-| `src/v3/00_*.md`–`src/v3/08_*.md` | Version 3 product behavior and design requirements; tool parameters are documented only in the v3 skill. |
-| `src/v3/app-generator/` | Version 3 skill, JSON runtime configuration, framed mini-app generator, shared modal, examples, and tests. |
-| `tooling.json` | Canonical configuration for human-run ESLint, Stylelint, and Ruff rules and source globs. |
-| `dprint.json` | Canonical formatting configuration and pinned formatter plugins for the repository. |
-| `.vscode/` | Recommended editor extensions and shared formatting/lint diagnostics settings. |
-| `.github/`, root configuration files | Repository-wide CI and developer tooling. |
+| Path                                 | Purpose                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `src/v1/<topic>/`                    | Version 1 topic briefs (`task.md`) and their HTML deliverables.                                            |
+| `src/v2/00_*.md`–`src/v2/08_*.md`    | Version 2 human-readable requirements and acceptance criteria.                                             |
+| `src/v2/app-generator/`              | Version 2 generator, JSON runtime configuration, templates, validation, examples, and tests.               |
+| `src/v2/done/<topic>/`               | Completed version 2 HTML deliverables and their briefs.                                                    |
+| `src/v3/<topic>/task.md`             | Version 3 topic briefs.                                                                                    |
+| `src/v3/00_*.md`–`src/v3/08_*.md`    | Version 3 product behavior and design requirements; tool parameters are documented only in the v3 skill.   |
+| `src/v3/app-generator/`              | Version 3 skill, JSON runtime configuration, framed mini-app generator, shared modal, examples, and tests. |
+| `tooling.json`                       | Canonical configuration for human-run ESLint, Stylelint, and Ruff rules and source globs.                  |
+| `dprint.json`                        | Canonical formatting configuration and pinned formatter plugins for the repository.                        |
+| `.vscode/`                           | Recommended editor extensions and shared formatting/lint diagnostics settings.                             |
+| `.github/`, root configuration files | Repository-wide CI and developer tooling.                                                                  |
 
 Version-specific material belongs under its matching `src/v1`, `src/v2`, or `src/v3` directory. Version 2 and version 3 are independent generators; do not mix their runtime code or templates.
 

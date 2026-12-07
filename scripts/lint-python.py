@@ -15,9 +15,7 @@ def main() -> int:
         tooling = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
         include = tooling["files"]["python"]
         python_files = sorted(
-            str(path.relative_to(ROOT))
-            for path in ROOT.glob(include)
-            if path.is_file()
+            str(path.relative_to(ROOT)) for path in ROOT.glob(include) if path.is_file()
         )
         if not python_files:
             print(f"No Python files matched {include}.", file=sys.stderr)
