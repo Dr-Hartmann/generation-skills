@@ -2,36 +2,22 @@ name: App generator tests
 
 on:
   push:
-    branches:
-      - main
-      - "fix/**"
-      - "refactor/**"
     paths:
       - "app-generator/**"
       - "*.md"
-      - "scripts/**"
-      - "tooling.json"
+      - "dprint.json"
       - "package*.json"
-      - "eslint.config.js"
-      - "stylelint.config.mjs"
       - ".pre-commit-config.yaml"
       - "pyproject.toml"
-      - "CONTRIBUTING.md"
-      - "README.md"
       - ".github/workflows/**"
   pull_request:
     paths:
       - "app-generator/**"
       - "*.md"
-      - "scripts/**"
-      - "tooling.json"
+      - "dprint.json"
       - "package*.json"
-      - "eslint.config.js"
-      - "stylelint.config.mjs"
       - ".pre-commit-config.yaml"
       - "pyproject.toml"
-      - "CONTRIBUTING.md"
-      - "README.md"
       - ".github/workflows/**"
 
 permissions:
@@ -42,7 +28,7 @@ jobs:
     name: V3 generator regression suite
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@v7
 
       - name: Set up Python

@@ -18,12 +18,12 @@ The CLI is file-based. Prepare inputs and outputs outside the repository. Do not
 Run from the repository root:
 
 ```bash
-python src/v3/app-generator/scripts/generate_app.py \
+python app-generator/scripts/generate_app.py \
   --config "$WORK_DIR/scene.json" \
   --scene "$WORK_DIR/scene.js" \
   --output "$WORK_DIR/<topic-title>.html"
-python src/v3/app-generator/scripts/validate_app.py "$WORK_DIR/<topic-title>.html"
-python -m unittest discover -s src/v3/app-generator/tests -v
+python app-generator/scripts/validate_app.py "$WORK_DIR/<topic-title>.html"
+python -m unittest discover -s app-generator/tests -v
 ```
 
 The generator requires these arguments:
@@ -171,12 +171,12 @@ The shared keyboard shortcuts are Space (show/hide the modal launcher), Right/Le
 Generate and validate the example or current task using the commands in the first section. For the maintainer fixture, use:
 
 ```bash
-python src/v3/app-generator/scripts/generate_app.py \
-  --config src/v3/app-generator/examples/scene.json \
-  --scene src/v3/app-generator/examples/scene.js \
+python app-generator/scripts/generate_app.py \
+  --config app-generator/examples/scene.json \
+  --scene app-generator/examples/scene.js \
   --output /tmp/v3-generator-example.html
-python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
-python -m unittest discover -s src/v3/app-generator/tests -v
+python app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
+python -m unittest discover -s app-generator/tests -v
 ```
 
 Review the generated app directly in a browser when available. Check both orientations, resizing, safe areas, subtitle placement and synchronization, glass transparency, modal focus behavior, AUTO/STEP, Play/Pause, navigation, wraparound, Reset, shortcuts, and browser-console errors.

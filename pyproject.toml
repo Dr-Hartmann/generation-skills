@@ -1,7 +1,7 @@
 [project]
 name = "generation-skills"
 version = "0.5.0"
-description = "Versioned task briefs and tooling for interactive educational mini-apps"
+description = "Generator and validation tools for standalone interactive mini-apps"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
