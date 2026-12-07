@@ -103,8 +103,7 @@
     function sync(state) {
       const label = "Слайд " + (state.stepIndex + 1) + " / " + state.totalSteps;
       root.querySelector("#controlStepLabel").textContent = label;
-      root.querySelector("#playToggleButton").textContent =
-        state.isPlaying ? "Пауза" : "Пуск";
+      root.querySelector("#playToggleButton").textContent = state.isPlaying ? "Пауза" : "Пуск";
 
       root.querySelectorAll("[data-mode]").forEach((button) => {
         const active = button.dataset.mode === state.mode;

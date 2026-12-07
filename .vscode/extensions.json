@@ -3,7 +3,6 @@
     "dprint.dprint",
     "dbaeumer.vscode-eslint",
     "charliermarsh.ruff",
-    "stylelint.vscode-stylelint",
     "davidanson.vscode-markdownlint"
   ]
 }

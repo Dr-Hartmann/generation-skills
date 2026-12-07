@@ -31,13 +31,7 @@ window.AppScene = {
       const isActive = index <= stepIndex;
 
       context.beginPath();
-      context.arc(
-x, 
-y, 
-Math.max(10, Math.min(width, height) * 0.025),
-0, 
-Math.PI * 2,
-);
+      context.arc(x, y, Math.max(10, Math.min(width, height) * 0.025), 0, Math.PI * 2);
       context.fillStyle = isActive ? palette.accent : palette.panel;
       context.fill();
       context.lineWidth = 2;

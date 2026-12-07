@@ -4,24 +4,10 @@
   "type": "module",
   "scripts": {
     "format": "dprint fmt",
-    "format:check": "dprint check",
-    "lint:js": "eslint \"**/*.{js,mjs,cjs}\"",
-    "lint:css": "node scripts/lint-css.mjs",
-    "lint:python": "python scripts/lint-python.py",
-    "lint:all": "npm run lint:js && npm run lint:css && npm run lint:python"
+    "format:check": "dprint check"
   },
   "devDependencies": {
-    "@eslint/css": "^2.0.1",
-    "@eslint/js": "^10.0.1",
-    "@eslint/json": "^2.1.1",
-    "@eslint/markdown": "^7.5.1",
-    "@eslint/shell": "^0.1.2",
-    "@stylistic/eslint-plugin": "^6.1.0",
-    "eslint": "^10.16.0",
-    "eslint-plugin-sonarjs": "4.2.3",
-    "eslint-plugin-unicorn": "80.0.0",
-    "globals": "^17.15.0",
-    "stylelint": "^17.16.0"
+    "dprint": "^0.66.2"
   },
   "engines": {
     "node": ">=22.22.1"

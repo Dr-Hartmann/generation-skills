@@ -48,11 +48,7 @@
   },
   "animation": {
     "auto_start_delay_ms": 500,
-    "speeds": [
-      0.5,
-      1,
-      2
-    ],
+    "speeds": [0.5, 1, 2],
     "default_speed": 1,
     "auto_step_interval_ms": 5000,
     "step_transition_ms": 600,
@@ -67,18 +63,9 @@
     "glass_blur_px": 14
   },
   "test_viewports": {
-    "vertical_phone": [
-      390,
-      844
-    ],
-    "horizontal_phone": [
-      844,
-      390
-    ],
-    "desktop": [
-      1920,
-      1080
-    ]
+    "vertical_phone": [390, 844],
+    "horizontal_phone": [844, 390],
+    "desktop": [1920, 1080]
   },
   "behavior": {
     "default_mode": "auto",

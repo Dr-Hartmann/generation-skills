@@ -1,8 +1,14 @@
 {
+  "lineWidth": 100,
+  "json": {
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "array.preferSingleLine": false,
+    "trailingCommas": "jsonc"
+  },
   "toml": {},
   "ruff": {
     "targetVersion": "py313",
-    "lineLength": 100,
     "indentWidth": 4,
     "indentStyle": "space",
     "lineEnding": "lf",
@@ -10,13 +16,14 @@
     "docstringCodeFormat": true
   },
   "prettier": {
-    "associations": [
-      "**/*.jsonc",
-      "**/*.json5"
-    ],
-    "jsonc.parser": "jsonc",
-    "json5.parser": "json5",
-    "embeddedLanguageFormatting": "off"
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "useTabs": false,
+    "newLineKind": "lf",
+    "eofNewLine": "always",
+    "quoteStyle": "alwaysDouble",
+    "semicolons": "always",
+    "textWrap": "maintain"
   },
   "excludes": [
     "**/node_modules/**",
@@ -27,11 +34,13 @@
     "**/build/**",
     "package-lock.json",
     "uv.lock",
-    "done/**/*.html"
+    "done/**/*.html",
+    "src/app-generator/templates/app.css"
   ],
   "plugins": [
     "npm:@dprint/toml@0.11.3",
     "npm:@dprint/ruff@0.12.6",
-    "npm:@dprint/prettier@0.73.1"
+    "npm:@dprint/prettier@0.73.1",
+    "npm:@dprint/json@0.28.3"
   ]
 }

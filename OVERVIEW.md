@@ -72,15 +72,15 @@ Use native dialog semantics, an accessible title, accessible button names, visib
 
 The shared keyboard shortcuts are:
 
-| Key | Behavior |
-| --- | --- |
-| Space | Show or hide the control-modal launcher. |
-| Right Arrow | Advance one slide in AUTO or STEP. |
-| Left Arrow | Move one slide backward in AUTO or STEP. |
-| R | Reset the sequence. |
-| S | Toggle AUTO/STEP without changing Play/Pause. |
-| V | Toggle vertical/horizontal orientation. |
-| Escape | Close the open control modal. |
+| Key         | Behavior                                      |
+| ----------- | --------------------------------------------- |
+| Space       | Show or hide the control-modal launcher.      |
+| Right Arrow | Advance one slide in AUTO or STEP.            |
+| Left Arrow  | Move one slide backward in AUTO or STEP.      |
+| R           | Reset the sequence.                           |
+| S           | Toggle AUTO/STEP without changing Play/Pause. |
+| V           | Toggle vertical/horizontal orientation.       |
+| Escape      | Close the open control modal.                 |
 
 Shortcuts must not activate while focus is inside a button, link, form field, editable region, or the control modal.
 

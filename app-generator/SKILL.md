@@ -1,5 +1,5 @@
 ---
-name: app-generator-v3
+name: app-generator
 description: Generate standalone framed HTML mini-apps with vertical and horizontal layouts, synchronized liquid-glass subtitles, and unified playback and slide controls.
 ---
 
@@ -39,21 +39,21 @@ The generator refuses to overwrite an existing file unless `--force` is supplied
 
 Create one JSON object with the following supported properties:
 
-| Property | Type | Meaning |
-| --- | --- | --- |
-| `title` | string | Mini-app title; required, non-empty, and at most 120 characters. |
-| `description` | string | Optional document description; defaults to an empty string and is limited to 300 characters. |
-| `theme` | object | Optional palette overrides. Keys must be supported palette names and values must be simple CSS colors. |
-| `subtitle_glass_opacity` | number | Optional topic-level glass-opacity override in the inclusive range 0–1. |
-| `steps` | array | Ordered slide data; required. The generator enforces the shared minimum and maximum slide count. |
+| Property                 | Type   | Meaning                                                                                                |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------ |
+| `title`                  | string | Mini-app title; required, non-empty, and at most 120 characters.                                       |
+| `description`            | string | Optional document description; defaults to an empty string and is limited to 300 characters.           |
+| `theme`                  | object | Optional palette overrides. Keys must be supported palette names and values must be simple CSS colors. |
+| `subtitle_glass_opacity` | number | Optional topic-level glass-opacity override in the inclusive range 0–1.                                |
+| `steps`                  | array  | Ordered slide data; required. The generator enforces the shared minimum and maximum slide count.       |
 
 Each item in `steps` is an object containing:
 
-| Property | Type | Meaning |
-| --- | --- | --- |
-| `heading` | string | Required, non-empty, unique slide heading. |
+| Property          | Type   | Meaning                                                                       |
+| ----------------- | ------ | ----------------------------------------------------------------------------- |
+| `heading`         | string | Required, non-empty, unique slide heading.                                    |
 | `additional_text` | string | Required string for supplementary text; use an empty string when unnecessary. |
-| `subtitle` | string | Required, non-empty text synchronized with the current slide. |
+| `subtitle`        | string | Required, non-empty text synchronized with the current slide.                 |
 
 The default glass opacity is injected automatically when `subtitle_glass_opacity` is omitted. Do not hard-code shared defaults in topic data or scene code. Subtitle count and length constraints are enforced from the shared configuration and must not be copied into task briefs.
 
@@ -63,22 +63,22 @@ The supported `theme` palette keys are: `background`, `panel`, `accent`, `accent
 
 The generator loads the machine-readable specification from `app-generator/config/app-spec.json`. It owns all shared defaults and applies them automatically. The following configuration keys describe internal generator behavior; they are not topic-input properties and must not be passed to the generator as per-task overrides.
 
-| Configuration path | Responsibility |
-| --- | --- |
-| `language`, `meta.viewport` | Document language and viewport metadata. |
-| `layout.root_height_fallback`, `layout.root_height_dynamic`, `layout.page_overflow` | Root sizing and document overflow. |
-| `layout.vertical_aspect_ratio`, `layout.horizontal_aspect_ratio` | Frame proportions for both orientations. |
-| `layout.sidebar_width`, `layout.frame_padding_px`, `layout.frame_border_width_px`, `layout.frame_border_radius_px` | Shared frame geometry and horizontal subtitle column. |
-| `layout.grid_size_px`, `layout.visualization_fit` | Background grid and scene fitting behavior. |
-| `controls.min_touch_target_px`, `controls.modal_max_height_dvh` | Control hit-target and modal sizing constraints. |
-| `palette.*` | Shared frame, background, control, text, border, accent, and modal colors. |
-| `typography.font_family`, `typography.heading_weight`, `typography.body_weight`, `typography.subtitle_size` | Shared application typography. |
-| `animation.auto_start_delay_ms`, `animation.speeds`, `animation.default_speed` | Playback startup and speed choices. |
-| `animation.auto_step_interval_ms`, `animation.step_transition_ms`, `animation.subtitle_transition_ms`, `animation.modal_entry_scale` | Automatic advancement and interface transition behavior. |
-| `subtitles.min_steps`, `subtitles.max_steps`, `subtitles.max_words` | Slide-count and subtitle-length validation limits. |
-| `subtitles.glass_opacity`, `subtitles.glass_blur_px` | Default subtitle glass appearance. |
-| `test_viewports.vertical_phone`, `test_viewports.horizontal_phone`, `test_viewports.desktop` | Standard viewport sizes for manual review. |
-| `behavior.default_mode`, `behavior.default_orientation` | Initial playback mode and orientation. |
+| Configuration path                                                                                                                   | Responsibility                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `language`, `meta.viewport`                                                                                                          | Document language and viewport metadata.                                   |
+| `layout.root_height_fallback`, `layout.root_height_dynamic`, `layout.page_overflow`                                                  | Root sizing and document overflow.                                         |
+| `layout.vertical_aspect_ratio`, `layout.horizontal_aspect_ratio`                                                                     | Frame proportions for both orientations.                                   |
+| `layout.sidebar_width`, `layout.frame_padding_px`, `layout.frame_border_width_px`, `layout.frame_border_radius_px`                   | Shared frame geometry and horizontal subtitle column.                      |
+| `layout.grid_size_px`, `layout.visualization_fit`                                                                                    | Background grid and scene fitting behavior.                                |
+| `controls.min_touch_target_px`, `controls.modal_max_height_dvh`                                                                      | Control hit-target and modal sizing constraints.                           |
+| `palette.*`                                                                                                                          | Shared frame, background, control, text, border, accent, and modal colors. |
+| `typography.font_family`, `typography.heading_weight`, `typography.body_weight`, `typography.subtitle_size`                          | Shared application typography.                                             |
+| `animation.auto_start_delay_ms`, `animation.speeds`, `animation.default_speed`                                                       | Playback startup and speed choices.                                        |
+| `animation.auto_step_interval_ms`, `animation.step_transition_ms`, `animation.subtitle_transition_ms`, `animation.modal_entry_scale` | Automatic advancement and interface transition behavior.                   |
+| `subtitles.min_steps`, `subtitles.max_steps`, `subtitles.max_words`                                                                  | Slide-count and subtitle-length validation limits.                         |
+| `subtitles.glass_opacity`, `subtitles.glass_blur_px`                                                                                 | Default subtitle glass appearance.                                         |
+| `test_viewports.vertical_phone`, `test_viewports.horizontal_phone`, `test_viewports.desktop`                                         | Standard viewport sizes for manual review.                                 |
+| `behavior.default_mode`, `behavior.default_orientation`                                                                              | Initial playback mode and orientation.                                     |
 
 Do not read the configuration file to copy values into a task. This table documents the generator contract; the JSON file remains the runtime source of truth.
 

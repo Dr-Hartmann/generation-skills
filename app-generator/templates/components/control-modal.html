@@ -1,9 +1,4 @@
-<div
-  class="control-modal-backdrop"
-  id="controlBackdrop"
-  hidden
-  aria-hidden="true"
->
+<div class="control-modal-backdrop" id="controlBackdrop" hidden aria-hidden="true">
   <dialog
     class="control-modal"
     id="controlDialog"
@@ -36,39 +31,15 @@
 
     <fieldset class="transport-controls">
       <legend>Воспроизведение и навигация</legend>
-      <button id="playToggleButton" type="button" data-control-action="play">
-        Пуск
-      </button>
-      <button
-        id="previousStepButton"
-        type="button"
-        data-control-action="previous"
-      >
-        ← Назад
-      </button>
-      <button id="nextStepButton" type="button" data-control-action="next">
-        Вперёд →
-      </button>
+      <button id="playToggleButton" type="button" data-control-action="play">Пуск</button>
+      <button id="previousStepButton" type="button" data-control-action="previous">← Назад</button>
+      <button id="nextStepButton" type="button" data-control-action="next">Вперёд →</button>
     </fieldset>
 
     <fieldset class="control-segment">
       <legend>Автоматическое переключение</legend>
-      <button
-        id="autoModeButton"
-        type="button"
-        data-mode="auto"
-        aria-pressed="true"
-      >
-        AUTO
-      </button>
-      <button
-        id="stepModeButton"
-        type="button"
-        data-mode="step"
-        aria-pressed="false"
-      >
-        STEP
-      </button>
+      <button id="autoModeButton" type="button" data-mode="auto" aria-pressed="true">AUTO</button>
+      <button id="stepModeButton" type="button" data-mode="step" aria-pressed="false">STEP</button>
     </fieldset>
 
     <fieldset class="control-segment">
@@ -96,12 +67,7 @@
       </button>
     </fieldset>
 
-    <button
-      class="reset-control"
-      id="resetButton"
-      type="button"
-      data-control-action="reset"
-    >
+    <button class="reset-control" id="resetButton" type="button" data-control-action="reset">
       Сбросить воспроизведение
     </button>
 

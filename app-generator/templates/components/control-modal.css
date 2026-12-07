@@ -5,10 +5,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: max(16px, env(safe-area-inset-top, 0px))
-    max(16px, env(safe-area-inset-right, 0px))
-    max(16px, env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-left, 0px));
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background: var(--app-modal-scrim);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
@@ -130,11 +128,7 @@
 }
 
 .transport-controls button:first-of-type {
-  background: linear-gradient(
-    135deg,
-    var(--app-accent),
-    var(--app-accent-dark)
-  );
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
   border-color: transparent;
   color: #07130c;
 }
@@ -151,11 +145,7 @@
 
 .control-segment button[aria-pressed="true"] {
   border-color: transparent;
-  background: linear-gradient(
-    135deg,
-    var(--app-accent),
-    var(--app-accent-dark)
-  );
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-dark));
   color: #07130c;
   box-shadow: 0 4px 14px var(--app-accent-glow);
 }

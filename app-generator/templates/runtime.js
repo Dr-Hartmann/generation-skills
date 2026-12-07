@@ -33,39 +33,23 @@
 
   const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
   const hasDomScene = Boolean(
-    scene &&
-    typeof scene.mount === "function" &&
-    typeof scene.render === "function",
+    scene && typeof scene.mount === "function" && typeof scene.render === "function",
   );
 
   if (!hasCanvasScene && !hasDomScene) {
-    showFatalError(
-      "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
-    );
+    showFatalError("Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().");
     return;
   }
 
-  if (
-    !Array.isArray(steps) ||
-    steps.length < timing.minSteps ||
-    steps.length > timing.maxSteps
-  ) {
-    showFatalError(
-      "Некорректное количество слайдов. Проверьте входные данные.",
-    );
+  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
+    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
     return;
   }
 
   const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
-  const previousCanvas = hasCanvasScene
-    ? document.createElement("canvas")
-    : null;
-  const currentCanvas = hasCanvasScene
-    ? document.createElement("canvas")
-    : null;
-  const previousContext = hasCanvasScene
-    ? previousCanvas.getContext("2d")
-    : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
   const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
 
   if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
@@ -73,9 +57,7 @@
     return;
   }
 
-  const sceneRoot = hasDomScene
-    ? elements.sceneHost.attachShadow({ mode: "open" })
-    : null;
+  const sceneRoot = hasDomScene ? elements.sceneHost.attachShadow({ mode: "open" }) : null;
 
   const state = {
     mode: behavior.defaultMode,
@@ -106,14 +88,8 @@
 
   function applyOrientation() {
     const orientation = resolvedOrientation();
-    elements.appRoot.classList.toggle(
-      "is-vertical",
-      orientation === "vertical",
-    );
-    elements.appRoot.classList.toggle(
-      "is-horizontal",
-      orientation === "horizontal",
-    );
+    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
+    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
     return orientation;
   }
 
@@ -152,11 +128,7 @@
     drawFrame();
   }
 
-  function createFrame(
-    stepIndex,
-    transitionProgress,
-    fromStepIndex = stepIndex,
-  ) {
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
     const orientation = resolvedOrientation();
     return {
       stepIndex,
@@ -179,21 +151,13 @@
     };
   }
 
-  function drawTo(
-    targetContext,
-    stepIndex,
-    transitionProgress,
-    fromStepIndex = stepIndex,
-  ) {
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
     if (!targetContext) return;
     targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     targetContext.clearRect(0, 0, cssWidth, cssHeight);
     targetContext.save();
     try {
-      scene.draw(
-        targetContext,
-        createFrame(stepIndex, transitionProgress, fromStepIndex),
-      );
+      scene.draw(targetContext, createFrame(stepIndex, transitionProgress, fromStepIndex));
     } finally {
       targetContext.restore();
     }
@@ -205,12 +169,8 @@
     const progress = state.transition
       ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
       : 1;
-    const fromStepIndex = state.transition
-      ? state.transition.from
-      : state.currentStep;
-    const toStepIndex = state.transition
-      ? state.transition.to
-      : state.currentStep;
+    const fromStepIndex = state.transition ? state.transition.from : state.currentStep;
+    const toStepIndex = state.transition ? state.transition.to : state.currentStep;
 
     if (hasDomScene) {
       scene.render(createFrame(toStepIndex, progress, fromStepIndex));
@@ -219,18 +179,8 @@
     if (!hasCanvasScene) return;
 
     if (state.transition) {
-      drawTo(
-        previousContext,
-        state.transition.from,
-        progress,
-        state.transition.from,
-      );
-      drawTo(
-        currentContext,
-        state.transition.to,
-        progress,
-        state.transition.from,
-      );
+      drawTo(previousContext, state.transition.from, progress, state.transition.from);
+      drawTo(currentContext, state.transition.to, progress, state.transition.from);
 
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
@@ -247,8 +197,7 @@
 
   function updateIndicators(animateSubtitle) {
     const current = steps[state.currentStep];
-    elements.stepIndicator.textContent =
-      "Слайд " + (state.currentStep + 1) + " / " + steps.length;
+    elements.stepIndicator.textContent = "Слайд " + (state.currentStep + 1) + " / " + steps.length;
     elements.additionalText.textContent = current.additional_text || "";
     elements.additionalText.hidden = !(current.additional_text || "").trim();
 
@@ -274,10 +223,7 @@
 
   function updateControls() {
     const orientation = applyOrientation();
-    elements.controlsButton.setAttribute(
-      "aria-expanded",
-      String(Boolean(controlModal?.isOpen())),
-    );
+    elements.controlsButton.setAttribute("aria-expanded", String(Boolean(controlModal?.isOpen())));
     elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
 
     if (controlModal) {
@@ -318,8 +264,7 @@
 
   function navigate(direction) {
     if (state.transition) return;
-    const target =
-      (state.currentStep + direction + steps.length) % steps.length;
+    const target = (state.currentStep + direction + steps.length) % steps.length;
     state.isPlaying = true;
     startTransition(target);
     updateControls();
@@ -340,9 +285,7 @@
   }
 
   function toggleOrientation() {
-    setOrientation(
-      resolvedOrientation() === "vertical" ? "horizontal" : "vertical",
-    );
+    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
   }
 
   function reset() {
@@ -385,9 +328,7 @@
   }
 
   function animationLoop(timestamp) {
-    const delta = lastTimestamp
-      ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
-      : 0;
+    const delta = lastTimestamp ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100) : 0;
     lastTimestamp = timestamp;
     state.deltaMs = delta;
 
@@ -397,19 +338,13 @@
   }
 
   function isInteractiveTarget(event) {
-    const path =
-      typeof event.composedPath === "function"
-        ? event.composedPath()
-        : [event.target];
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
 
     return path.some(
       (target) =>
         target instanceof Element &&
         ((target instanceof HTMLElement && target.isContentEditable) ||
-          ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(
-            target.tagName,
-
-          ) ||
+          ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
           target.getAttribute("role") === "button"),
     );
   }
@@ -487,8 +422,7 @@
       appRoot: elements.appRoot,
       onAction: onModalAction,
     });
-    elements.controlsButton.addEventListener("click", () =>
-      controlModal.open(),);
+    elements.controlsButton.addEventListener("click", () => controlModal.open());
 
     if (typeof scene.init === "function") scene.init(sceneApi);
     if (hasDomScene) scene.mount(sceneRoot, sceneApi);
@@ -498,9 +432,7 @@
     resizeCanvas();
   } catch (error) {
     console.error("[app-generator-v3] Initialization failed:", error);
-    showFatalError(
-      "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
-    );
+    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
     return;
   }
 
