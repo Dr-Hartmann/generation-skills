@@ -13,8 +13,8 @@ repos:
   - repo: local
     hooks:
       - id: dprint-format
-        name: Check formatting with dprint
-        entry: dprint check
+        name: Check formatting with project dprint
+        entry: npm exec -- dprint check
         language: system
         files: \.(?:js|mjs|cjs|json|jsonc|json5|md|py|css|toml|yaml|yml|html)$
-        exclude: ^done/.+\.html$
+        exclude: ^done/.+\.html$|^app-generator/templates/app\.css$
