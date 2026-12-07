@@ -1,4 +1,4 @@
-"""Generate Ruff's native TOML configuration from tooling.json."""
+"""Generate Ruff's native lint configuration from tooling.json."""
 
 from __future__ import annotations
 
@@ -11,14 +11,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 TOOLING_PATH = ROOT / "tooling.json"
 PYPROJECT_PATH = ROOT / "pyproject.toml"
-BEGIN_MARKER = "# BEGIN GENERATED RUFF CONFIG — edit tooling.json, not this block."
-END_MARKER = "# END GENERATED RUFF CONFIG"
+BEGIN_MARKER = "# BEGIN GENERATED RUFF LINT CONFIG — edit tooling.json, not this block."
+END_MARKER = "# END GENERATED RUFF LINT CONFIG"
 
 
 def render_block(settings: dict[str, Any]) -> str:
-    """Render the Ruff configuration supported by both CLI and editor."""
+    """Render the Ruff lint configuration used by the human-facing linter."""
     rules = settings["rules"]
-    formatting = settings["format"]
     codes = [rule["code"] for rule in rules]
 
     if not codes or any(not isinstance(code, str) or not code for code in codes):
@@ -31,15 +30,10 @@ def render_block(settings: dict[str, Any]) -> str:
         f"{BEGIN_MARKER}\n"
         "[tool.ruff]\n"
         f"target-version = {json.dumps(settings['targetVersion'])}\n"
-        f"line-length = {int(settings['lineLength'])}\n"
-        f"indent-width = {int(formatting['indentWidth'])}\n\n"
+        f"line-length = {int(settings['lineLength'])}\n\n"
         "[tool.ruff.lint]\n"
         f"{rule_comments}\n"
-        f"select = [{selected}]\n\n"
-        "[tool.ruff.format]\n"
-        f"quote-style = {json.dumps(formatting['quoteStyle'])}\n"
-        f"line-ending = {json.dumps(formatting['lineEnding'])}\n"
-        f"docstring-code-format = {str(bool(formatting['docstringCodeFormat'])).lower()}\n"
+        f"select = [{selected}]\n"
         f"{END_MARKER}"
     )
 
@@ -62,7 +56,7 @@ def expected_pyproject(source: str, block: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Synchronize the generated Ruff block in pyproject.toml."
+        description="Synchronize the generated Ruff lint block in pyproject.toml."
     )
     parser.add_argument(
         "--check",
@@ -80,21 +74,22 @@ def main() -> int:
         if args.check:
             if current != expected:
                 print(
-                    "Ruff configuration is out of sync. Run: python scripts/sync-ruff-config.py",
+                    "Ruff lint configuration is out of sync. "
+                    "Run: python scripts/sync-ruff-config.py",
                     file=sys.stderr,
                 )
                 return 1
-            print("Generated Ruff configuration is up to date.")
+            print("Generated Ruff lint configuration is up to date.")
             return 0
 
         if current != expected:
             PYPROJECT_PATH.write_text(expected, encoding="utf-8", newline="\n")
-            print("Updated the generated Ruff configuration in pyproject.toml.")
+            print("Updated the generated Ruff lint configuration in pyproject.toml.")
         else:
-            print("Generated Ruff configuration is already up to date.")
+            print("Generated Ruff lint configuration is already up to date.")
         return 0
     except (KeyError, OSError, TypeError, ValueError) as error:
-        print(f"Ruff configuration sync failed: {error}", file=sys.stderr)
+        print(f"Ruff lint configuration sync failed: {error}", file=sys.stderr)
         return 2
 
 

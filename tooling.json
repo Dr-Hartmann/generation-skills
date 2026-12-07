@@ -41,11 +41,6 @@
   "ruff": {
     "targetVersion": "py313",
     "lineLength": 100,
-    "format": {
-      "quoteStyle": "double",
-      "lineEnding": "lf",
-      "docstringCodeFormat": true
-    },
     "rules": [
       {
         "code": "E4",
@@ -85,24 +80,6 @@
     "templateTokens": {
       "pattern": "\\{\\{[A-Z0-9_]+\\}\\}",
       "replacement": "initial"
-    }
-  },
-  "editor": {
-    "formatOnSave": true,
-    "formatOnSaveMode": "file",
-    "insertSpaces": true,
-    "endOfLine": "lf",
-    "insertFinalNewline": true,
-    "trimTrailingWhitespace": true
-  },
-  "formatting": {
-    "default": {
-      "indentWidth": 2
-    },
-    "overrides": {
-      "python": {
-        "indentWidth": 4
-      }
     }
   }
 }

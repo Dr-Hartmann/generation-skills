@@ -2,11 +2,10 @@
   "name": "generation-skills",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.22.1"
-  },
   "scripts": {
-    "lint:js": "eslint \"**/*.{js,mjs,cjs}\" --fix",
+    "format": "dprint fmt",
+    "format:check": "dprint check",
+    "lint:js": "eslint \"**/*.{js,mjs,cjs}\"",
     "lint:css": "node scripts/lint-css.mjs",
     "lint:python": "python scripts/lint-python.py",
     "lint:all": "npm run lint:js && npm run lint:css && npm run lint:python"
@@ -23,5 +22,8 @@
     "eslint-plugin-unicorn": "80.0.0",
     "globals": "^17.15.0",
     "stylelint": "^17.16.0"
+  },
+  "engines": {
+    "node": ">=22.22.1"
   }
 }

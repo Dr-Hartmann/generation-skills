@@ -7,10 +7,8 @@ on:
       - "fix/**"
       - "refactor/**"
     paths:
-      - "src/v2/app-generator/**"
-      - "src/v2/*.md"
-      - "src/v3/app-generator/**"
-      - "src/v3/*.md"
+      - "src/app-generator/**"
+      - "src/*.md"
       - "scripts/**"
       - "tooling.json"
       - "package*.json"
@@ -23,10 +21,8 @@ on:
       - ".github/workflows/**"
   pull_request:
     paths:
-      - "src/v2/app-generator/**"
-      - "src/v2/*.md"
-      - "src/v3/app-generator/**"
-      - "src/v3/*.md"
+      - "src/app-generator/**"
+      - "src/*.md"
       - "scripts/**"
       - "tooling.json"
       - "package*.json"
@@ -43,31 +39,26 @@ permissions:
 
 jobs:
   test:
+    name: V3 generator regression suite
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Run v2 generator unit tests
-        run: python -m unittest discover -s src/v2/app-generator/tests -v
-      - name: Build v2 example app
+
+      - name: Run generator unit tests
+        run: python -m unittest discover -s src/app-generator/tests -v
+
+      - name: Build example app
         run: >-
-          python src/v2/app-generator/scripts/generate_app.py
-          --config src/v2/app-generator/examples/scene.json
-          --scene src/v2/app-generator/examples/scene.js
-          --output /tmp/v2-generator-example.html
-      - name: Validate v2 example app
-        run: python src/v2/app-generator/scripts/validate_app.py /tmp/v2-generator-example.html
-      - name: Run v3 generator unit tests
-        run: python -m unittest discover -s src/v3/app-generator/tests -v
-      - name: Build v3 example app
-        run: >-
-          python src/v3/app-generator/scripts/generate_app.py
-          --config src/v3/app-generator/examples/scene.json
-          --scene src/v3/app-generator/examples/scene.js
-          --output /tmp/v3-generator-example.html
-      - name: Validate v3 example app
-        run: python src/v3/app-generator/scripts/validate_app.py /tmp/v3-generator-example.html
+          python src/app-generator/scripts/generate_app.py
+          --config src/app-generator/examples/scene.json
+          --scene src/app-generator/examples/scene.js
+          --output /tmp/generator-example.html
+
+      - name: Validate example app
+        run: python src/app-generator/scripts/validate_app.py /tmp/generator-example.html
