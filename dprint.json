@@ -9,6 +9,7 @@
   "toml": {},
   "ruff": {
     "targetVersion": "py313",
+    "lineLength": 100,
     "indentWidth": 4,
     "indentStyle": "space",
     "lineEnding": "lf",
@@ -34,7 +35,7 @@
     "**/build/**",
     "package-lock.json",
     "uv.lock",
-    "done/**/*.html",
+    "done/**",
     "app-generator/templates/app.css"
   ],
   "plugins": [

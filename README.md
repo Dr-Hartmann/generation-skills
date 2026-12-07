@@ -49,4 +49,4 @@ Run the generator regression tests:
 python -m unittest discover -s app-generator/tests -v
 ```
 
-The example generation and validation commands are documented in the generator skill. The formatter excludes archived HTML under `done/` and the CSS template containing generator placeholders. Pre-commit checks staged supported files; GitHub Actions checks changed files on pushes and pull requests and runs the generator regression suite.
+The example generation and validation commands are documented in the generator skill. The formatter excludes the archive under `done/` and the CSS template containing generator placeholders. Pre-commit checks staged supported files; GitHub Actions checks changed files on pushes and pull requests and runs the generator regression suite.
