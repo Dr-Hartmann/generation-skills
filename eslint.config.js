@@ -6,12 +6,24 @@ import json from "@eslint/json";
 import markdown from "@eslint/markdown";
 import shell from "@eslint/shell";
 import sonarjs from "eslint-plugin-sonarjs";
-import eslintPluginUnicorn from "eslint-plugin-unicorn";
+import unicorn from "eslint-plugin-unicorn";
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
 
 const tooling = JSON.parse(
   readFileSync(fileURLToPath(new URL("./tooling.json", import.meta.url)), "utf8"),
 );
+
+const jsonConfigs = [
+  ["json", "json/json"],
+  ["jsonc", "json/jsonc"],
+  ["json5", "json/json5"],
+].map(([extension, language]) => ({
+  files: [tooling.files[extension]],
+  plugins: { json },
+  language,
+  extends: ["json/recommended"],
+}));
 
 export default defineConfig([
   {
@@ -19,7 +31,12 @@ export default defineConfig([
   },
   {
     files: [tooling.files.javascript],
-    plugins: { js, sonarjs, unicorn: eslintPluginUnicorn },
+    plugins: {
+      js,
+      sonarjs,
+      unicorn,
+      "@stylistic": stylistic,
+    },
     extends: ["js/recommended"],
     languageOptions: {
       globals: {
@@ -30,24 +47,7 @@ export default defineConfig([
     },
     rules: tooling.eslint.rules,
   },
-  {
-    files: [tooling.files.json],
-    plugins: { json },
-    language: "json/json",
-    extends: ["json/recommended"],
-  },
-  {
-    files: [tooling.files.jsonc],
-    plugins: { json },
-    language: "json/jsonc",
-    extends: ["json/recommended"],
-  },
-  {
-    files: [tooling.files.json5],
-    plugins: { json },
-    language: "json/json5",
-    extends: ["json/recommended"],
-  },
+  ...jsonConfigs,
   {
     files: [tooling.files.markdown],
     plugins: { markdown },

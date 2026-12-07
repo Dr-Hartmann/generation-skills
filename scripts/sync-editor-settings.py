@@ -33,9 +33,7 @@ def expected_settings(source: str, formatting: dict[str, Any]) -> str:
             "files.trimTrailingWhitespace": bool(editor["trimTrailingWhitespace"]),
         }
     )
-    settings.setdefault("[python]", {})["editor.tabSize"] = int(
-        formatting["python"]["tabSize"]
-    )
+    settings.setdefault("[python]", {})["editor.tabSize"] = int(formatting["python"]["tabSize"])
     return json.dumps(settings, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -72,7 +70,7 @@ def main() -> int:
         else:
             print("VS Code formatting settings are already up to date.")
         return 0
-    except (KeyError, OSError, TypeError, ValueError, json.JSONDecodeError) as error:
+    except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"VS Code formatting sync failed: {error}", file=sys.stderr)
         return 2
 

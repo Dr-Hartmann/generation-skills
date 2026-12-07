@@ -1,10 +1,10 @@
 window.AppScene = {
   draw(context, frame) {
-    const { width, height, stepIndex, palette } = frame;
+    const { width, height, stepIndex, palette, orientation } = frame;
     const heading = frame.step.heading;
     const count = 6;
     const centerX = width / 2;
-    const centerY = height * 0.56;
+    const centerY = height * (orientation === "vertical" ? 0.54 : 0.58);
     const radius = Math.min(width, height) * 0.25;
 
     context.lineWidth = Math.max(2, Math.min(width, height) * 0.006);
@@ -32,12 +32,12 @@ window.AppScene = {
 
       context.beginPath();
       context.arc(
-        x,
-        y,
-        Math.max(10, Math.min(width, height) * 0.025),
-        0,
-        Math.PI * 2,
-      );
+x, 
+y, 
+Math.max(10, Math.min(width, height) * 0.025),
+0, 
+Math.PI * 2,
+);
       context.fillStyle = isActive ? palette.accent : palette.panel;
       context.fill();
       context.lineWidth = 2;
@@ -46,16 +46,12 @@ window.AppScene = {
     }
 
     context.fillStyle = palette.text;
-    context.font =
-      "800 " + Math.max(16, Math.min(width, height) * 0.05) + "px system-ui";
+    context.font = "800 " + Math.max(16, Math.min(width, height) * 0.05) + "px system-ui";
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(heading, centerX, height * 0.12, width * 0.82);
 
-    context.font =
-      "700 " + Math.max(18, Math.min(width, height) * 0.055) + "px system-ui";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText("ШАГ " + (stepIndex + 1), centerX, centerY);
+    context.font = "700 " + Math.max(18, Math.min(width, height) * 0.055) + "px system-ui";
+    context.fillText("СЛАЙД " + (stepIndex + 1), centerX, centerY);
   },
 };

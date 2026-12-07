@@ -45,15 +45,27 @@
     return;
   }
 
-  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
-    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
+  if (
+    !Array.isArray(steps) ||
+    steps.length < timing.minSteps ||
+    steps.length > timing.maxSteps
+  ) {
+    showFatalError(
+      "Некорректное количество слайдов. Проверьте входные данные.",
+    );
     return;
   }
 
   const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
-  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
-  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
-  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene
+    ? document.createElement("canvas")
+    : null;
+  const currentCanvas = hasCanvasScene
+    ? document.createElement("canvas")
+    : null;
+  const previousContext = hasCanvasScene
+    ? previousCanvas.getContext("2d")
+    : null;
   const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
 
   if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
@@ -94,8 +106,14 @@
 
   function applyOrientation() {
     const orientation = resolvedOrientation();
-    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
-    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
+    elements.appRoot.classList.toggle(
+      "is-vertical",
+      orientation === "vertical",
+    );
+    elements.appRoot.classList.toggle(
+      "is-horizontal",
+      orientation === "horizontal",
+    );
     return orientation;
   }
 
@@ -123,13 +141,22 @@
     if (!sceneInitialized) return;
 
     if (typeof scene.resize === "function") {
-      scene.resize({ width: cssWidth, height: cssHeight, pixelRatio, orientation });
+      scene.resize({
+        width: cssWidth,
+        height: cssHeight,
+        pixelRatio,
+        orientation,
+      });
     }
 
     drawFrame();
   }
 
-  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+  function createFrame(
+    stepIndex,
+    transitionProgress,
+    fromStepIndex = stepIndex,
+  ) {
     const orientation = resolvedOrientation();
     return {
       stepIndex,
@@ -152,7 +179,12 @@
     };
   }
 
-  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+  function drawTo(
+    targetContext,
+    stepIndex,
+    transitionProgress,
+    fromStepIndex = stepIndex,
+  ) {
     if (!targetContext) return;
     targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     targetContext.clearRect(0, 0, cssWidth, cssHeight);
@@ -187,8 +219,18 @@
     if (!hasCanvasScene) return;
 
     if (state.transition) {
-      drawTo(previousContext, state.transition.from, progress, state.transition.from);
-      drawTo(currentContext, state.transition.to, progress, state.transition.from);
+      drawTo(
+        previousContext,
+        state.transition.from,
+        progress,
+        state.transition.from,
+      );
+      drawTo(
+        currentContext,
+        state.transition.to,
+        progress,
+        state.transition.from,
+      );
 
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
@@ -276,7 +318,8 @@
 
   function navigate(direction) {
     if (state.transition) return;
-    const target = (state.currentStep + direction + steps.length) % steps.length;
+    const target =
+      (state.currentStep + direction + steps.length) % steps.length;
     state.isPlaying = true;
     startTransition(target);
     updateControls();
@@ -297,7 +340,9 @@
   }
 
   function toggleOrientation() {
-    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
+    setOrientation(
+      resolvedOrientation() === "vertical" ? "horizontal" : "vertical",
+    );
   }
 
   function reset() {
@@ -352,22 +397,25 @@
   }
 
   function isInteractiveTarget(event) {
-    const path = typeof event.composedPath === "function"
-      ? event.composedPath()
-      : [event.target];
+    const path =
+      typeof event.composedPath === "function"
+        ? event.composedPath()
+        : [event.target];
 
-    return path.some((target) =>
-      target instanceof Element &&
-      (
-        (target instanceof HTMLElement && target.isContentEditable) ||
-        ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
-        target.getAttribute("role") === "button"
-      ),
+    return path.some(
+      (target) =>
+        target instanceof Element &&
+        ((target instanceof HTMLElement && target.isContentEditable) ||
+          ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(
+            target.tagName,
+
+          ) ||
+          target.getAttribute("role") === "button"),
     );
   }
 
   function handleKeyboard(event) {
-    if (event.isComposing || (controlModal?.isOpen())) return;
+    if (event.isComposing || controlModal?.isOpen()) return;
     if (isInteractiveTarget(event)) return;
 
     if (event.code === "Space") {
@@ -407,8 +455,12 @@
   }
 
   const sceneApi = Object.freeze({
-    get width() { return cssWidth; },
-    get height() { return cssHeight; },
+    get width() {
+      return cssWidth;
+    },
+    get height() {
+      return cssHeight;
+    },
     steps,
     getState() {
       return Object.freeze({
@@ -435,7 +487,8 @@
       appRoot: elements.appRoot,
       onAction: onModalAction,
     });
-    elements.controlsButton.addEventListener("click", () => controlModal.open());
+    elements.controlsButton.addEventListener("click", () =>
+      controlModal.open(),);
 
     if (typeof scene.init === "function") scene.init(sceneApi);
     if (hasDomScene) scene.mount(sceneRoot, sceneApi);
@@ -445,7 +498,9 @@
     resizeCanvas();
   } catch (error) {
     console.error("[app-generator-v3] Initialization failed:", error);
-    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
+    showFatalError(
+      "Не удалось инициализировать визуализацию. Проверьте консоль браузера.",
+    );
     return;
   }
 
@@ -472,8 +527,12 @@
     }
   }, timing.autoStartDelayMs);
 
-  window.addEventListener("pagehide", () => {
-    if (animationFrameId) cancelAnimationFrame(animationFrameId);
-    if (typeof scene.destroy === "function") scene.destroy();
-  }, { once: true });
+  window.addEventListener(
+    "pagehide",
+    () => {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (typeof scene.destroy === "function") scene.destroy();
+    },
+    { once: true },
+  );
 })();

@@ -1,0 +1,2959 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F13" />
+    <meta name="description" content="Различать цифровую память и имитацию личности, понимать ограничения технологий и оценивать вопросы согласия, приватности и ответственности." />
+    <meta name="color-scheme" content="dark" />
+    <title>Цифровое бессмертие: что останется от человека после смерти?</title>
+    <style>
+      :root {
+  --app-bg: #0F0F13;
+  --app-panel: rgba(26, 26, 32, 0.92);
+  --app-accent: #2EAC65;
+  --app-accent-dark: #1E7A47;
+  --app-text: #FFFFFF;
+  --app-muted: #A0A0A0;
+  --app-modal-scrim: rgba(0, 0, 0, 0.58);
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-control-bg: rgba(255, 255, 255, 0.07);
+  --app-danger: #E5484D;
+  --app-accent-soft: rgba(46, 172, 101, 0.15);
+  --app-accent-glow: rgba(46, 172, 101, 0.12);
+  --app-control-hover: rgba(255, 255, 255, 0.13);
+  --app-dialog-shadow: rgba(0, 0, 0, 0.62);
+  --app-keyboard-bg: rgba(255, 255, 255, 0.06);
+  --app-grid-line: rgba(255, 255, 255, 0.055);
+  --app-frame-border: rgba(46, 172, 101, 0.35);
+  --app-subtitle-glass: rgba(17, 24, 32, 0.24);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --subtitle-size: clamp(17px, 2vw, 24px);
+  --heading-weight: 800;
+  --body-weight: 400;
+  --vertical-aspect-ratio: 9 / 16;
+  --horizontal-aspect-ratio: 16 / 9;
+  --sidebar-width: clamp(220px, 25vw, 340px);
+  --frame-padding: 16px;
+  --frame-border-width: 2px;
+  --frame-border-radius: 28px;
+  --grid-size: 32px;
+  --touch-target: 44px;
+  --modal-max-height: 90dvh;
+  --subtitle-glass-opacity: 0.24;
+  --subtitle-glass-blur: 14px;
+  --subtitle-duration: 300ms;
+  --modal-entry-scale: 0.95;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+body {
+  color: var(--app-text);
+  font-family: var(--font-family);
+  font-weight: var(--body-weight);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
+
+.ambient-glow {
+  position: fixed;
+  z-index: 0;
+  inset: -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--app-accent-glow), transparent 35%),
+    radial-gradient(ellipse at 82% 76%, var(--app-accent-glow), transparent 38%);
+  filter: blur(60px);
+  opacity: .8;
+}
+
+.app-root {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+}
+
+.frame-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  min-width: 0;
+  min-height: 0;
+  padding: var(--frame-padding);
+  overflow: hidden;
+  border: var(--frame-border-width) solid var(--app-frame-border);
+  border-radius: var(--frame-border-radius);
+  background: rgba(15, 15, 19, .82);
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, .72),
+    0 0 32px var(--app-accent-glow);
+  transition:
+    width .28s ease,
+    height .28s ease,
+    border-radius .28s ease;
+}
+
+.app-root.is-vertical .frame-shell {
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app-root.is-horizontal .frame-shell {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 2.2vw, 25px);
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+}
+
+.step-indicator {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: stretch;
+}
+
+.visual-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--app-accent-glow), transparent 66%),
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px),
+    var(--app-bg);
+  background-size: auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), auto;
+}
+
+#sceneCanvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-host {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.controls-button {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+  background: rgba(26, 26, 32, .76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+}
+
+.controls-button:hover {
+  background: var(--app-control-hover);
+}
+
+.controls-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-root.controls-hidden .controls-button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subtitle-window {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: rgba(26, 26, 32, .58);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+  text-align: center;
+}
+
+.subtitle-caption {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.subtitle-content {
+  max-width: 100%;
+  color: var(--app-text);
+  font-size: var(--subtitle-size);
+  font-weight: 750;
+  line-height: 1.42;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition:
+    opacity var(--subtitle-duration) ease,
+    transform var(--subtitle-duration) ease;
+}
+
+.subtitle-window.updating .subtitle-content {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.subtitle-glass-text {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: .12em .34em .18em;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .48em;
+  background: var(--app-subtitle-glass);
+  -webkit-backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--subtitle-glass-blur)) saturate(155%);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+}
+
+.additional-text {
+  max-width: 100%;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.additional-text[hidden] {
+  display: none !important;
+}
+
+.app-root.is-vertical .workspace {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.app-root.is-vertical .stage {
+  grid-area: 1 / 1;
+}
+
+/* Foreground overlay: the scene keeps the complete visual-frame beneath it. */
+.app-root.is-vertical .subtitle-window {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(86%, 520px);
+  max-height: 66%;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.app-root.is-vertical .subtitle-caption {
+  display: none;
+}
+
+.app-root.is-vertical .subtitle-content {
+  width: 100%;
+}
+
+.app-root.is-vertical .additional-text {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, .58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .frame-shell {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .app-header h1 {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+
+  .step-indicator {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .app-root.is-horizontal .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 30vw);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-window {
+    min-height: 0;
+    max-height: 100%;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-root.is-horizontal .subtitle-caption {
+    display: none;
+  }
+
+  .app-root.is-horizontal .subtitle-content {
+    font-size: clamp(12px, 3vw, 16px);
+  }
+
+  .additional-text {
+    font-size: 11px;
+  }
+
+  .app-root.is-vertical .subtitle-window {
+    width: min(88%, 420px);
+    max-height: 60%;
+  }
+}
+
+@media (max-height: 520px) {
+  .frame-shell {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-header h1 {
+    font-size: 15px;
+  }
+
+  .subtitle-window {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .subtitle-content {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+.control-modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--app-modal-scrim);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.control-modal-backdrop[hidden] {
+  display: none;
+}
+
+.control-modal-backdrop.open {
+  display: flex;
+}
+
+.control-modal {
+  width: min(92vw, 390px);
+  max-height: var(--modal-max-height);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  color: var(--app-text);
+  background: var(--app-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px var(--app-dialog-shadow);
+  animation: control-modal-enter 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  outline: none;
+}
+
+@keyframes control-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(var(--modal-entry-scale));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.control-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.control-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.modal-close {
+  display: grid;
+  flex: 0 0 var(--touch-target);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 11px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-control-bg);
+}
+
+.modal-close svg {
+  width: 100%;
+  height: 100%;
+}
+
+.control-step {
+  margin: 0 0 14px;
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transport-controls,
+.control-segment {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.transport-controls legend,
+.control-segment legend {
+  width: 100%;
+  padding: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport-controls button,
+.control-segment button,
+.reset-control {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  color: var(--app-text);
+  background: var(--app-control-bg);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.transport-controls button {
+  flex: 1;
+}
+
+.transport-controls button:first-of-type {
+  background: linear-gradient(
+    135deg,
+    var(--app-accent),
+    var(--app-accent-dark)
+  );
+  border-color: transparent;
+  color: #07130c;
+}
+
+.transport-controls button:hover,
+.control-segment button:hover,
+.reset-control:hover {
+  background: var(--app-control-hover);
+}
+
+.control-segment button {
+  flex: 1;
+}
+
+.control-segment button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    var(--app-accent),
+    var(--app-accent-dark)
+  );
+  color: #07130c;
+  box-shadow: 0 4px 14px var(--app-accent-glow);
+}
+
+.reset-control {
+  width: 100%;
+  margin: 2px 0 14px;
+}
+
+.control-hotkeys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.control-hotkeys legend {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.control-hotkeys span {
+  display: contents;
+}
+
+kbd {
+  min-width: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  color: var(--app-text);
+  background: var(--app-keyboard-bg);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+    </style>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="app-root is-horizontal" id="appRoot">
+      <div class="frame-shell" id="frameShell">
+        <div class="app-header">
+          <h1 id="appTitle">Цифровое бессмертие: что останется от человека после смерти?</h1>
+          <output class="step-indicator" id="stepIndicator" aria-live="polite"
+            >Слайд 1 / 6</output
+          >
+        </div>
+
+        <main
+          class="workspace"
+          id="workspace"
+          aria-label="Основная область приложения"
+        >
+          <div class="stage" id="stage">
+            <div class="visual-frame" id="visualFrame">
+              <canvas id="sceneCanvas">Анимированная визуализация</canvas>
+              <div class="scene-host" id="sceneHost" aria-live="off"></div>
+              <button
+                class="controls-button"
+                id="controlsButton"
+                type="button"
+                aria-label="Открыть управление слайдами"
+                aria-haspopup="dialog"
+                aria-controls="controlDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 7h16M4 12h16M4 17h16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="subtitle-window" id="subtitleWindow">
+            <div class="subtitle-caption">Текущий слайд</div>
+            <div class="subtitle-content">
+              <span class="subtitle-glass-text"
+                ><span id="subtitleText" aria-live="polite"></span
+              ></span>
+            </div>
+            <p class="additional-text" id="additionalText" hidden></p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div
+  class="control-modal-backdrop"
+  id="controlBackdrop"
+  hidden
+  aria-hidden="true"
+>
+  <dialog
+    class="control-modal"
+    id="controlDialog"
+    open
+    aria-modal="true"
+    aria-labelledby="controlTitle"
+    tabindex="-1"
+  >
+    <div class="control-modal-header">
+      <h2 id="controlTitle">Управление слайдами</h2>
+      <button
+        class="modal-close"
+        id="closeControlButton"
+        type="button"
+        aria-label="Закрыть окно управления"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <p class="control-step" id="controlStepLabel">Слайд 1 / 6</p>
+
+    <fieldset class="transport-controls">
+      <legend>Воспроизведение и навигация</legend>
+      <button id="playToggleButton" type="button" data-control-action="play">
+        Пуск
+      </button>
+      <button
+        id="previousStepButton"
+        type="button"
+        data-control-action="previous"
+      >
+        ← Назад
+      </button>
+      <button id="nextStepButton" type="button" data-control-action="next">
+        Вперёд →
+      </button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Автоматическое переключение</legend>
+      <button
+        id="autoModeButton"
+        type="button"
+        data-mode="auto"
+        aria-pressed="true"
+      >
+        AUTO
+      </button>
+      <button
+        id="stepModeButton"
+        type="button"
+        data-mode="step"
+        aria-pressed="false"
+      >
+        STEP
+      </button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Скорость воспроизведения</legend>
+      <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+<button type="button" data-speed="1" aria-pressed="true">1×</button>
+<button type="button" data-speed="2" aria-pressed="false">2×</button>
+    </fieldset>
+
+    <fieldset class="control-segment">
+      <legend>Ориентация окна</legend>
+      <button
+        id="verticalModeButton"
+        type="button"
+        data-orientation="vertical"
+        aria-pressed="false"
+      >
+        Вертикальная
+      </button>
+      <button
+        id="horizontalModeButton"
+        type="button"
+        data-orientation="horizontal"
+        aria-pressed="true"
+      >
+        Горизонтальная
+      </button>
+    </fieldset>
+
+    <button
+      class="reset-control"
+      id="resetButton"
+      type="button"
+      data-control-action="reset"
+    >
+      Сбросить воспроизведение
+    </button>
+
+    <fieldset class="control-hotkeys">
+      <legend>Горячие клавиши</legend>
+      <span><kbd>Space</kbd> скрыть или показать кнопку управления</span>
+      <span><kbd>←</kbd> предыдущий слайд</span>
+      <span><kbd>→</kbd> следующий слайд</span>
+      <span><kbd>R</kbd> сбросить</span>
+      <span><kbd>S</kbd> AUTO / STEP</span>
+      <span><kbd>V</kbd> вертикальный / горизонтальный режим</span>
+      <span><kbd>Esc</kbd> закрыть окно</span>
+    </fieldset>
+  </dialog>
+</div>
+
+    <script>
+      const APP_CONFIG = {"steps":[{"heading":"Цифровая память","additional_text":"После человека могут остаться фотографии, записи, письма, публикации и другие цифровые материалы. Это фрагменты биографии, а не сохранённое сознание.","subtitle":"Цифровой архив сохраняет данные, а не самого человека."},{"heading":"Как работает имитация","additional_text":"Модель может анализировать доступные тексты и записи, а затем создавать новые ответы в похожем стиле. Это генерация по данным, а не возвращение исходного человека.","subtitle":"Похожий стиль общения не доказывает продолжение личности."},{"heading":"Что называют цифровым двойником","additional_text":"Сервисы цифрового посмертного взаимодействия могут имитировать манеру речи или образ собеседника. Их возможности ограничены полнотой данных и устройством модели.","subtitle":"Имитация может выглядеть убедительно, оставаясь реконструкцией."},{"heading":"Согласие и права на данные","additional_text":"Для создания и использования такой модели важны заранее выраженная воля человека, права на материалы и интересы живых людей, чьи данные попали в архив.","subtitle":"Наличие данных не означает согласия на их любое использование."},{"heading":"Этические риски","additional_text":"Непрозрачная имитация может вводить в заблуждение, затруднять эмоциональные границы или коммерчески использовать чужой образ. Нужны понятные ограничения.","subtitle":"Прозрачность и добровольность важнее технологического эффекта."},{"heading":"Правила цифрового наследия","additional_text":"Полезно заранее определить, какие аккаунты закрыть, какие материалы сохранить и кто сможет ими распорядиться. Правила сервисов и законы различаются.","subtitle":"Цифровое наследие требует заранее понятных решений."},{"heading":"Память не равна бессмертию","additional_text":"Технологии могут сохранить и переосмыслить цифровые следы, но не подтверждают перенос субъективного опыта или сознания.","subtitle":"Архив продлевает доступ к материалам, а не жизнь."}],"palette":{"background":"#0F0F13","panel":"rgba(26, 26, 32, 0.92)","accent":"#2EAC65","accent_dark":"#1E7A47","text":"#FFFFFF","muted_text":"#A0A0A0","subtitle_glass_color":"#111820","grid_line":"rgba(255, 255, 255, 0.055)","frame_border":"rgba(46, 172, 101, 0.35)","modal_scrim":"rgba(0, 0, 0, 0.58)","border":"rgba(255, 255, 255, 0.12)","control_background":"rgba(255, 255, 255, 0.07)","control_hover":"rgba(255, 255, 255, 0.13)","keyboard_background":"rgba(255, 255, 255, 0.06)","danger":"#E5484D","accent_soft":"rgba(46, 172, 101, 0.15)","accent_glow":"rgba(46, 172, 101, 0.12)","dialog_shadow":"rgba(0, 0, 0, 0.62)"},"visualizationFit":"contain","subtitleGlassOpacity":0.24,"timing":{"autoStartDelayMs":500,"transitionMs":600,"autoStepIntervalMs":5000,"speeds":[0.5,1,2],"defaultSpeed":1,"minSteps":6,"maxSteps":10},"behavior":{"defaultMode":"auto","defaultOrientation":"auto"}};
+      /* Цифровое бессмертие — v3 Canvas-сцена: семь слайдов, разные композиции. */
+(() => {
+  "use strict";
+
+  const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const TAU = Math.PI * 2;
+  const RESTART_MS = 700;
+
+  const FALLBACK = {
+    accent: "#2EAC65",
+    accent_dark: "#1E7A47",
+    text: "#FFFFFF",
+    muted_text: "#A0A0A0",
+    panel: "rgba(26, 26, 32, 0.92)",
+    border: "rgba(255, 255, 255, 0.12)",
+    danger: "#E5484D",
+    accent_soft: "rgba(46, 172, 101, 0.15)",
+    accent_glow: "rgba(46, 172, 101, 0.12)",
+    background: "#0F0F13",
+  };
+
+  /* ---------- математика и easing ---------- */
+
+  const clamp01 = (v) => (v < 0 ? 0 : Math.min(v, 1));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeInOut = (t) => {
+    const x = clamp01(t);
+    return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  };
+  const reveal = (local, delay, dur) => clamp01((local - delay) / dur);
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = Math.trunc(a);
+      a = Math.trunc(a + 0x6d2b79f5);
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- текст ---------- */
+
+  function setFont(ctx, size, weight) {
+    ctx.font = (weight || 400) + " " + Math.max(1, size) + "px " + FONT;
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? line + " " + word : word;
+      if (!line || ctx.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+      } else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function fitText(ctx, text, maxWidth, maxLines, startSize, minSize, weight) {
+    let size = Math.max(minSize, startSize);
+    for (;;) {
+      setFont(ctx, size, weight);
+      const lines = wrapText(ctx, text, maxWidth);
+      if (lines.length <= maxLines || size <= minSize)
+        return { lines, size };
+      size -= Math.max(1, Math.round(size * 0.06));
+    }
+  }
+
+  /* ---------- примитивы ---------- */
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function card(ctx, pal, x, y, w, h, opts) {
+    const o = opts || {};
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+    roundRect(ctx, x, y, w, h, o.radius === undefined ? 14 : o.radius);
+    ctx.fillStyle = o.fill || pal.panel;
+    ctx.fill();
+    ctx.lineWidth = o.lineWidth || 1.4;
+    if (o.glow) {
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 20;
+    }
+    ctx.strokeStyle = o.accent ? pal.accent : pal.border;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function dashedLine(ctx, x1, y1, x2, y2, dash, offset, alpha, color, width) {
+    ctx.save();
+    ctx.globalAlpha *= alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1.4;
+    ctx.setLineDash(dash || [6, 6]);
+    ctx.lineDashOffset = offset || 0;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function dot(ctx, color, x, y, r, alpha, glow) {
+    ctx.save();
+    ctx.globalAlpha *= alpha === undefined ? 1 : alpha;
+    if (glow) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = glow;
+    }
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function arrowHead(ctx, pal, x, y, angle, size, alpha, color) {
+    ctx.save();
+    ctx.globalAlpha *= alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = color || pal.accent;
+    const s = size || 7;
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.4 * Math.cos(angle), y + s * 0.4 * Math.sin(angle));
+    ctx.lineTo(x - s * Math.cos(angle - 0.45), y - s * Math.sin(angle - 0.45));
+    ctx.lineTo(x - s * Math.cos(angle + 0.45), y - s * Math.sin(angle + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function quadPoint(p0, p1, p2, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+      y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y,
+    };
+  }
+
+  /* Частицы, бегущие по отрезку. */
+  function flowDots(ctx, env, x1, y1, x2, y2, opts) {
+    const o = opts || {};
+    const count = o.count || 4;
+    const period = o.period || 1500;
+    const phase = o.phase || 0;
+    for (let k = 0; k < count; k += 1) {
+      const p = (((env.time + phase) % period) / period + k / count) % 1;
+      const edge = clamp01(Math.min(p, 1 - p) * 6);
+      const x = lerp(x1, x2, p);
+      const y = lerp(y1, y2, p);
+      dot(ctx, env.pal.accent, x, y, o.r || 2.6, edge * (o.alpha || 0.85), 8);
+    }
+  }
+
+  /* Частицы, бегущие по кривой-спице. */
+  function flowDotsCurve(ctx, env, p0, p1, p2, opts) {
+    const o = opts || {};
+    const count = o.count || 3;
+    const period = o.period || 2200;
+    const phase = o.phase || 0;
+    const forward = o.forward !== false;
+    for (let k = 0; k < count; k += 1) {
+      let p = (((env.time + phase) % period) / period + k / count) % 1;
+      if (!forward) p = 1 - p;
+      const edge = clamp01(Math.min(p, 1 - p) * 6);
+      const pt = quadPoint(p0, p1, p2, p);
+      dot(ctx, env.pal.accent, pt.x, pt.y, o.r || 2.4, edge * (o.alpha || 0.9), 8);
+    }
+  }
+
+  /* ---------- иконки (линейные, внутри квадрата s) ---------- */
+
+  function drawIcon(ctx, name, cx, cy, s, color, lw, opts) {
+    const o = opts || {};
+    const r = s / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || Math.max(1.3, s * 0.08);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    switch (name) {
+      case "photo": {
+        roundRect(ctx, cx - r, cy - r * 0.72, 2 * r, r * 1.44, r * 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.42, cy - r * 0.26, r * 0.16, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.68, cy + r * 0.5);
+        ctx.lineTo(cx - r * 0.1, cy - r * 0.12);
+        ctx.lineTo(cx + r * 0.32, cy + r * 0.3);
+        ctx.lineTo(cx + r * 0.68, cy + r * 0.02);
+        ctx.stroke();
+        break;
+      }
+      case "doc": {
+        roundRect(ctx, cx - r * 0.55, cy - r * 0.7, r * 1.1, r * 1.4, r * 0.14);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.3, cy - r * 0.18);
+        ctx.lineTo(cx + r * 0.3, cy - r * 0.18);
+        ctx.moveTo(cx - r * 0.3, cy + r * 0.14);
+        ctx.lineTo(cx + r * 0.12, cy + r * 0.14);
+        ctx.stroke();
+        break;
+      }
+      case "docs": {
+        roundRect(ctx, cx - r * 0.66, cy - r * 0.5, r * 1.1, r * 1.3, r * 0.12);
+        ctx.stroke();
+        roundRect(ctx, cx - r * 0.44, cy - r * 0.66, r * 1.1, r * 1.3, r * 0.12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.2, cy - r * 0.3);
+        ctx.lineTo(cx + r * 0.36, cy - r * 0.3);
+        ctx.moveTo(cx - r * 0.2, cy - r * 0.02);
+        ctx.lineTo(cx + r * 0.36, cy - r * 0.02);
+        ctx.moveTo(cx - r * 0.2, cy + r * 0.26);
+        ctx.lineTo(cx + r * 0.2, cy + r * 0.26);
+        ctx.stroke();
+        break;
+      }
+      case "audio": {
+        const bars = [-0.62, -0.34, -0.06, 0.22, 0.5];
+        const amps = [0.34, 0.72, 0.5, 0.86, 0.4];
+        for (let i = 0; i < bars.length; i += 1) {
+          const hgt = r * amps[i] * (o.animate ? 0.72 + 0.28 * Math.sin((o.time || 0) / 260 + i * 1.3) : 1);
+          ctx.moveTo(cx + bars[i] * r, cy + hgt / 2);
+          ctx.lineTo(cx + bars[i] * r, cy - hgt / 2);
+        }
+        ctx.stroke();
+        break;
+      }
+      case "user": {
+        ctx.arc(cx, cy - r * 0.3, r * 0.34, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.72, r * 0.62, Math.PI, TAU);
+        ctx.stroke();
+        break;
+      }
+      case "users": {
+        ctx.arc(cx - r * 0.18, cy - r * 0.34, r * 0.3, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.18, cy + r * 0.68, r * 0.56, Math.PI, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + r * 0.44, cy - r * 0.16, r * 0.2, 0, TAU);
+        ctx.stroke();
+        break;
+      }
+      case "pen": {
+        ctx.moveTo(cx - r * 0.55, cy + r * 0.55);
+        ctx.lineTo(cx + r * 0.35, cy - r * 0.35);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.08, cy - r * 0.62);
+        ctx.lineTo(cx + r * 0.62, cy - r * 0.08);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.62, cy + r * 0.62);
+        ctx.lineTo(cx - r * 0.34, cy + r * 0.5);
+        ctx.lineTo(cx - r * 0.5, cy + r * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
+      case "server": {
+        roundRect(ctx, cx - r * 0.62, cy - r * 0.58, r * 1.24, r * 1.16, r * 0.16);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.62, cy);
+        ctx.lineTo(cx + r * 0.62, cy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.34, cy - r * 0.28, r * 0.1, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.34, cy + r * 0.28, r * 0.1, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.08, cy - r * 0.28);
+        ctx.lineTo(cx + r * 0.4, cy - r * 0.28);
+        ctx.moveTo(cx - r * 0.08, cy + r * 0.28);
+        ctx.lineTo(cx + r * 0.4, cy + r * 0.28);
+        ctx.stroke();
+        break;
+      }
+      case "eye": {
+        ctx.moveTo(cx - r, cy);
+        ctx.quadraticCurveTo(cx, cy - r * 0.8, cx + r, cy);
+        ctx.quadraticCurveTo(cx, cy + r * 0.8, cx - r, cy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.26, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case "lock": {
+        roundRect(ctx, cx - r * 0.52, cy - r * 0.02, r * 1.04, r * 0.86, r * 0.16);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.04, r * 0.3, Math.PI, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.36, r * 0.09, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case "check": {
+        ctx.arc(cx, cy, r * 0.78, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.34, cy + r * 0.02);
+        ctx.lineTo(cx - r * 0.06, cy + r * 0.3);
+        ctx.lineTo(cx + r * 0.38, cy - r * 0.28);
+        ctx.stroke();
+        break;
+      }
+      case "power": {
+        ctx.arc(cx, cy + r * 0.12, r * 0.62, Math.PI * 0.82, Math.PI * 2.18);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r * 0.5);
+        ctx.lineTo(cx, cy + r * 0.1);
+        ctx.stroke();
+        break;
+      }
+      case "bubble": {
+        roundRect(ctx, cx - r * 0.86, cy - r * 0.6, r * 1.72, r * 1.06, r * 0.24);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.3, cy + r * 0.44);
+        ctx.lineTo(cx - r * 0.44, cy + r * 0.72);
+        ctx.lineTo(cx - r * 0.06, cy + r * 0.46);
+        ctx.stroke();
+        const tw = o.time || 0;
+        for (let i = 0; i < 3; i += 1) {
+          const a = 0.25 + 0.75 * Math.max(0, Math.sin(tw / 320 + i * 1.05));
+          dot(ctx, color, cx - r * 0.28 + i * r * 0.28, cy - r * 0.08, r * 0.11, a);
+        }
+        break;
+      }
+      case "brain": {
+        for (let i = 0; i < 6; i += 1) {
+          const a = -Math.PI / 2 + (TAU * i) / 6;
+          const px = cx + Math.cos(a) * r * 0.72;
+          const py = cy + Math.sin(a) * r * 0.72;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        const inner = [
+          { x: cx, y: cy - r * 0.3 },
+          { x: cx - r * 0.28, y: cy + r * 0.05 },
+          { x: cx + r * 0.28, y: cy + r * 0.05 },
+          { x: cx, y: cy + r * 0.38 },
+        ];
+        ctx.beginPath();
+        ctx.moveTo(inner[0].x, inner[0].y);
+        ctx.lineTo(inner[1].x, inner[1].y);
+        ctx.lineTo(inner[2].x, inner[2].y);
+        ctx.lineTo(inner[3].x, inner[3].y);
+        ctx.moveTo(inner[1].x, inner[1].y);
+        ctx.lineTo(inner[2].x, inner[2].y);
+        ctx.moveTo(inner[0].x, inner[0].y);
+        ctx.lineTo(inner[2].x, inner[2].y);
+        ctx.stroke();
+        for (const p of inner) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 0.09, 0, TAU);
+          ctx.fill();
+        }
+        break;
+      }
+      case "list": {
+        for (let i = -1; i <= 1; i += 1) {
+          ctx.beginPath();
+          ctx.arc(cx - r * 0.62, cy + i * r * 0.42, r * 0.1, 0, TAU);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.34, cy + i * r * 0.42);
+          ctx.lineTo(cx + r * 0.66, cy + i * r * 0.42);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "sliders": {
+        for (let i = -1; i <= 1; i += 2) {
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.7, cy + i * r * 0.3);
+          ctx.lineTo(cx + r * 0.7, cy + i * r * 0.3);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + (i === -1 ? -r * 0.2 : r * 0.24), cy + i * r * 0.3, r * 0.17, 0, TAU);
+          ctx.fill();
+        }
+        break;
+      }
+      case "key": {
+        ctx.arc(cx - r * 0.34, cy, r * 0.3, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.06, cy);
+        ctx.lineTo(cx + r * 0.68, cy);
+        ctx.moveTo(cx + r * 0.42, cy);
+        ctx.lineTo(cx + r * 0.42, cy + r * 0.3);
+        ctx.moveTo(cx + r * 0.68, cy);
+        ctx.lineTo(cx + r * 0.68, cy + r * 0.24);
+        ctx.stroke();
+        break;
+      }
+      case "shield": {
+        ctx.moveTo(cx, cy - r * 0.74);
+        ctx.lineTo(cx + r * 0.56, cy - r * 0.46);
+        ctx.lineTo(cx + r * 0.56, cy + r * 0.1);
+        ctx.quadraticCurveTo(cx + r * 0.5, cy + r * 0.56, cx, cy + r * 0.78);
+        ctx.quadraticCurveTo(cx - r * 0.5, cy + r * 0.56, cx - r * 0.56, cy + r * 0.1);
+        ctx.lineTo(cx - r * 0.56, cy - r * 0.46);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.24, cy - r * 0.04);
+        ctx.lineTo(cx - r * 0.02, cy + r * 0.2);
+        ctx.lineTo(cx + r * 0.28, cy - r * 0.24);
+        ctx.stroke();
+        break;
+      }
+      default: {
+        ctx.arc(cx, cy, r * 0.4, 0, TAU);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function badge(ctx, pal, cx, cy, radius, name, opts) {
+    const o = opts || {};
+    ctx.save();
+    if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TAU);
+    ctx.fillStyle = o.fill || pal.accent_soft;
+    if (o.glow) {
+      ctx.shadowColor = pal.accent_glow;
+      ctx.shadowBlur = 18;
+    }
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = o.accent ? pal.accent : "rgba(46, 172, 101, 0.4)";
+    ctx.stroke();
+    drawIcon(ctx, name, cx, cy, radius * 1.15, pal.accent, Math.max(1.3, radius * 0.11), o);
+    ctx.restore();
+  }
+
+  /* Пояс человека: круг головы + плечи. Только путь. */
+  function personPath(ctx, cx, cy, s) {
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.3 * s, 0.21 * s, 0, TAU);
+    ctx.moveTo(cx - 0.5 * s, cy + 0.5 * s);
+    ctx.quadraticCurveTo(cx - 0.52 * s, cy - 0.02 * s, cx - 0.15 * s, cy - 0.07 * s);
+    ctx.quadraticCurveTo(cx, cy - 0.11 * s, cx + 0.15 * s, cy - 0.07 * s);
+    ctx.quadraticCurveTo(cx + 0.52 * s, cy - 0.02 * s, cx + 0.5 * s, cy + 0.5 * s);
+    ctx.closePath();
+  }
+
+  /* Подпись «заголовок + пояснение» с выравниванием. Возвращает высоту. */
+  function labelBlock(ctx, env, cx, y, title, sub, maxW, opts) {
+    const o = opts || {};
+    const size = o.size || Math.max(12.5, Math.min(env.w, env.h) * 0.026);
+    const subSize = Math.max(10, size * 0.82);
+    ctx.save();
+    ctx.globalAlpha *= o.alpha === undefined ? 1 : o.alpha;
+    ctx.textAlign = o.align || "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = o.titleColor || env.pal.text;
+    const tFit = fitText(ctx, title, maxW, 1, size, 11, 800);
+    ctx.fillText(tFit.lines[0], cx, y);
+    const tH = tFit.size * 1.25;
+    const sFit = fitText(ctx, sub, maxW, 2, subSize, 9.5, 400);
+    ctx.fillStyle = o.subColor || env.pal.muted_text;
+    sFit.lines.forEach((line, i) =>
+      ctx.fillText(line, cx, y + tH + i * sFit.size * 1.3),
+    );
+    ctx.restore();
+    return tH + sFit.lines.length * sFit.size * 1.3;
+  }
+
+  /* Измерение высоты блока подписи. */
+  function labelBlockHeight(ctx, env, title, sub, maxW, size) {
+    const sz = size || Math.max(12.5, Math.min(env.w, env.h) * 0.026);
+    const subSize = Math.max(10, sz * 0.82);
+    const tFit = fitText(ctx, title, maxW, 1, sz, 11, 800);
+    const sFit = fitText(ctx, sub, maxW, 2, subSize, 9.5, 400);
+    return tFit.size * 1.25 + sFit.lines.length * sFit.size * 1.3;
+  }
+
+  /* Подпись, прикреплённая нижней границей к bottomY. */
+  function labelBlockAbove(ctx, env, cx, bottomY, title, sub, maxW, opts) {
+    const o = opts || {};
+    const size = o.size || Math.max(12.5, Math.min(env.w, env.h) * 0.026);
+    const blockH = labelBlockHeight(ctx, env, title, sub, maxW, size);
+    return labelBlock(ctx, env, cx, bottomY - blockH, title, sub, maxW, { ...o, size });
+  }
+
+  /* ---------- время слайда ---------- */
+
+  const seenSteps = new Map();
+  let lastElapsed = -1;
+
+  function computeLocal(frame) {
+    const t = frame.elapsedMs;
+    if (t < lastElapsed) seenSteps.clear();
+    lastElapsed = t;
+    const idx = frame.stepIndex;
+    const stored = seenSteps.get(idx);
+    const inTransition = frame.fromStepIndex !== frame.toStepIndex;
+    if (inTransition && idx === frame.toStepIndex) {
+      if (stored === undefined || stored > t || t - stored > RESTART_MS)
+        seenSteps.set(idx, t);
+    } else if (stored === undefined) {
+      seenSteps.set(idx, t);
+    }
+    return Math.max(0, t - seenSteps.get(idx));
+  }
+
+  /* ---------- заголовок слайда (heading — главный заголовок) ---------- */
+
+  function drawHeading(ctx, env) {
+    const { pal, step, local, w, h, isVertical } = env;
+    const k = easeOutCubic(reveal(local, 0, 480));
+    const maxW = w * (isVertical ? 0.88 : 0.8);
+    const maxSize = Math.min(w * 0.075, h * 0.085, 46);
+    const minSize = Math.max(15, Math.min(w, h) * 0.03);
+    const fit = fitText(ctx, step.heading, maxW, 2, maxSize, minSize, 800);
+    const headTop = h * (isVertical ? 0.055 : 0.075);
+    const lineH = fit.size * 1.16;
+    const totalH = fit.lines.length * lineH;
+    ctx.save();
+    ctx.globalAlpha *= k;
+    ctx.translate(0, (1 - k) * 12);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = pal.text;
+    setFont(ctx, fit.size, 800);
+    fit.lines.forEach((line, i) =>
+      ctx.fillText(line, w / 2, headTop + i * lineH),
+    );
+    const uw = Math.min(maxW * 0.24, fit.size * 3.4);
+    const uh = Math.max(3, fit.size * 0.09);
+    const uy = headTop + totalH + Math.max(6, fit.size * 0.26);
+    roundRect(ctx, w / 2 - (uw * k) / 2, uy, uw * k, uh, uh / 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
+    ctx.restore();
+    return uy + uh + h * 0.018;
+  }
+
+  /* ---------- фоновые частицы ---------- */
+
+  function paintAmbient(ctx, env) {
+    const { w, h, pal, time } = env;
+    const rnd = mulberry32(77);
+    ctx.save();
+    ctx.fillStyle = pal.text;
+    for (let i = 0; i < 16; i += 1) {
+      const bx = rnd() * w;
+      const baseY = rnd() * h;
+      const speed = 5 + rnd() * 13;
+      const y = (((baseY - time * 0.001 * speed) % h) + h) % h;
+      const tw = 0.04 + 0.05 * (0.5 + 0.5 * Math.sin(time / 1000 + i * 1.9));
+      ctx.globalAlpha = tw;
+      ctx.beginPath();
+      ctx.arc(bx, y, 1 + rnd() * 1.3, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ================================================================== */
+  /* Слайд 1. Цифровая память: полка материалов, человек — пунктиром.  */
+  /* ================================================================== */
+
+  function slide1(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const items = [
+      { icon: "photo", title: "Фото и видео", sub: "Визуальные воспоминания" },
+      { icon: "doc", title: "Тексты", sub: "Письма и публикации" },
+      { icon: "audio", title: "Аудио", sub: "Голосовые записи" },
+      { icon: "user", title: "Аккаунты", sub: "Профили и переписка" },
+    ];
+
+    const tileW = isVertical ? w * 0.205 : w * 0.2;
+    const tileH = isVertical ? h * 0.15 : h * 0.22;
+    const shelfY = z.contentTop + tileH / 2 + h * 0.012;
+    const xs = isVertical
+      ? [w * 0.16, w * 0.385, w * 0.615, w * 0.84]
+      : [w * 0.155, w * 0.385, w * 0.615, w * 0.845];
+    const silS = Math.min(w, h) * (isVertical ? 0.165 : 0.2);
+    const silY = isVertical ? h * 0.76 : h * 0.67;
+    const silX = w * 0.5;
+
+    /* силуэт человека — пунктир, «архив хранит данные, а не человека» */
+    const kSil = easeOutCubic(reveal(local, 900, 520));
+    ctx.save();
+    ctx.globalAlpha *= 0.55 * kSil;
+    ctx.setLineDash([7, 7]);
+    ctx.lineDashOffset = -(time * 0.012) % 14;
+    ctx.strokeStyle = pal.muted_text;
+    ctx.lineWidth = 2;
+    personPath(ctx, silX, silY, silS);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pal.accent_soft;
+    ctx.globalAlpha *= 0.5;
+    personPath(ctx, silX, silY, silS);
+    ctx.fill();
+    ctx.restore();
+
+    /* мягкое «отражение» под силуэтом */
+    ctx.save();
+    ctx.globalAlpha *= 0.3 * kSil;
+    ctx.fillStyle = pal.accent_glow;
+    ctx.beginPath();
+    ctx.ellipse(silX, silY + silS * 0.62, silS * 0.9, silS * 0.16, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    /* пунктирные «капли» от полки к силуэту */
+    for (let i = 0; i < items.length; i += 1) {
+      const k = easeOutCubic(reveal(local, 200 + i * 130, 420));
+      if (k <= 0.02) continue;
+      dashedLine(
+        ctx,
+        xs[i],
+        shelfY + tileH / 2,
+        silX + (xs[i] - w / 2) * 0.35,
+        silY - silS * 0.55,
+        [3, 7],
+        -(time * 0.02) % 10,
+        0.3 * k,
+        pal.muted_text,
+        1.2,
+      );
+    }
+
+    /* полка материалов */
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const k = easeOutCubic(reveal(local, 120 + i * 120, 460));
+      if (k <= 0.02) continue;
+      const bob = Math.sin(time / 1300 + i * 1.4) * h * 0.005;
+      const x = xs[i] - tileW / 2;
+      const y = shelfY - tileH / 2 + bob;
+      ctx.save();
+      ctx.globalAlpha *= k;
+      card(ctx, pal, x, y, tileW, tileH, { alpha: k });
+      const iconR = Math.min(tileW, tileH) * (isVertical ? 0.19 : 0.15);
+      badge(ctx, pal, xs[i], y + tileH * 0.28, iconR, item.icon, {
+        alpha: k,
+        glow: true,
+        animate: true,
+        time,
+      });
+      labelBlock(ctx, env, xs[i], y + tileH * 0.56, item.title, item.sub, tileW * 0.88, {
+        alpha: k,
+        size: Math.max(11.5, Math.min(w, h) * 0.021),
+      });
+      ctx.restore();
+    }
+  }
+
+  /* ================================================================== */
+  /* Слайд 2. Как работает имитация: конвейер архив-модель-ответ.        */
+  /* ================================================================== */
+
+  function slide2(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const nodes = [
+      { icon: "docs", title: "Архив", sub: "Доступные материалы" },
+      { icon: "brain", title: "Модель", sub: "Выявление закономерностей" },
+      { icon: "bubble", title: "Ответ", sub: "Сгенерированный текст" },
+    ];
+    const kAll = easeOutCubic(reveal(local, 140, 520));
+
+    if (!isVertical) {
+      const cw = w * 0.235;
+      const ch = h * 0.36;
+      const cy = Math.max(
+        z.contentTop + ch / 2 + h * 0.01,
+        (z.contentTop + h * 0.94) / 2,
+      );
+      const cxs = [w * 0.17, w * 0.5, w * 0.83];
+      for (let i = 0; i < 3; i += 1) {
+        const node = nodes[i];
+        const k = easeOutCubic(reveal(local, 140 + i * 240, 480));
+        if (k <= 0.02) continue;
+        card(ctx, pal, cxs[i] - cw / 2, cy - ch / 2, cw, ch, {
+          alpha: k,
+          glow: i === 1,
+        });
+        badge(ctx, pal, cxs[i], cy - ch * 0.26, Math.min(cw, ch) * 0.15, node.icon, {
+          alpha: k,
+          glow: i === 1,
+          time,
+          animate: true,
+        });
+        labelBlock(ctx, env, cxs[i], cy - ch * 0.05, node.title, node.sub, cw * 0.84, {
+          alpha: k,
+          size: Math.max(14, Math.min(w, h) * 0.027),
+        });
+      }
+      for (let i = 0; i < 2; i += 1) {
+        const x1 = cxs[i] + cw / 2 + 6;
+        const x2 = cxs[i + 1] - cw / 2 - 6;
+        dashedLine(ctx, x1, cy, x2, cy, [5, 6], -(time * 0.02) % 11, 0.6, pal.muted_text, 1.5);
+        flowDots(ctx, env, x1, cy, x2, cy, { count: 5, period: 1600, phase: i * 700, r: 3 });
+        arrowHead(ctx, pal, x2, cy, 0, 8, kAll);
+      }
+      /* конвейер сгенерированных фрагментов под карточками */
+      const convY = Math.min(cy + ch / 2 + h * 0.045, h * 0.84);
+      const convX1 = w * 0.12;
+      const convX2 = w * 0.88;
+      dashedLine(ctx, convX1, convY, convX2, convY, [2, 9], -(time * 0.025) % 11, 0.4 * kAll, pal.muted_text, 1.2);
+      flowDots(ctx, env, convX1, convY, convX2, convY, { count: 7, period: 2800, r: 1.9, alpha: 0.7 });
+      arrowHead(ctx, pal, convX2, convY, 0, 7, 0.4 * kAll, pal.muted_text);
+    } else {
+      /* портрет: архив в верхней полосе, модель и ответ — в нижней */
+      const tw = w * 0.72;
+      const th = h * 0.052;
+      const topY = z.contentTop + th / 2 + h * 0.002;
+      const bw = w * 0.42;
+      const bh = h * 0.115;
+      const by = h * 0.79;
+      const bx1 = w * 0.25;
+      const bx2 = w * 0.75;
+
+      const k0 = easeOutCubic(reveal(local, 140, 480));
+      const k1 = easeOutCubic(reveal(local, 380, 480));
+      const k2 = easeOutCubic(reveal(local, 620, 480));
+
+      /* архив сверху */
+      if (k0 > 0.02) {
+        card(ctx, pal, w / 2 - tw / 2, topY - th / 2, tw, th, { alpha: k0 });
+        const iconR = th * 0.32;
+        badge(ctx, pal, w / 2 - tw / 2 + th * 0.52, topY, iconR, nodes[0].icon, {
+          alpha: k0,
+          time,
+          animate: true,
+        });
+        const tx = w / 2 - tw / 2 + th * 0.95;
+        labelBlock(ctx, env, tx + (w - tx) / 2 - th * 0.4, topY - th * 0.32, nodes[0].title, nodes[0].sub, tw * 0.62, {
+          alpha: k0,
+          size: Math.max(12, Math.min(w, h) * 0.021),
+        });
+      }
+
+      /* связи архива, уходящие «за стекло» субтитров */
+      for (const lx of [w * 0.36, w * 0.64]) {
+        dashedLine(ctx, lx, topY + th / 2, lx, h * 0.4, [3, 7], -(time * 0.02) % 10, 0.35 * k0, pal.muted_text, 1.2);
+      }
+
+      /* модель и ответ внизу */
+      const bottoms = [
+        { node: nodes[1], x: bx1, k: k1 },
+        { node: nodes[2], x: bx2, k: k2 },
+      ];
+      for (const item of bottoms) {
+        if (item.k <= 0.02) continue;
+        card(ctx, pal, item.x - bw / 2, by - bh / 2, bw, bh, { alpha: item.k, glow: item.node.icon === "brain" });
+        badge(ctx, pal, item.x, by - bh * 0.27, Math.min(bw, bh) * 0.17, item.node.icon, {
+          alpha: item.k,
+          glow: item.node.icon === "brain",
+          time,
+          animate: true,
+        });
+        labelBlock(ctx, env, item.x, by - bh * 0.03, item.node.title, item.node.sub, bw * 0.84, {
+          alpha: item.k,
+          size: Math.max(12.5, Math.min(w, h) * 0.022),
+        });
+      }
+      const hx1 = bx1 + bw / 2 + 3;
+      const hx2 = bx2 - bw / 2 - 3;
+      dashedLine(ctx, hx1, by, hx2, by, [4, 5], -(time * 0.02) % 9, 0.6, pal.muted_text, 1.5);
+      arrowHead(ctx, pal, hx2, by, 0, 7, kAll);
+      flowDots(ctx, env, hx1, by, hx2, by, { count: 2, period: 1400, r: 2.4 });
+
+      /* конвейер внизу */
+      const convY = Math.min(by + bh / 2 + h * 0.028, h * 0.925);
+      const convX1 = w * 0.1;
+      const convX2 = w * 0.9;
+      dashedLine(ctx, convX1, convY, convX2, convY, [2, 9], -(time * 0.025) % 11, 0.4 * kAll, pal.muted_text, 1.2);
+      flowDots(ctx, env, convX1, convY, convX2, convY, { count: 6, period: 2600, r: 1.9, alpha: 0.7 });
+      arrowHead(ctx, pal, convX2, convY, 0, 7, 0.4 * kAll, pal.muted_text);
+    }
+  }
+
+  /* ================================================================== */
+  /* Слайд 3. Цифровой двойник: оригинал и вероятностная реконструкция. */
+  /* ================================================================== */
+
+  function notEqualBadge(ctx, pal, cx, cy, r, alpha) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.fillStyle = pal.panel;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = pal.accent;
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.42, cy - r * 0.13);
+    ctx.lineTo(cx + r * 0.42, cy - r * 0.13);
+    ctx.moveTo(cx - r * 0.42, cy + r * 0.17);
+    ctx.lineTo(cx + r * 0.42, cy + r * 0.17);
+    ctx.moveTo(cx - r * 0.38, cy + r * 0.4);
+    ctx.lineTo(cx + r * 0.38, cy - r * 0.36);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function slide3(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const kAll = easeOutCubic(reveal(local, 160, 560));
+
+    if (!isVertical) {
+      const divX = w * 0.5;
+      dashedLine(ctx, divX, z.contentTop + h * 0.02, divX, h * 0.9, [6, 7], 0, 0.5 * kAll, pal.border, 1.6);
+      notEqualBadge(ctx, pal, divX, h * 0.5, Math.min(w, h) * 0.036, kAll);
+
+      const sS = Math.min(w, h) * 0.19;
+      const sx1 = w * 0.27;
+      const sx2 = w * 0.73;
+      const sy = h * 0.48;
+      const k1 = easeOutCubic(reveal(local, 240, 520));
+      ctx.save();
+      ctx.globalAlpha *= k1;
+      personPath(ctx, sx1, sy, sS);
+      ctx.fillStyle = pal.accent_soft;
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = pal.accent;
+      ctx.stroke();
+      ctx.restore();
+      labelBlock(ctx, env, sx1, h * 0.64, "Человек", "Уникальный жизненный опыт", w * 0.36, {
+        alpha: k1,
+        size: Math.max(14, Math.min(w, h) * 0.028),
+      });
+      /* сплошной «путь жизни» с вехами */
+      ctx.save();
+      ctx.globalAlpha *= 0.65 * k1;
+      ctx.strokeStyle = pal.text;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.13, h * 0.8);
+      ctx.lineTo(w * 0.41, h * 0.8);
+      ctx.stroke();
+      for (let i = 0; i < 4; i += 1) {
+        dot(ctx, pal.text, lerp(w * 0.15, w * 0.39, i / 3), h * 0.8, 3, k1 * 0.9, 0);
+      }
+      ctx.restore();
+
+      const k2 = easeOutCubic(reveal(local, 480, 560));
+      drawGhost(ctx, env, sx2, sy, sS, k2);
+      labelBlock(ctx, env, sx2, h * 0.64, "Модель", "Вероятностная реконструкция", w * 0.36, {
+        alpha: k2,
+        size: Math.max(14, Math.min(w, h) * 0.028),
+      });
+      /* фрагментарный «путь реконструкции» с разрывами */
+      ctx.save();
+      ctx.globalAlpha *= 0.55 * k2;
+      const rnd = mulberry32(312);
+      let px = w * 0.59;
+      while (px < w * 0.87) {
+        const seg = 0.012 * w + rnd() * 0.03 * w;
+        if (rnd() > 0.25) {
+          dashedLine(ctx, px, h * 0.8, px + seg, h * 0.8, [2, 4], 0, 0.9, pal.muted_text, 1.8);
+        }
+        px += seg + 0.012 * w * rnd();
+      }
+      for (let i = 0; i < 5; i += 1) {
+        const fx = lerp(w * 0.61, w * 0.85, i / 4) + rnd() * 8 - 4;
+        const flick = 0.3 + 0.7 * Math.max(0, Math.sin(time / 430 + i * 1.9));
+        dot(ctx, pal.accent, fx, h * 0.8 + (rnd() * 6 - 3), 2.2, k2 * flick, 5);
+      }
+      ctx.restore();
+    } else {
+      /* портрет: подписи в верхней полосе, фигуры — в нижней */
+      const capY = z.contentTop + h * 0.005;
+      const sS = Math.min(w, h) * 0.125;
+      const figY = h * 0.79;
+      const k1 = easeOutCubic(reveal(local, 240, 520));
+      const k2 = easeOutCubic(reveal(local, 480, 560));
+
+      labelBlock(ctx, env, w * 0.26, capY, "Человек", "Уникальный жизненный опыт", w * 0.42, {
+        alpha: k1,
+        size: Math.max(13, Math.min(w, h) * 0.024),
+      });
+      labelBlock(ctx, env, w * 0.74, capY, "Модель", "Вероятностная реконструкция", w * 0.42, {
+        alpha: k2,
+        size: Math.max(13, Math.min(w, h) * 0.024),
+      });
+
+      dashedLine(ctx, w * 0.5, h * 0.72, w * 0.5, h * 0.885, [6, 7], 0, 0.5 * kAll, pal.border, 1.6);
+      notEqualBadge(ctx, pal, w * 0.5, figY, Math.min(w, h) * 0.034, kAll);
+
+      ctx.save();
+      ctx.globalAlpha *= k1;
+      personPath(ctx, w * 0.28, figY, sS);
+      ctx.fillStyle = pal.accent_soft;
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = pal.accent;
+      ctx.stroke();
+      ctx.restore();
+      drawGhost(ctx, env, w * 0.72, figY, sS, k2);
+    }
+  }
+
+  /* «Призрачный» двойник: пунктир + смещённые копии + облако точек. */
+  function drawGhost(ctx, env, cx, cy, s, k) {
+    const { pal, time } = env;
+    if (k <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha *= k;
+    for (let i = 0; i < 3; i += 1) {
+      const ph = time / 1400 + i * 2.1;
+      const dx = Math.sin(ph) * s * 0.1;
+      const dy = Math.cos(ph * 0.8) * s * 0.05;
+      ctx.save();
+      ctx.globalAlpha *= 0.16;
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = pal.accent;
+      personPath(ctx, cx + dx, cy + dy, s);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.setLineDash([4, 6]);
+    ctx.lineDashOffset = -(time * 0.014) % 10;
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = pal.muted_text;
+    personPath(ctx, cx, cy, s);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const rnd = mulberry32(511);
+    const dots = 30;
+    for (let i = 0; i < dots; i += 1) {
+      const a = rnd() * TAU;
+      const layer = rnd();
+      const rr =
+        layer < 0.4
+          ? s * (0.19 + rnd() * 0.1)
+          : s * (0.5 + rnd() * 0.16);
+      const jitterA = a + Math.sin(time / 900 + i * 1.31) * 0.22;
+      const px = cx + Math.cos(jitterA) * rr;
+      const py = cy + (layer < 0.4 ? -0.3 * s : 0.08 * s) + Math.sin(jitterA) * rr * (layer < 0.4 ? 0.75 : 0.42);
+      const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(time / 460 + i * 1.7));
+      dot(ctx, pal.accent, px, py, 1.6 + rnd() * 1.3, pulse * 0.8, 6);
+    }
+    ctx.restore();
+  }
+
+  /* ================================================================== */
+  /* Слайд 4. Согласие и права: копия в центре внимания сторон.          */
+  /* ================================================================== */
+
+  function slide4(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const sides = [
+      { icon: "pen", title: "Автор данных", sub: "Воля и согласие" },
+      { icon: "users", title: "Близкие", sub: "Границы взаимодействия" },
+      { icon: "server", title: "Платформа", sub: "Правила и хранение" },
+      { icon: "eye", title: "Пользователь", sub: "Понимание имитации" },
+    ];
+
+    if (!isVertical) {
+      const cw = w * 0.21;
+      const ch = h * 0.15;
+      const topY = z.contentTop + ch / 2 + h * 0.015;
+      const botY = h * 0.82;
+      const hubW = w * 0.24;
+      const hubH = h * 0.135;
+      const hubX = w * 0.5;
+      const hubY = (topY + botY) / 2;
+      const positions = [
+        { x: w * 0.16, y: topY },
+        { x: w * 0.81, y: topY },
+        { x: w * 0.16, y: botY },
+        { x: w * 0.81, y: botY },
+      ];
+
+      for (let i = 0; i < 4; i += 1) {
+        const side = sides[i];
+        const p = positions[i];
+        const k = easeOutCubic(reveal(local, 240 + i * 120, 460));
+        if (k <= 0.02) continue;
+        card(ctx, pal, p.x - cw / 2, p.y - ch / 2, cw, ch, { alpha: k });
+        badge(ctx, pal, p.x - cw / 2 + ch * 0.5, p.y, ch * 0.28, side.icon, { alpha: k });
+        labelBlock(
+          ctx,
+          env,
+          p.x - cw / 2 + ch * 0.95 + (cw - ch * 0.95) / 2,
+          p.y - ch * 0.32,
+          side.title,
+          side.sub,
+          cw - ch * 1.05,
+          { alpha: k, size: Math.max(12.5, Math.min(w, h) * 0.021) },
+        );
+        const hubPt = { x: hubX, y: hubY };
+        const target = { x: p.x - (p.x - hubX) * 0.16, y: p.y - (p.y - hubY) * 0.16 };
+        const mid = { x: (hubX + target.x) / 2 + (p.y > hubY ? -1 : 1) * w * 0.025, y: (hubY + target.y) / 2 };
+        ctx.save();
+        ctx.globalAlpha *= 0.55 * k;
+        ctx.strokeStyle = pal.muted_text;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(hubPt.x, hubPt.y);
+        ctx.quadraticCurveTo(mid.x, mid.y, target.x, target.y);
+        ctx.stroke();
+        ctx.restore();
+        flowDotsCurve(ctx, env, hubPt, mid, target, { count: 3, period: 2400, phase: i * 500, forward: i % 2 === 0 });
+      }
+      drawHub(ctx, env, hubX, hubY, hubW, hubH, local, time);
+    } else {
+      const hubW = w * 0.6;
+      const hubH = h * 0.09;
+      const hubX = w * 0.5;
+      const hubY = z.contentTop + hubH / 2 + h * 0.002;
+      const cw = w * 0.42;
+      const ch = h * 0.1;
+      const positions = [
+        { x: w * 0.28, y: h * 0.74 },
+        { x: w * 0.72, y: h * 0.74 },
+        { x: w * 0.28, y: h * 0.85 },
+        { x: w * 0.72, y: h * 0.85 },
+      ];
+      for (let i = 0; i < 4; i += 1) {
+        const side = sides[i];
+        const p = positions[i];
+        const k = easeOutCubic(reveal(local, 240 + i * 120, 460));
+        if (k <= 0.02) continue;
+        card(ctx, pal, p.x - cw / 2, p.y - ch / 2, cw, ch, { alpha: k });
+        badge(ctx, pal, p.x, p.y - ch * 0.3, ch * 0.24, side.icon, { alpha: k });
+        labelBlock(ctx, env, p.x, p.y - ch * 0.03, side.title, side.sub, cw * 0.86, {
+          alpha: k,
+          size: Math.max(11.5, Math.min(w, h) * 0.018),
+        });
+        const hubPt = { x: hubX, y: hubY + hubH / 2 };
+        const target = { x: p.x, y: p.y - ch / 2 - 4 };
+        const mid = { x: (hubX + p.x) / 2 + (i % 2 === 0 ? -1 : 1) * w * 0.02, y: (hubPt.y + target.y) / 2 };
+        ctx.save();
+        ctx.globalAlpha *= 0.5 * k;
+        ctx.strokeStyle = pal.muted_text;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(hubPt.x, hubPt.y);
+        ctx.quadraticCurveTo(mid.x, mid.y, target.x, target.y);
+        ctx.stroke();
+        ctx.restore();
+        flowDotsCurve(ctx, env, hubPt, mid, target, { count: 3, period: 2300, phase: i * 420, forward: true });
+      }
+      drawHub(ctx, env, hubX, hubY, hubW, hubH, local, time);
+    }
+  }
+
+  function drawHub(ctx, env, cx, cy, cw, ch, local, time) {
+    const { pal } = env;
+    const k = easeOutCubic(reveal(local, 60, 460));
+    if (k <= 0.02) return;
+    const pulse = 0.6 + 0.4 * Math.sin(time / 700);
+    card(ctx, pal, cx - cw / 2, cy - ch / 2, cw, ch, { alpha: k, glow: true, accent: true });
+    const badgeX = cx - cw / 2 + ch * 0.52;
+    badge(ctx, pal, badgeX, cy, ch * 0.3, "user", {
+      alpha: k,
+      glow: true,
+    });
+    ctx.save();
+    ctx.globalAlpha *= k;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = pal.text;
+    setFont(ctx, Math.max(12.5, Math.min(cw, ch) * 0.14), 800);
+    ctx.fillText("Цифровая копия", cx + cw * 0.06, cy);
+    ctx.restore();
+    dot(ctx, pal.accent, badgeX + ch * 0.26, cy - ch * 0.26, 2, k * pulse * 0.7, 10);
+  }
+
+  /* ================================================================== */
+  /* Слайд 5. Этические риски: карточки-вопросы и полоса проверки.      */
+  /* ================================================================== */
+
+  function slide5(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const items = [
+      { icon: "eye", title: "Прозрачность", sub: "Понятно ли, что это ИИ?" },
+      { icon: "lock", title: "Приватность", sub: "Защищены ли материалы?" },
+      { icon: "check", title: "Согласие", sub: "Разрешено ли использование?" },
+      { icon: "power", title: "Отключение", sub: "Можно ли завершить сервис?" },
+    ];
+
+    const cw = isVertical ? w * 0.42 : w * 0.205;
+    const ch = isVertical ? h * 0.13 : h * 0.4;
+    const positions = isVertical
+      ? [
+          { x: w * 0.28, y: h * 0.205 },
+          { x: w * 0.72, y: h * 0.205 },
+          { x: w * 0.28, y: h * 0.825 },
+          { x: w * 0.72, y: h * 0.825 },
+        ]
+      : [
+          { x: w * 0.135, y: h * 0.57 },
+          { x: w * 0.378, y: h * 0.57 },
+          { x: w * 0.622, y: h * 0.57 },
+          { x: w * 0.865, y: h * 0.57 },
+        ];
+
+    /* сканирующая полоса «проверки» */
+    const sweepPeriod = 5200;
+    const sp = (local % sweepPeriod) / sweepPeriod;
+    const bandW = w * 0.1;
+    const bandX = -bandW + sp * (w + bandW * 2);
+    const bandTop = isVertical ? h * 0.15 : z.contentTop;
+    const bandBottom = h * 0.9;
+    const g = ctx.createLinearGradient(bandX, 0, bandX + bandW, 0);
+    g.addColorStop(0, "rgba(46, 172, 101, 0)");
+    g.addColorStop(0.5, "rgba(46, 172, 101, 0.10)");
+    g.addColorStop(1, "rgba(46, 172, 101, 0)");
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(bandX, bandTop, bandW, bandBottom - bandTop);
+    ctx.restore();
+
+    for (let i = 0; i < 4; i += 1) {
+      const item = items[i];
+      const p = positions[i];
+      const k = easeOutCubic(reveal(local, 160 + i * 130, 440));
+      if (k <= 0.02) continue;
+      card(ctx, pal, p.x - cw / 2, p.y - ch / 2, cw, ch, { alpha: k });
+      const dist = Math.abs(bandX + bandW / 2 - p.x) / (w * 0.18);
+      const near = clamp01(1 - dist);
+      badge(ctx, pal, p.x, p.y - ch * (isVertical ? 0.27 : 0.28), Math.min(cw, ch) * (isVertical ? 0.14 : 0.13), item.icon, {
+        alpha: k,
+        glow: near > 0.5,
+      });
+      labelBlock(ctx, env, p.x, p.y - ch * (isVertical ? 0.04 : 0.05), item.title, item.sub, cw * 0.84, {
+        alpha: k,
+        size: Math.max(11.5, Math.min(w, h) * (isVertical ? 0.019 : 0.021)),
+      });
+      /* индикатор «вопрос открыт» — мигающая точка */
+      const blink = 0.25 + 0.75 * Math.max(0, Math.sin(time / 520 + i * 1.9));
+      dot(ctx, pal.accent, p.x, p.y + ch * 0.38, 2.2, k * blink * 0.8, 8);
+    }
+  }
+
+  /* ================================================================== */
+  /* Слайд 6. Правила цифрового наследия: дорожная карта решений.       */
+  /* ================================================================== */
+
+  function slide6(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const stages = [
+      { icon: "list", title: "Инвентаризация", sub: "Какие данные существуют" },
+      { icon: "sliders", title: "Выбор", sub: "Что сохранить или закрыть" },
+      { icon: "key", title: "Полномочия", sub: "Кто может действовать" },
+      { icon: "shield", title: "Контроль", sub: "Как исполнить решение" },
+    ];
+    const kAll = easeOutCubic(reveal(local, 140, 520));
+    const loop = 4600;
+    const p = (local % loop) / loop;
+
+    if (!isVertical) {
+      /* зигзагообразный маршрут через весь холст */
+      const pts = [
+        { x: w * 0.155, y: h * 0.38 },
+        { x: w * 0.375, y: h * 0.78 },
+        { x: w * 0.6, y: h * 0.38 },
+        { x: w * 0.815, y: h * 0.78 },
+      ];
+      const ctrls = [
+        { x: w * 0.235, y: h * 0.55 },
+        { x: w * 0.49, y: h * 0.55 },
+        { x: w * 0.72, y: h * 0.55 },
+      ];
+
+      ctx.save();
+      ctx.globalAlpha *= 0.5 * kAll;
+      ctx.strokeStyle = pal.muted_text;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 7]);
+      ctx.lineDashOffset = -(time * 0.01) % 12;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < 3; i += 1) {
+        ctx.quadraticCurveTo(ctrls[i].x, ctrls[i].y, pts[i + 1].x, pts[i + 1].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < 4; i += 1) {
+        const stage = stages[i];
+        const k = easeOutCubic(reveal(local, 220 + i * 150, 460));
+        if (k <= 0.02) continue;
+        const active = Math.abs(p - i / 3) < 0.09;
+        const passed = p > i / 3 + 0.02;
+        const nr = Math.min(w, h) * 0.036;
+        dot(ctx, active ? pal.accent : pal.panel, pts[i].x, pts[i].y, nr, k, active ? 22 : 0);
+        ctx.save();
+        ctx.globalAlpha *= k;
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = active || passed ? pal.accent : pal.border;
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, nr, 0, TAU);
+        ctx.stroke();
+        drawIcon(ctx, stage.icon, pts[i].x, pts[i].y, nr * 1.1, active || passed ? pal.accent : pal.muted_text, Math.max(1.4, nr * 0.13));
+        ctx.restore();
+        const topRow = pts[i].y < h * 0.5;
+        if (topRow) {
+          labelBlockAbove(ctx, env, pts[i].x, pts[i].y - nr - h * 0.012, stage.title, stage.sub, w * 0.21, {
+            alpha: k,
+            size: Math.max(13, Math.min(w, h) * 0.024),
+          });
+        } else {
+          labelBlock(ctx, env, pts[i].x, pts[i].y + nr + h * 0.012, stage.title, stage.sub, w * 0.21, {
+            alpha: k,
+            size: Math.max(13, Math.min(w, h) * 0.024),
+          });
+        }
+      }
+
+      /* маркер, движущийся по маршруту */
+      const seg = Math.min(2, Math.floor(p * 3));
+      const tSeg = p * 3 - seg;
+      const mpos = quadPoint(pts[seg], ctrls[seg], pts[seg + 1], tSeg);
+      dot(ctx, pal.accent, mpos.x, mpos.y, 4.2, kAll, 18);
+      ctx.save();
+      ctx.globalAlpha *= kAll * 0.5;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(mpos.x, mpos.y, 9 + 5 * Math.sin(time / 300), 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const lineX = w * 0.27;
+      const ys = [h * 0.25, h * 0.73, h * 0.81, h * 0.89];
+      dashedLine(ctx, lineX, ys[0], lineX, ys[3], [5, 7], -(time * 0.008) % 12, 0.55 * kAll, pal.border, 1.6);
+      for (let i = 0; i < 4; i += 1) {
+        const stage = stages[i];
+        const k = easeOutCubic(reveal(local, 220 + i * 150, 460));
+        if (k <= 0.02) continue;
+        const passed = p >= (i + 0.5) / 4.4;
+        const active = Math.abs(p - (i + 0.5) / 4.4) < 0.09;
+        const nr = Math.min(w, h) * 0.042;
+        dot(ctx, active ? pal.accent : pal.panel, lineX, ys[i], nr, k, active ? 22 : 0);
+        ctx.save();
+        ctx.globalAlpha *= k;
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = active || passed ? pal.accent : pal.border;
+        ctx.beginPath();
+        ctx.arc(lineX, ys[i], nr, 0, TAU);
+        ctx.stroke();
+        drawIcon(ctx, stage.icon, lineX, ys[i], nr * 1.1, active || passed ? pal.accent : pal.muted_text, Math.max(1.4, nr * 0.13));
+        ctx.restore();
+        labelBlock(ctx, env, lineX + nr + w * 0.05, ys[i] - h * 0.024, stage.title, stage.sub, w * 0.58, {
+          alpha: k,
+          align: "left",
+          size: Math.max(13, Math.min(w, h) * 0.024),
+        });
+      }
+      const my = lerp(ys[0], ys[3], p);
+      dot(ctx, pal.accent, lineX, my, 4.2, kAll, 18);
+      ctx.save();
+      ctx.globalAlpha *= kAll * 0.5;
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(lineX, my, 9 + 5 * Math.sin(time / 300), 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ================================================================== */
+  /* Слайд 7. Память не равна бессмертию: две полосы времени.           */
+  /* ================================================================== */
+
+  function slide7(ctx, env, z) {
+    const { w, h, pal, isVertical, local, time } = env;
+    const kAll = easeOutCubic(reveal(local, 140, 520));
+    const markerX = w * 0.62;
+    const chips = ["photo", "doc", "audio", "bubble"];
+    const x0 = w * 0.08;
+
+    const lane1Y = isVertical ? h * 0.29 : h * 0.38;
+    const lane2Y = isVertical ? h * 0.78 : h * 0.72;
+    const label1Y = isVertical ? z.contentTop + h * 0.005 : h * 0.27;
+    const label2Y = isVertical ? h * 0.705 : h * 0.59;
+    const axisY = isVertical ? h * 0.875 : h * 0.86;
+    const markTop = lane1Y - h * (isVertical ? 0.04 : 0.08);
+    const markBottom = axisY - h * 0.02;
+    const chipR = Math.min(w, h) * (isVertical ? 0.045 : 0.04);
+
+    /* ось времени внизу */
+    const axisX1 = w * 0.93;
+    dashedLine(ctx, x0, axisY, axisX1, axisY, [2, 6], 0, 0.4 * kAll, pal.muted_text, 1.2);
+    arrowHead(ctx, pal, axisX1, axisY, 0, 8, 0.5 * kAll, pal.muted_text);
+    for (let i = 0; i < 6; i += 1) {
+      const tx = lerp(x0 + w * 0.02, axisX1 - w * 0.04, i / 5);
+      dot(ctx, pal.muted_text, tx, axisY, 1.6, 0.45 * kAll, 0);
+    }
+    ctx.save();
+    ctx.globalAlpha *= 0.9 * kAll;
+    ctx.fillStyle = pal.muted_text;
+    setFont(ctx, Math.max(11, Math.min(w, h) * 0.019), 700);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText("время", w * 0.5, axisY + h * 0.012);
+    ctx.restore();
+
+    /* вертикальная отметка: жизнь завершается, след продолжается */
+    const kMark = easeOutCubic(reveal(local, 700, 560));
+    dashedLine(ctx, markerX, markTop, markerX, markBottom, [6, 6], 0, 0.65 * kMark, pal.muted_text, 1.6);
+    if (kMark > 0.02) {
+      ctx.save();
+      ctx.globalAlpha *= kMark;
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.moveTo(markerX, markTop - 10);
+      ctx.lineTo(markerX + 7, markTop + 2);
+      ctx.lineTo(markerX, markTop + 10);
+      ctx.lineTo(markerX - 7, markTop + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* «пустота» вместо продолжения жизни: кружок-перечёркнутый */
+    if (!isVertical) {
+      const voidR = Math.min(w, h) * 0.035;
+      const vx = w * 0.85;
+      ctx.save();
+      ctx.globalAlpha *= 0.45 * kMark;
+      ctx.strokeStyle = pal.muted_text;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(vx, lane1Y, voidR, 0, TAU);
+      ctx.moveTo(vx - voidR * 0.72, lane1Y + voidR * 0.72);
+      ctx.lineTo(vx + voidR * 0.72, lane1Y - voidR * 0.72);
+      ctx.stroke();
+      ctx.restore();
+      dashedLine(ctx, markerX + 8, lane1Y, vx - voidR - 8, lane1Y, [2, 8], 0, 0.28 * kMark, pal.muted_text, 1);
+    }
+
+    /* полоса 1: личность — сплошная линия, обрывается на отметке */
+    const k1 = easeOutCubic(reveal(local, 240, 520));
+    const xEnd = markerX - 4;
+    ctx.save();
+    ctx.globalAlpha *= k1;
+    ctx.strokeStyle = pal.text;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x0, lane1Y);
+    ctx.lineTo(xEnd, lane1Y);
+    ctx.stroke();
+    ctx.restore();
+    const label1X = isVertical ? w * 0.14 : w * 0.66;
+    const label1W = isVertical ? w * 0.5 : w * 0.3;
+    labelBlock(ctx, env, label1X, label1Y, "Личность", "Субъективный опыт человека", label1W, {
+      alpha: k1,
+      align: "left",
+      size: Math.max(13, Math.min(w, h) * 0.024),
+      subColor: "rgba(255, 255, 255, 0.85)",
+    });
+
+    /* точка жизни: доезжает до отметки, гаснет и повторяет путь */
+    const lifePeriod = 5200;
+    const lp = (local % lifePeriod) / lifePeriod;
+    const travel = clamp01(lp * 1.55);
+    if (travel < 1) {
+      const lx = lerp(x0, xEnd, easeInOut(travel));
+      dot(ctx, pal.text, lx, lane1Y, 4.6, k1, 16);
+    } else {
+      const fade = clamp01(1 - (travel - 1) * 2.4);
+      dot(ctx, pal.text, xEnd, lane1Y, 4.6 * fade + 2, k1 * fade, 14 * fade);
+      ctx.save();
+      ctx.globalAlpha *= k1 * fade * 0.7;
+      ctx.strokeStyle = pal.text;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(xEnd, lane1Y, 6 + 22 * (travel - 1), 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+    /* торец «жизни» на отметке */
+    ctx.save();
+    ctx.globalAlpha *= k1 * 0.9;
+    ctx.strokeStyle = pal.text;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xEnd + 2, lane1Y - 6);
+    ctx.lineTo(xEnd + 2, lane1Y + 6);
+    ctx.stroke();
+    ctx.restore();
+
+    /* полоса 2: цифровой след — пунктир продолжается за отметкой */
+    const k2 = easeOutCubic(reveal(local, 480, 560));
+    const x1 = w * 0.93;
+    dashedLine(ctx, x0, lane2Y, markerX, lane2Y, [3, 6], -(time * 0.014) % 9, 0.55 * k2, pal.muted_text, 1.6);
+    dashedLine(ctx, markerX, lane2Y, x1, lane2Y, [3, 6], -(time * 0.02) % 9, 0.85 * k2, pal.accent, 1.9);
+    labelBlock(ctx, env, w * 0.14, label2Y, "Цифровой след", "Записи и реконструкции", w * 0.5, {
+      alpha: k2,
+      align: "left",
+      size: Math.max(13, Math.min(w, h) * 0.024),
+      subColor: "rgba(255, 255, 255, 0.85)",
+    });
+
+    /* акцент в точке, где след пересекает отметку */
+    const crossPulse = 0.5 + 0.5 * Math.sin(time / 520);
+    dot(ctx, pal.accent, markerX, lane2Y, 3.4, k2 * (0.55 + 0.45 * crossPulse), 12);
+    ctx.save();
+    ctx.globalAlpha *= 0.5 * k2;
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(markerX, lane2Y, 7, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+
+    /* за отметкой след продолжается: материалы пульсируют */
+    for (let i = 0; i < 4; i += 1) {
+      const cx = lerp(markerX + w * 0.06, x1 - w * 0.02, i / 3);
+      const appear = clamp01((local - 900 - i * 240) / 500);
+      if (appear <= 0.02) continue;
+      const pulse = 0.5 + 0.5 * Math.sin(time / 620 + i * 1.4);
+      const cy = lane2Y + (i % 2 === 0 ? -1 : 1) * h * (isVertical ? 0.035 : 0.055);
+      badge(ctx, pal, cx, cy, chipR, chips[i], {
+        alpha: k2 * appear,
+        glow: pulse > 0.6,
+      });
+      dashedLine(ctx, cx, lane2Y, cx, cy, [2, 4], 0, 0.45 * k2 * appear, pal.muted_text, 1);
+    }
+  }
+
+  /* ---------- точка входа ---------- */
+
+  const PAINTERS = [slide1, slide2, slide3, slide4, slide5, slide6, slide7];
+
+  window.AppScene = {
+    reset() {
+      seenSteps.clear();
+      lastElapsed = -1;
+    },
+    draw(context, frame) {
+      const w = frame.width;
+      const h = frame.height;
+      if (!w || !h || w < 10 || h < 10) return;
+      const pal = { ...FALLBACK, ...frame.palette };
+      const env = {
+        w,
+        h,
+        pal,
+        isVertical: Boolean(frame.isVertical),
+        step: frame.step,
+        stepIndex: frame.stepIndex,
+        time: frame.elapsedMs,
+        local: computeLocal(frame),
+      };
+      context.save();
+      context.lineJoin = "round";
+      paintAmbient(context, env);
+      const contentTop = drawHeading(context, env);
+      const painter = PAINTERS[frame.stepIndex % PAINTERS.length];
+      painter(context, env, { contentTop });
+      context.restore();
+    },
+  };
+})();
+      (() => {
+  "use strict";
+
+  function init(options) {
+    const root = options.root;
+    const appRoot = options.appRoot;
+    const onAction = options.onAction;
+    const dialog = root.querySelector("#controlDialog");
+    const closeButton = root.querySelector("#closeControlButton");
+    let returnFocusTo = null;
+
+    function isOpen() {
+      return root.classList.contains("open");
+    }
+
+    function open() {
+      if (isOpen()) return;
+      returnFocusTo = document.activeElement;
+      root.hidden = false;
+      root.setAttribute("aria-hidden", "false");
+      root.classList.add("open");
+      document.body.classList.add("modal-open");
+      appRoot.inert = true;
+      dialog.focus();
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      root.classList.remove("open");
+      root.hidden = true;
+      root.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      appRoot.inert = false;
+      if (returnFocusTo && typeof returnFocusTo.focus === "function") {
+        returnFocusTo.focus();
+      }
+    }
+
+    function dispatch(action, value) {
+      if (typeof onAction === "function") onAction(action, value);
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+
+      if (button === closeButton) {
+        close();
+        return;
+      }
+
+      if (button.dataset.controlAction) {
+        dispatch(button.dataset.controlAction);
+        return;
+      }
+
+      if (button.dataset.mode) {
+        dispatch("mode", button.dataset.mode);
+        return;
+      }
+
+      if (button.dataset.speed) {
+        dispatch("speed", Number(button.dataset.speed));
+        return;
+      }
+
+      if (button.dataset.orientation) {
+        dispatch("orientation", button.dataset.orientation);
+      }
+    }
+
+    function handleKeydown(event) {
+      if (!isOpen()) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          "button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex='-1'])",
+        ),
+      ).filter((element) => !element.hasAttribute("hidden"));
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) {
+        event.preventDefault();
+        dialog.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function sync(state) {
+      const label = "Слайд " + (state.stepIndex + 1) + " / " + state.totalSteps;
+      root.querySelector("#controlStepLabel").textContent = label;
+      root.querySelector("#playToggleButton").textContent =
+        state.isPlaying ? "Пауза" : "Пуск";
+
+      root.querySelectorAll("[data-mode]").forEach((button) => {
+        const active = button.dataset.mode === state.mode;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-speed]").forEach((button) => {
+        const active = Number(button.dataset.speed) === state.speed;
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      root.querySelectorAll("[data-orientation]").forEach((button) => {
+        const active = button.dataset.orientation === state.orientation;
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    root.addEventListener("click", handleClick);
+    root.addEventListener("click", (event) => {
+      if (event.target === root) close();
+    });
+    document.addEventListener("keydown", handleKeydown, true);
+
+    return Object.freeze({ open, close, isOpen, sync });
+  }
+
+  window.AppControlModal = Object.freeze({ init });
+})();
+      (() => {
+  "use strict";
+
+  const scene = window.AppScene;
+  const steps = APP_CONFIG.steps;
+  const timing = APP_CONFIG.timing;
+  const behavior = APP_CONFIG.behavior;
+  const get = (id) => document.getElementById(id);
+
+  const elements = {
+    appRoot: get("appRoot"),
+    frameShell: get("frameShell"),
+    visualFrame: get("visualFrame"),
+    canvas: get("sceneCanvas"),
+    sceneHost: get("sceneHost"),
+    subtitleWindow: get("subtitleWindow"),
+    subtitleText: get("subtitleText"),
+    additionalText: get("additionalText"),
+    stepIndicator: get("stepIndicator"),
+    controlsButton: get("controlsButton"),
+    controlBackdrop: get("controlBackdrop"),
+  };
+
+  function showFatalError(message) {
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "alert");
+    panel.style.cssText =
+      "position:fixed;inset:16px;z-index:50;display:grid;place-items:center;padding:20px;border:1px solid var(--app-danger);border-radius:16px;background:var(--app-panel);color:var(--app-text);text-align:center;font:700 16px/1.5 system-ui";
+    panel.textContent = message;
+    document.body.appendChild(panel);
+    console.error("[app-generator-v3]", message);
+  }
+
+  const hasCanvasScene = Boolean(scene && typeof scene.draw === "function");
+  const hasDomScene = Boolean(
+    scene &&
+    typeof scene.mount === "function" &&
+    typeof scene.render === "function",
+  );
+
+  if (!hasCanvasScene && !hasDomScene) {
+    showFatalError(
+      "Сцена не подключена. Нужен AppScene.draw() или пара mount()/render().",
+    );
+    return;
+  }
+
+  if (!Array.isArray(steps) || steps.length < timing.minSteps || steps.length > timing.maxSteps) {
+    showFatalError("Некорректное количество слайдов. Проверьте входные данные.");
+    return;
+  }
+
+  const context = hasCanvasScene ? elements.canvas.getContext("2d") : null;
+  const previousCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const currentCanvas = hasCanvasScene ? document.createElement("canvas") : null;
+  const previousContext = hasCanvasScene ? previousCanvas.getContext("2d") : null;
+  const currentContext = hasCanvasScene ? currentCanvas.getContext("2d") : null;
+
+  if (hasCanvasScene && (!context || !previousContext || !currentContext)) {
+    showFatalError("Браузер не смог создать Canvas 2D-контекст.");
+    return;
+  }
+
+  const sceneRoot = hasDomScene
+    ? elements.sceneHost.attachShadow({ mode: "open" })
+    : null;
+
+  const state = {
+    mode: behavior.defaultMode,
+    isPlaying: false,
+    currentStep: 0,
+    speed: timing.defaultSpeed,
+    orientation: behavior.defaultOrientation,
+    elapsedMs: 0,
+    waitElapsedMs: 0,
+    deltaMs: 0,
+    transition: null,
+    controlsHidden: false,
+  };
+
+  let cssWidth = 0;
+  let cssHeight = 0;
+  let pixelRatio = 1;
+  let lastTimestamp = 0;
+  let animationFrameId = 0;
+  let subtitleRevision = 0;
+  let sceneInitialized = false;
+  let controlModal = null;
+
+  function resolvedOrientation() {
+    if (state.orientation !== "auto") return state.orientation;
+    return window.innerWidth > window.innerHeight ? "horizontal" : "vertical";
+  }
+
+  function applyOrientation() {
+    const orientation = resolvedOrientation();
+    elements.appRoot.classList.toggle("is-vertical", orientation === "vertical");
+    elements.appRoot.classList.toggle("is-horizontal", orientation === "horizontal");
+    return orientation;
+  }
+
+  function setCanvasSize(canvas) {
+    if (!canvas) return;
+    canvas.width = Math.max(1, Math.round(cssWidth * pixelRatio));
+    canvas.height = Math.max(1, Math.round(cssHeight * pixelRatio));
+  }
+
+  function resizeCanvas() {
+    const orientation = applyOrientation();
+    const rect = elements.visualFrame.getBoundingClientRect();
+    cssWidth = rect.width;
+    cssHeight = rect.height;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    if (hasCanvasScene) {
+      setCanvasSize(elements.canvas);
+      setCanvasSize(previousCanvas);
+      setCanvasSize(currentCanvas);
+    }
+
+    if (!sceneInitialized) return;
+
+    if (typeof scene.resize === "function") {
+      scene.resize({ width: cssWidth, height: cssHeight, pixelRatio, orientation });
+    }
+
+    drawFrame();
+  }
+
+  function createFrame(stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    const orientation = resolvedOrientation();
+    return {
+      stepIndex,
+      step: steps[stepIndex],
+      fromStepIndex,
+      fromStep: steps[fromStepIndex],
+      toStepIndex: stepIndex,
+      toStep: steps[stepIndex],
+      width: cssWidth,
+      height: cssHeight,
+      elapsedMs: state.elapsedMs,
+      deltaMs: state.deltaMs,
+      transitionProgress,
+      speed: state.speed,
+      orientation,
+      isVertical: orientation === "vertical",
+      videoMode: orientation === "vertical",
+      palette: APP_CONFIG.palette,
+      fit: APP_CONFIG.visualizationFit,
+    };
+  }
+
+  function drawTo(targetContext, stepIndex, transitionProgress, fromStepIndex = stepIndex) {
+    if (!targetContext) return;
+    targetContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    targetContext.clearRect(0, 0, cssWidth, cssHeight);
+    targetContext.save();
+    try {
+      scene.draw(
+        targetContext,
+        createFrame(stepIndex, transitionProgress, fromStepIndex),
+      );
+    } finally {
+      targetContext.restore();
+    }
+  }
+
+  function drawFrame() {
+    if (!sceneInitialized || cssWidth <= 0 || cssHeight <= 0) return;
+
+    const progress = state.transition
+      ? Math.min(1, state.transition.elapsedMs / timing.transitionMs)
+      : 1;
+    const fromStepIndex = state.transition
+      ? state.transition.from
+      : state.currentStep;
+    const toStepIndex = state.transition
+      ? state.transition.to
+      : state.currentStep;
+
+    if (hasDomScene) {
+      scene.render(createFrame(toStepIndex, progress, fromStepIndex));
+    }
+
+    if (!hasCanvasScene) return;
+
+    if (state.transition) {
+      drawTo(previousContext, state.transition.from, progress, state.transition.from);
+      drawTo(currentContext, state.transition.to, progress, state.transition.from);
+
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+      context.globalAlpha = 1 - progress;
+      context.drawImage(previousCanvas, 0, 0);
+      context.globalAlpha = progress;
+      context.drawImage(currentCanvas, 0, 0);
+      context.globalAlpha = 1;
+      return;
+    }
+
+    drawTo(context, state.currentStep, 1);
+  }
+
+  function updateIndicators(animateSubtitle) {
+    const current = steps[state.currentStep];
+    elements.stepIndicator.textContent =
+      "Слайд " + (state.currentStep + 1) + " / " + steps.length;
+    elements.additionalText.textContent = current.additional_text || "";
+    elements.additionalText.hidden = !(current.additional_text || "").trim();
+
+    const revision = ++subtitleRevision;
+    if (animateSubtitle) elements.subtitleWindow.classList.add("updating");
+    elements.subtitleText.textContent = current.subtitle;
+
+    if (animateSubtitle) {
+      requestAnimationFrame(() => {
+        if (revision !== subtitleRevision) return;
+        requestAnimationFrame(() => {
+          if (revision === subtitleRevision) {
+            elements.subtitleWindow.classList.remove("updating");
+          }
+        });
+      });
+    } else {
+      elements.subtitleWindow.classList.remove("updating");
+    }
+
+    updateControls();
+  }
+
+  function updateControls() {
+    const orientation = applyOrientation();
+    elements.controlsButton.setAttribute(
+      "aria-expanded",
+      String(Boolean(controlModal?.isOpen())),
+    );
+    elements.appRoot.classList.toggle("controls-hidden", state.controlsHidden);
+
+    if (controlModal) {
+      controlModal.sync({
+        stepIndex: state.currentStep,
+        totalSteps: steps.length,
+        isPlaying: state.isPlaying,
+        mode: state.mode,
+        speed: state.speed,
+        orientation,
+      });
+    }
+  }
+
+  function startTransition(nextIndex) {
+    if (state.transition || nextIndex === state.currentStep) return;
+    state.transition = {
+      from: state.currentStep,
+      to: nextIndex,
+      elapsedMs: 0,
+    };
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setMode(mode) {
+    if (mode !== "auto" && mode !== "step") return;
+    if (state.mode === mode) return;
+    state.mode = mode;
+    state.waitElapsedMs = 0;
+    updateControls();
+  }
+
+  function setPlaying(playing) {
+    state.isPlaying = Boolean(playing);
+    updateControls();
+  }
+
+  function navigate(direction) {
+    if (state.transition) return;
+    const target = (state.currentStep + direction + steps.length) % steps.length;
+    state.isPlaying = true;
+    startTransition(target);
+    updateControls();
+  }
+
+  function setSpeed(value) {
+    const parsed = Number(value);
+    if (!timing.speeds.includes(parsed)) return;
+    state.speed = parsed;
+    updateControls();
+  }
+
+  function setOrientation(orientation) {
+    if (!["vertical", "horizontal", "auto"].includes(orientation)) return;
+    state.orientation = orientation;
+    updateControls();
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function toggleOrientation() {
+    setOrientation(resolvedOrientation() === "vertical" ? "horizontal" : "vertical");
+  }
+
+  function reset() {
+    state.mode = behavior.defaultMode;
+    state.isPlaying = true;
+    state.currentStep = 0;
+    state.elapsedMs = 0;
+    state.waitElapsedMs = 0;
+    state.transition = null;
+
+    if (typeof scene.reset === "function") scene.reset();
+    updateIndicators(true);
+    drawFrame();
+  }
+
+  function update(delta) {
+    if (!state.isPlaying) return;
+
+    const scaledDelta = delta * state.speed;
+    state.elapsedMs += scaledDelta;
+
+    if (state.transition) {
+      state.transition.elapsedMs += scaledDelta;
+      if (state.transition.elapsedMs >= timing.transitionMs) {
+        state.currentStep = state.transition.to;
+        state.transition = null;
+        state.waitElapsedMs = 0;
+        updateIndicators(true);
+      }
+      return;
+    }
+
+    if (state.mode === "auto") {
+      state.waitElapsedMs += scaledDelta;
+      if (state.waitElapsedMs >= timing.autoStepIntervalMs) {
+        const next = (state.currentStep + 1) % steps.length;
+        startTransition(next);
+      }
+    }
+  }
+
+  function animationLoop(timestamp) {
+    const delta = lastTimestamp
+      ? Math.min(Math.max(timestamp - lastTimestamp, 0), 100)
+      : 0;
+    lastTimestamp = timestamp;
+    state.deltaMs = delta;
+
+    update(delta);
+    drawFrame();
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+
+  function isInteractiveTarget(event) {
+    const path = typeof event.composedPath === "function"
+      ? event.composedPath()
+      : [event.target];
+
+    return path.some((target) =>
+      target instanceof Element &&
+      (
+        (target instanceof HTMLElement && target.isContentEditable) ||
+        ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName) ||
+        target.getAttribute("role") === "button"
+      ),
+    );
+  }
+
+  function handleKeyboard(event) {
+    if (event.isComposing || (controlModal?.isOpen())) return;
+    if (isInteractiveTarget(event)) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      state.controlsHidden = !state.controlsHidden;
+      updateControls();
+      return;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(1);
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(-1);
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === "r" || event.code === "KeyR") reset();
+    else if (key === "s" || event.code === "KeyS") {
+      setMode(state.mode === "auto" ? "step" : "auto");
+    } else if (key === "v" || event.code === "KeyV") toggleOrientation();
+  }
+
+  function onModalAction(action, value) {
+    if (action === "play") setPlaying(!state.isPlaying);
+    else if (action === "previous") navigate(-1);
+    else if (action === "next") navigate(1);
+    else if (action === "mode") setMode(value);
+    else if (action === "speed") setSpeed(value);
+    else if (action === "orientation") setOrientation(value);
+    else if (action === "reset") reset();
+  }
+
+  const sceneApi = Object.freeze({
+    get width() { return cssWidth; },
+    get height() { return cssHeight; },
+    steps,
+    getState() {
+      return Object.freeze({
+        mode: state.mode,
+        isPlaying: state.isPlaying,
+        stepIndex: state.currentStep,
+        speed: state.speed,
+        orientation: resolvedOrientation(),
+        requestedOrientation: state.orientation,
+      });
+    },
+    setMode,
+    setPlaying,
+    setSpeed,
+    setOrientation,
+    nextStep: () => navigate(1),
+    previousStep: () => navigate(-1),
+    reset,
+  });
+
+  try {
+    controlModal = window.AppControlModal.init({
+      root: elements.controlBackdrop,
+      appRoot: elements.appRoot,
+      onAction: onModalAction,
+    });
+    elements.controlsButton.addEventListener("click", () => controlModal.open());
+
+    if (typeof scene.init === "function") scene.init(sceneApi);
+    if (hasDomScene) scene.mount(sceneRoot, sceneApi);
+
+    sceneInitialized = true;
+    updateIndicators(false);
+    resizeCanvas();
+  } catch (error) {
+    console.error("[app-generator-v3] Initialization failed:", error);
+    showFatalError("Не удалось инициализировать визуализацию. Проверьте консоль браузера.");
+    return;
+  }
+
+  document.documentElement.style.setProperty(
+    "--subtitle-glass-opacity",
+    String(APP_CONFIG.subtitleGlassOpacity),
+  );
+
+  window.addEventListener("keydown", handleKeyboard);
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    lastTimestamp = 0;
+  });
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(elements.visualFrame);
+  }
+
+  animationFrameId = requestAnimationFrame(animationLoop);
+  window.setTimeout(() => {
+    if (!state.isPlaying && state.mode === behavior.defaultMode) {
+      setPlaying(true);
+    }
+  }, timing.autoStartDelayMs);
+
+  window.addEventListener("pagehide", () => {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (typeof scene.destroy === "function") scene.destroy();
+  }, { once: true });
+})();
+    </script>
+  </body>
+</html>

@@ -48,6 +48,6 @@
     "editor.defaultFormatter": "vscode.json-language-features"
   },
   "[markdown]": {
-    "editor.defaultFormatter": "vscode.markdown-language-features"
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
   }
 }

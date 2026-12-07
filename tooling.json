@@ -11,9 +11,8 @@
   },
   "eslint": {
     "ignores": [
-      "**/node_modules/**",
-      "**/dist/**",
-      "**/build/**"
+      "dist/**",
+      "build/**"
     ],
     "rules": {
       "sonarjs/no-nested-functions": "warn",
@@ -21,7 +20,9 @@
       "unicorn/prefer-dom-node-dataset": "error",
       "unicorn/prefer-dom-node-remove": "error",
       "unicorn/prefer-includes": "error",
-      "unicorn/no-global-object-property-assignment": "off"
+      "@stylistic/list-style": [
+        "error"
+      ]
     }
   },
   "stylelint": {
@@ -39,9 +40,8 @@
   },
   "ruff": {
     "targetVersion": "py313",
-    "lineLength": 88,
+    "lineLength": 100,
     "format": {
-      "indentWidth": 4,
       "quoteStyle": "double",
       "lineEnding": "lf",
       "docstringCodeFormat": true
@@ -79,14 +79,6 @@
         "code": "SIM",
         "description": "Находит избыточные ветвления и упрощаемые конструкции."
       }
-    ],
-    "excludeDirectories": [
-      ".git",
-      "node_modules",
-      ".venv",
-      "venv",
-      "dist",
-      "build"
     ]
   },
   "css": {
@@ -95,18 +87,22 @@
       "replacement": "initial"
     }
   },
+  "editor": {
+    "formatOnSave": true,
+    "formatOnSaveMode": "file",
+    "insertSpaces": true,
+    "endOfLine": "lf",
+    "insertFinalNewline": true,
+    "trimTrailingWhitespace": true
+  },
   "formatting": {
-    "editor": {
-      "formatOnSave": true,
-      "formatOnSaveMode": "file",
-      "insertSpaces": true,
-      "tabSize": 2,
-      "endOfLine": "lf",
-      "insertFinalNewline": true,
-      "trimTrailingWhitespace": true
+    "default": {
+      "indentWidth": 2
     },
-    "python": {
-      "tabSize": 4
+    "overrides": {
+      "python": {
+        "indentWidth": 4
+      }
     }
   }
 }

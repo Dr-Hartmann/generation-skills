@@ -24,9 +24,7 @@ def render_block(settings: dict[str, Any]) -> str:
     if not codes or any(not isinstance(code, str) or not code for code in codes):
         raise ValueError("tooling.json must define non-empty Ruff rule codes.")
 
-    rule_comments = "\n".join(
-        f"# {rule['code']}: {rule['description']}" for rule in rules
-    )
+    rule_comments = "\n".join(f"# {rule['code']}: {rule['description']}" for rule in rules)
     selected = ", ".join(json.dumps(code) for code in codes)
 
     return (
@@ -82,8 +80,7 @@ def main() -> int:
         if args.check:
             if current != expected:
                 print(
-                    "Ruff configuration is out of sync. "
-                    "Run: python scripts/sync-ruff-config.py",
+                    "Ruff configuration is out of sync. Run: python scripts/sync-ruff-config.py",
                     file=sys.stderr,
                 )
                 return 1
@@ -96,7 +93,7 @@ def main() -> int:
         else:
             print("Generated Ruff configuration is already up to date.")
         return 0
-    except (KeyError, OSError, TypeError, ValueError, json.JSONDecodeError) as error:
+    except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Ruff configuration sync failed: {error}", file=sys.stderr)
         return 2
 
