@@ -13,8 +13,9 @@ A versioned repository of task briefs, project requirements, generation tools, a
 | `src/v3/<topic>/task.md` | Version 3 topic briefs. |
 | `src/v3/00_*.md`–`src/v3/08_*.md` | Version 3 product behavior and design requirements; tool parameters are documented only in the v3 skill. |
 | `src/v3/app-generator/` | Version 3 skill, JSON runtime configuration, framed mini-app generator, shared modal, examples, and tests. |
-| `tooling.json` | Canonical JSON configuration for generator-tooling rules, formatting parameters, and extension-based source globs. |
-| `.vscode/` | Recommended editor extensions and format/lint-on-save settings for the active document. |
+| `tooling.json` | Canonical configuration for human-run ESLint, Stylelint, and Ruff rules and source globs. |
+| `dprint.json` | Canonical formatting configuration and pinned formatter plugins for the repository. |
+| `.vscode/` | Recommended editor extensions and shared formatting/lint diagnostics settings. |
 | `.github/`, root configuration files | Repository-wide CI and developer tooling. |
 
 Version-specific material belongs under its matching `src/v1`, `src/v2`, or `src/v3` directory. Version 2 and version 3 are independent generators; do not mix their runtime code or templates.
@@ -31,25 +32,48 @@ The skills are the sole detailed source for generator arguments, input schemas, 
 
 Do not place temporary inputs or unfinished outputs in the repository. Completed v1 projects remain in their topic folders; completed v2 projects are archived in `src/v2/done/`. A human maintainer decides whether a newly generated artifact is ready to be added to the appropriate archive.
 
-## Developer checks
+## Developer setup
 
 Install the tools and Git hook:
 
 ```bash
 npm install
+npm install --global dprint@0.64.3
 python -m pip install --upgrade pre-commit ruff
 pre-commit install
 ```
 
-Install the recommended VS Code extensions from `.vscode/extensions.json`. The workspace formats the active document on save and applies available ESLint, Stylelint, and Ruff fixes. Formatting parameters live in `tooling.json`; `.vscode/settings.json` and the Ruff block in `pyproject.toml` are generated adapters. Regenerate them with `python scripts/sync-editor-settings.py` and `python scripts/sync-ruff-config.py`.
+Install the recommended VS Code extensions from `.vscode/extensions.json`. dprint is the only formatter for supported project files. VS Code uses it on save, and the same pinned plugins and rules are used by the CLI and pre-commit.
 
-Run repository-wide checks:
+Format the entire project:
+
+```bash
+npm run format
+```
+
+Check formatting without modifying files:
+
+```bash
+npm run format:check
+```
+
+Pre-commit runs the same non-mutating dprint check on staged files. It does not run ESLint, Stylelint, or Ruff lint checks and does not change files.
+
+## Human-run linting
+
+Static analysis is intentionally separate from formatting and is not run by agents or pre-commit. Human maintainers can run:
 
 ```bash
 npm run lint:all
-pre-commit run --all-files
+```
+
+The lint rules and source globs live in `tooling.json`. ESLint and Stylelint adapters read that file directly; the Ruff lint section in `pyproject.toml` is generated from it by `python scripts/sync-ruff-config.py`.
+
+Run the version 2 and version 3 generator tests:
+
+```bash
 python -m unittest discover -s src/v2/app-generator/tests -v
 python -m unittest discover -s src/v3/app-generator/tests -v
 ```
 
-GitHub Actions runs lint checks and builds/validates the reference applications for both generators. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local workflow.
+GitHub Actions checks formatting for files changed in a push or pull request. The generator regression workflow builds and validates the reference applications for both generators. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local workflow.

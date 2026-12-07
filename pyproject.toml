@@ -9,11 +9,10 @@ dependencies = []
 [dependency-groups]
 dev = ["mypy>=2.4.1", "pytest>=9.2.0", "ruff>=0.17.6"]
 
-# BEGIN GENERATED RUFF CONFIG — edit tooling.json, not this block.
+# BEGIN GENERATED RUFF LINT CONFIG — edit tooling.json, not this block.
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-indent-width = 4
 
 [tool.ruff.lint]
 # E4: Проверяет синтаксис импортов и корректность импортируемых конструкций.
@@ -25,9 +24,4 @@ indent-width = 4
 # UP: Предлагает современный синтаксис с учётом целевой версии Python.
 # SIM: Находит избыточные ветвления и упрощаемые конструкции.
 select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
-
-[tool.ruff.format]
-quote-style = "double"
-line-ending = "lf"
-docstring-code-format = true
-# END GENERATED RUFF CONFIG
+# END GENERATED RUFF LINT CONFIG

@@ -36,6 +36,15 @@ The v3 skill is the only detailed reference for generator arguments, input schem
 
 For both versions, keep task inputs, generated outputs, and intermediate files outside the repository. Do not edit completed artifacts unless the human explicitly requests repository maintenance.
 
+## Source formatting
+
+For an explicitly requested repository-maintenance task:
+
+- Run `npm run format` after source changes and before submitting the work.
+- Use this command as the single formatting entry point. Do not invoke language-specific formatters independently or use linter autofixes for formatting.
+- Do not run ESLint, Stylelint, or Ruff lint checks unless the human maintainer requests them. Those checks are reserved for humans.
+- Pre-commit runs `dprint check` on staged files. It only reports formatting differences and never changes files.
+
 ## Repository access and publication
 
 During normal content-generation tasks, do not create commits or branches, push changes, or create/update pull requests. Return the final artifact for human review.
