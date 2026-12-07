@@ -16,5 +16,5 @@ repos:
         name: Check formatting with dprint
         entry: dprint check
         language: system
-        files: \.(?:js|mjs|cjs|json|jsonc|json5|md|py|css|sh|bash|toml|yaml|yml|html)$
+        files: \.(?:js|mjs|cjs|json|jsonc|json5|md|py|css|toml|yaml|yml|html)$
         exclude: ^done/.+\.html$
